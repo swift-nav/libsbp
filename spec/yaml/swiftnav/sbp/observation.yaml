@@ -2418,6 +2418,193 @@ definitions:
           units: s/(semi-circle)^3
           desc: Ionospheric parameter beta_3
 
+ - MSG_BDS_BCNAV2_MT30:
+    id: 0x009A
+    short_desc: BDS B-CNAV2 message type 30 (clock, group delay and ionosphere)
+    desc: >
+      The decoded content of one BeiDou B-CNAV2 message of type 30, broadcast
+      on the B2a data component (BDS-SIS-ICD-B2a-1.0 Figure 6-5). A decoder
+      sends one message for each type 30 message that it receives, with no
+      data from other message types. Each value is the broadcast value
+      multiplied by the scale factor of the ICD, with no loss of resolution:
+      each float field holds a broadcast value of at most 24 significant
+      bits, which a float keeps exactly. All times are GPS time (BDT plus
+      14 s, with GPS week numbers), as in MSG_EPHEMERIS_BDS. The clock
+      correction uses the algorithm of section 7.5.2 with the parameters of
+      Table 7-5. The clock correction includes the group delay of the B3I
+      signal. The group delay parameters (section 7.6, Table 7-6) give the
+      B1C and B2a signals relative to B3I, with the sign as broadcast: a
+      single-frequency user corrects the satellite code phase offset as
+      (t_SV)_B2ap = t_SV - TGD_B2ap and (t_SV)_B2ad = t_SV - TGD_B2ap -
+      ISC_B2ad (equations 7-4 and 7-5). This sign convention is not the same
+      as for GPS. ISC_B1Cd is not in this message: only B-CNAV1 carries it.
+      The ionospheric parameters are those of the BeiDou Global Ionospheric
+      delay correction Model (BDGIM), section 7.8 (Table 7-10).
+    fields:
+      - sid:
+          type: GnssSignal
+          desc: >
+            Satellite PRN and the signal that carried the message, for
+            example the B2a data component
+      - t_msg:
+          type: GPSTimeSec
+          desc: >
+            Time from the message SOW: the start of this message (section
+            7.3), in GPS time. Message type 30 has no week number, thus the
+            week comes from the time of reception.
+      - health:
+          type: u8
+          desc: Satellite health status (section 7.14, Table 7-22)
+          fields:
+            - 2-7:
+                desc: Reserved
+            - 0-1:
+                desc: HS
+                values:
+                  - 0: Satellite healthy
+                  - 1: Satellite unhealthy or in test
+      - integrity:
+          type: u8
+          desc: >
+            Satellite integrity status flags of the B2a and B1C signals
+            (section 7.15, Table 7-23)
+          fields:
+            - 6-7:
+                desc: Reserved
+            - 5:
+                desc: AIF B1C
+                values:
+                  - 0: B1C SISMAI valid
+                  - 1: B1C SISMAI not valid
+            - 4:
+                desc: SIF B1C
+                values:
+                  - 0: B1C signal normal
+                  - 1: B1C signal abnormal
+            - 3:
+                desc: DIF B1C
+                values:
+                  - 0: B1C message error within predicted accuracy
+                  - 1: B1C message error exceeds predicted accuracy
+            - 2:
+                desc: AIF B2a
+                values:
+                  - 0: B2a SISMAI valid
+                  - 1: B2a SISMAI not valid
+            - 1:
+                desc: SIF B2a
+                values:
+                  - 0: B2a signal normal
+                  - 1: B2a signal abnormal
+            - 0:
+                desc: DIF B2a
+                values:
+                  - 0: B2a message error within predicted accuracy
+                  - 1: B2a message error exceeds predicted accuracy
+      - sismai:
+          type: u8
+          desc: >
+            Signal in space monitoring accuracy index SISMAI, 0 to 15
+            (section 7.17)
+      - toc:
+          type: GPSTimeSec
+          desc: >
+            Clock correction parameters reference time (section 7.5.1), in
+            GPS time. The week puts toc within half a week of t_msg.
+      - a0:
+          type: float
+          units: s
+          desc: Satellite clock time bias correction coefficient
+      - a1:
+          type: float
+          units: s/s
+          desc: Satellite clock time drift correction coefficient
+      - a2:
+          type: float
+          units: s/s^2
+          desc: Satellite clock time drift rate correction coefficient
+      - iodc:
+          type: u16
+          desc: Issue of data, clock, 0 to 1023 (section 7.4.2)
+      - tgd_b2ap:
+          type: float
+          units: s
+          desc: Group delay differential between the B2a pilot component and B3I
+      - isc_b2ad:
+          type: float
+          units: s
+          desc: >
+            Group delay differential between the B2a data and pilot
+            components
+      - tgd_b1cp:
+          type: float
+          units: s
+          desc: Group delay differential between the B1C pilot component and B3I
+      - gd_valid:
+          type: u8
+          desc: >
+            Validity of the group delay fields. A bit is 1 when the decoder
+            decoded the field and the value is usable. BDS-SIS-ICD-B2a-1.0
+            defines no broadcast value that marks a group delay as not
+            available, and a broadcast 0 is a valid value. When a bit is 0,
+            the field is 0.
+          fields:
+            - 3-7:
+                desc: Reserved
+            - 2:
+                desc: TGD_B1Cp valid
+                values:
+                  - 0: TGD_B1Cp not valid
+                  - 1: TGD_B1Cp valid
+            - 1:
+                desc: ISC_B2ad valid
+                values:
+                  - 0: ISC_B2ad not valid
+                  - 1: ISC_B2ad valid
+            - 0:
+                desc: TGD_B2ap valid
+                values:
+                  - 0: TGD_B2ap not valid
+                  - 1: TGD_B2ap valid
+      - alpha1:
+          type: float
+          units: TECU
+          desc: BDGIM parameter alpha_1
+      - alpha2:
+          type: float
+          units: TECU
+          desc: BDGIM parameter alpha_2
+      - alpha3:
+          type: float
+          units: TECU
+          desc: BDGIM parameter alpha_3
+      - alpha4:
+          type: float
+          units: TECU
+          desc: BDGIM parameter alpha_4
+      - alpha5:
+          type: float
+          units: TECU
+          desc: >
+            BDGIM parameter alpha_5. The scale factor of the ICD for this
+            parameter is negative (-2^-3).
+      - alpha6:
+          type: float
+          units: TECU
+          desc: BDGIM parameter alpha_6
+      - alpha7:
+          type: float
+          units: TECU
+          desc: BDGIM parameter alpha_7
+      - alpha8:
+          type: float
+          units: TECU
+          desc: BDGIM parameter alpha_8
+      - alpha9:
+          type: float
+          units: TECU
+          desc: BDGIM parameter alpha_9
+
  - AlmanacCommonContent:
     short_desc: Common fields for every almanac message
     fields:
