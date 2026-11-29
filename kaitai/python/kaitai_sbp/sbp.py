@@ -103,6 +103,8 @@ class Sbp(KaitaiStruct):
         msg_ephemeris_gal_dep_a = 149
         msg_gnss_capb = 150
         msg_sv_az_el = 151
+        msg_gps_cnav_mt30 = 152
+        msg_bds_bcnav2_mt30 = 154
         msg_settings_write = 160
         msg_settings_save = 161
         msg_settings_read_by_index_req = 162
@@ -861,6 +863,10 @@ class Sbp(KaitaiStruct):
                 self._raw_payload = self._io.read_bytes(self.length)
                 _io__raw_payload = KaitaiStream(BytesIO(self._raw_payload))
                 self.payload = Observation.MsgGloBiases(_io__raw_payload, self, self._root)
+            elif _on == 152:
+                self._raw_payload = self._io.read_bytes(self.length)
+                _io__raw_payload = KaitaiStream(BytesIO(self._raw_payload))
+                self.payload = Observation.MsgGpsCnavMt30(_io__raw_payload, self, self._root)
             elif _on == 3025:
                 self._raw_payload = self._io.read_bytes(self.length)
                 _io__raw_payload = KaitaiStream(BytesIO(self._raw_payload))
@@ -1273,6 +1279,10 @@ class Sbp(KaitaiStruct):
                 self._raw_payload = self._io.read_bytes(self.length)
                 _io__raw_payload = KaitaiStream(BytesIO(self._raw_payload))
                 self.payload = Bootload.MsgNapDeviceDnaReq(_io__raw_payload, self, self._root)
+            elif _on == 154:
+                self._raw_payload = self._io.read_bytes(self.length)
+                _io__raw_payload = KaitaiStream(BytesIO(self._raw_payload))
+                self.payload = Observation.MsgBdsBcnav2Mt30(_io__raw_payload, self, self._root)
             elif _on == 3002:
                 self._raw_payload = self._io.read_bytes(self.length)
                 _io__raw_payload = KaitaiStream(BytesIO(self._raw_payload))

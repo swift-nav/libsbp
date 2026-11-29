@@ -2483,6 +2483,250 @@ MsgGroupDelay.prototype.fieldSpec.push(['isc_l1ca', 'writeInt16LE', 2]);
 MsgGroupDelay.prototype.fieldSpec.push(['isc_l2c', 'writeInt16LE', 2]);
 
 /**
+ * SBP class for message MSG_GPS_CNAV_MT30 (0x0098).
+ *
+ * The decoded content of one GPS civil navigation (CNAV) message of type 30
+ * (clock, ionosphere and group delay), broadcast on L2C (IS-GPS-200N Figure 30-3)
+ * or on L5 (IS-GPS-705J Figure 20-3). A decoder sends one message for each type 30
+ * message that it receives, with no data from other message types. Each value is
+ * the broadcast value multiplied by the scale factor of the ICD, with no loss of
+ * resolution: each float field holds a broadcast value of at most 24 significant
+ * bits, which a float keeps exactly. The SV clock correction uses the algorithm of
+ * IS-GPS-200N 20.3.3.3.3.1 with the parameters of 30.3.3.2 (Table 30-III). The
+ * group delay parameters are those of IS-GPS-200N 30.3.3.3.1.1 (Table 30-IV) and
+ * IS-GPS-705J 20.3.3.3.1.2 (Table 20-IV), with the sign as broadcast: a single-
+ * frequency user of signal x corrects the SV code phase offset as (t_SV)_x = t_SV
+ * - T_GD + ISC_x (IS-GPS-200N 30.3.3.3.1.1.1, IS-GPS-705J 20.3.3.3.1.2.1). The
+ * ionospheric parameters are those of the single-frequency model of IS-GPS-200N
+ * 20.3.3.5.2.5, with the scale factors of Table 20-X (30.3.3.3.1.2).
+ *
+ * Fields in the SBP payload (`sbp.payload`):
+ * @field sid GnssSignal Satellite PRN and the signal that carried the message, for example GPS L2CM or
+ *   GPS L5I
+ * @field t_msg GPSTimeSec Time from the message TOW count: the SV time at the start of the next message,
+ *   which is 12 s after the start of this message on L2C and 6 s after it on L5 (IS-
+ *   GPS-200N 30.3.3, IS-GPS-705J 20.3.3). Message type 30 has no full week number,
+ *   thus the week comes from the time of reception.
+ * @field flags number (unsigned 8-bit int, 1 byte) Status flags of the message
+ * @field top GPSTimeSec CEI data sequence propagation time (IS-GPS-200N 30.3.3.2.1.2). The week is the
+ *   broadcast 8-bit week number WN_OP (30.3.3.3.1.3) extended to a full week number:
+ *   the latest week with these 8 LSBs for which top is not after t_msg.
+ * @field ura_ned0 number (signed 8-bit int, 1 byte) Non-elevation-dependent accuracy index URA_NED0, -16 to 15 (IS-GPS-200N
+ *   30.3.3.2.4)
+ * @field ura_ned1 number (unsigned 8-bit int, 1 byte) Non-elevation-dependent accuracy change index URA_NED1, 0 to 7 (IS-GPS-200N
+ *   30.3.3.2.4)
+ * @field ura_ned2 number (unsigned 8-bit int, 1 byte) Non-elevation-dependent accuracy change rate index URA_NED2, 0 to 7 (IS-GPS-200N
+ *   30.3.3.2.4)
+ * @field toc GPSTimeSec Clock data reference time (IS-GPS-200N 30.3.3.2.1.1). The week puts toc within
+ *   half a week of t_msg.
+ * @field af0 number (float, 8 bytes) SV clock bias correction coefficient. This field is a double because the 26-bit
+ *   broadcast value does not fit in a float.
+ * @field af1 number (float, 4 bytes) SV clock drift correction coefficient
+ * @field af2 number (float, 4 bytes) SV clock drift rate correction coefficient
+ * @field tgd number (float, 4 bytes) Group delay differential T_GD between L1 P(Y) and L2 P(Y)
+ * @field isc_l1ca number (float, 4 bytes) Inter-signal correction between L1 P(Y) and L1 C/A
+ * @field isc_l2c number (float, 4 bytes) Inter-signal correction between L1 P(Y) and L2C
+ * @field isc_l5i5 number (float, 4 bytes) Inter-signal correction between L1 P(Y) and L5 I5
+ * @field isc_l5q5 number (float, 4 bytes) Inter-signal correction between L1 P(Y) and L5 Q5
+ * @field gd_valid number (unsigned 8-bit int, 1 byte) Validity of the group delay fields. A bit is 1 when the decoder decoded the
+ *   field and the value is usable. IS-GPS-200N and IS-GPS-705J define no broadcast
+ *   value that marks a group delay as not available, and a broadcast 0 is a valid
+ *   value: block IIR-M satellites, which have no L5 signal, broadcast 0 for ISC_L5I5
+ *   and ISC_L5Q5. When a bit is 0, the field is 0.
+ * @field alpha0 number (float, 4 bytes) Ionospheric parameter alpha_0
+ * @field alpha1 number (float, 4 bytes) Ionospheric parameter alpha_1
+ * @field alpha2 number (float, 4 bytes) Ionospheric parameter alpha_2
+ * @field alpha3 number (float, 4 bytes) Ionospheric parameter alpha_3
+ * @field beta0 number (float, 4 bytes) Ionospheric parameter beta_0
+ * @field beta1 number (float, 4 bytes) Ionospheric parameter beta_1
+ * @field beta2 number (float, 4 bytes) Ionospheric parameter beta_2
+ * @field beta3 number (float, 4 bytes) Ionospheric parameter beta_3
+ *
+ * @param sbp An SBP object with a payload to be decoded.
+ */
+let MsgGpsCnavMt30 = function (sbp, fields) {
+  SBP.call(this, sbp);
+  this.messageType = "MSG_GPS_CNAV_MT30";
+  this.fields = (fields || this.parser.parse(sbp.payload));
+
+  return this;
+};
+MsgGpsCnavMt30.prototype = Object.create(SBP.prototype);
+MsgGpsCnavMt30.prototype.messageType = "MSG_GPS_CNAV_MT30";
+MsgGpsCnavMt30.prototype.msg_type = 0x0098;
+MsgGpsCnavMt30.prototype.constructor = MsgGpsCnavMt30;
+MsgGpsCnavMt30.prototype.parser = new Parser()
+  .endianess('little')
+  .nest('sid', { type: GnssSignal.prototype.parser })
+  .nest('t_msg', { type: GPSTimeSec.prototype.parser })
+  .uint8('flags')
+  .nest('top', { type: GPSTimeSec.prototype.parser })
+  .int8('ura_ned0')
+  .uint8('ura_ned1')
+  .uint8('ura_ned2')
+  .nest('toc', { type: GPSTimeSec.prototype.parser })
+  .doublele('af0')
+  .floatle('af1')
+  .floatle('af2')
+  .floatle('tgd')
+  .floatle('isc_l1ca')
+  .floatle('isc_l2c')
+  .floatle('isc_l5i5')
+  .floatle('isc_l5q5')
+  .uint8('gd_valid')
+  .floatle('alpha0')
+  .floatle('alpha1')
+  .floatle('alpha2')
+  .floatle('alpha3')
+  .floatle('beta0')
+  .floatle('beta1')
+  .floatle('beta2')
+  .floatle('beta3');
+MsgGpsCnavMt30.prototype.fieldSpec = [];
+MsgGpsCnavMt30.prototype.fieldSpec.push(['sid', GnssSignal.prototype.fieldSpec]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['t_msg', GPSTimeSec.prototype.fieldSpec]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['flags', 'writeUInt8', 1]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['top', GPSTimeSec.prototype.fieldSpec]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['ura_ned0', 'writeInt8', 1]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['ura_ned1', 'writeUInt8', 1]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['ura_ned2', 'writeUInt8', 1]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['toc', GPSTimeSec.prototype.fieldSpec]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['af0', 'writeDoubleLE', 8]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['af1', 'writeFloatLE', 4]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['af2', 'writeFloatLE', 4]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['tgd', 'writeFloatLE', 4]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['isc_l1ca', 'writeFloatLE', 4]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['isc_l2c', 'writeFloatLE', 4]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['isc_l5i5', 'writeFloatLE', 4]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['isc_l5q5', 'writeFloatLE', 4]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['gd_valid', 'writeUInt8', 1]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['alpha0', 'writeFloatLE', 4]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['alpha1', 'writeFloatLE', 4]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['alpha2', 'writeFloatLE', 4]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['alpha3', 'writeFloatLE', 4]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['beta0', 'writeFloatLE', 4]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['beta1', 'writeFloatLE', 4]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['beta2', 'writeFloatLE', 4]);
+MsgGpsCnavMt30.prototype.fieldSpec.push(['beta3', 'writeFloatLE', 4]);
+
+/**
+ * SBP class for message MSG_BDS_BCNAV2_MT30 (0x009A).
+ *
+ * The decoded content of one BeiDou B-CNAV2 message of type 30, broadcast on the
+ * B2a data component (BDS-SIS-ICD-B2a-1.0 Figure 6-5). A decoder sends one message
+ * for each type 30 message that it receives, with no data from other message
+ * types. Each value is the broadcast value multiplied by the scale factor of the
+ * ICD, with no loss of resolution: each float field holds a broadcast value of at
+ * most 24 significant bits, which a float keeps exactly. All times are GPS time
+ * (BDT plus 14 s, with GPS week numbers), as in MSG_EPHEMERIS_BDS. The clock
+ * correction uses the algorithm of section 7.5.2 with the parameters of Table 7-5.
+ * The clock correction includes the group delay of the B3I signal. The group delay
+ * parameters (section 7.6, Table 7-6) give the B1C and B2a signals relative to
+ * B3I, with the sign as broadcast: a single-frequency user corrects the satellite
+ * code phase offset as (t_SV)_B2ap = t_SV - TGD_B2ap and (t_SV)_B2ad = t_SV -
+ * TGD_B2ap - ISC_B2ad (equations 7-4 and 7-5). This sign convention is not the
+ * same as for GPS. ISC_B1Cd is not in this message: only B-CNAV1 carries it. The
+ * ionospheric parameters are those of the BeiDou Global Ionospheric delay
+ * correction Model (BDGIM), section 7.8 (Table 7-10).
+ *
+ * Fields in the SBP payload (`sbp.payload`):
+ * @field sid GnssSignal Satellite PRN and the signal that carried the message, for example the B2a data
+ *   component
+ * @field t_msg GPSTimeSec Time from the message SOW: the start of this message (section 7.3), in GPS time.
+ *   Message type 30 has no week number, thus the week comes from the time of
+ *   reception.
+ * @field health number (unsigned 8-bit int, 1 byte) Satellite health status (section 7.14, Table 7-22)
+ * @field integrity number (unsigned 8-bit int, 1 byte) Satellite integrity status flags of the B2a and B1C signals (section 7.15, Table
+ *   7-23)
+ * @field sismai number (unsigned 8-bit int, 1 byte) Signal in space monitoring accuracy index SISMAI, 0 to 15 (section 7.17)
+ * @field toc GPSTimeSec Clock correction parameters reference time (section 7.5.1), in GPS time. The
+ *   week puts toc within half a week of t_msg.
+ * @field a0 number (float, 4 bytes) Satellite clock time bias correction coefficient
+ * @field a1 number (float, 4 bytes) Satellite clock time drift correction coefficient
+ * @field a2 number (float, 4 bytes) Satellite clock time drift rate correction coefficient
+ * @field iodc number (unsigned 16-bit int, 2 bytes) Issue of data, clock, 0 to 1023 (section 7.4.2)
+ * @field tgd_b2ap number (float, 4 bytes) Group delay differential between the B2a pilot component and B3I
+ * @field isc_b2ad number (float, 4 bytes) Group delay differential between the B2a data and pilot components
+ * @field tgd_b1cp number (float, 4 bytes) Group delay differential between the B1C pilot component and B3I
+ * @field gd_valid number (unsigned 8-bit int, 1 byte) Validity of the group delay fields. A bit is 1 when the decoder decoded the
+ *   field and the value is usable. BDS-SIS-ICD-B2a-1.0 defines no broadcast value
+ *   that marks a group delay as not available, and a broadcast 0 is a valid value.
+ *   When a bit is 0, the field is 0.
+ * @field alpha1 number (float, 4 bytes) BDGIM parameter alpha_1
+ * @field alpha2 number (float, 4 bytes) BDGIM parameter alpha_2
+ * @field alpha3 number (float, 4 bytes) BDGIM parameter alpha_3
+ * @field alpha4 number (float, 4 bytes) BDGIM parameter alpha_4
+ * @field alpha5 number (float, 4 bytes) BDGIM parameter alpha_5. The scale factor of the ICD for this parameter is
+ *   negative (-2^-3).
+ * @field alpha6 number (float, 4 bytes) BDGIM parameter alpha_6
+ * @field alpha7 number (float, 4 bytes) BDGIM parameter alpha_7
+ * @field alpha8 number (float, 4 bytes) BDGIM parameter alpha_8
+ * @field alpha9 number (float, 4 bytes) BDGIM parameter alpha_9
+ *
+ * @param sbp An SBP object with a payload to be decoded.
+ */
+let MsgBdsBcnav2Mt30 = function (sbp, fields) {
+  SBP.call(this, sbp);
+  this.messageType = "MSG_BDS_BCNAV2_MT30";
+  this.fields = (fields || this.parser.parse(sbp.payload));
+
+  return this;
+};
+MsgBdsBcnav2Mt30.prototype = Object.create(SBP.prototype);
+MsgBdsBcnav2Mt30.prototype.messageType = "MSG_BDS_BCNAV2_MT30";
+MsgBdsBcnav2Mt30.prototype.msg_type = 0x009A;
+MsgBdsBcnav2Mt30.prototype.constructor = MsgBdsBcnav2Mt30;
+MsgBdsBcnav2Mt30.prototype.parser = new Parser()
+  .endianess('little')
+  .nest('sid', { type: GnssSignal.prototype.parser })
+  .nest('t_msg', { type: GPSTimeSec.prototype.parser })
+  .uint8('health')
+  .uint8('integrity')
+  .uint8('sismai')
+  .nest('toc', { type: GPSTimeSec.prototype.parser })
+  .floatle('a0')
+  .floatle('a1')
+  .floatle('a2')
+  .uint16('iodc')
+  .floatle('tgd_b2ap')
+  .floatle('isc_b2ad')
+  .floatle('tgd_b1cp')
+  .uint8('gd_valid')
+  .floatle('alpha1')
+  .floatle('alpha2')
+  .floatle('alpha3')
+  .floatle('alpha4')
+  .floatle('alpha5')
+  .floatle('alpha6')
+  .floatle('alpha7')
+  .floatle('alpha8')
+  .floatle('alpha9');
+MsgBdsBcnav2Mt30.prototype.fieldSpec = [];
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['sid', GnssSignal.prototype.fieldSpec]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['t_msg', GPSTimeSec.prototype.fieldSpec]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['health', 'writeUInt8', 1]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['integrity', 'writeUInt8', 1]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['sismai', 'writeUInt8', 1]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['toc', GPSTimeSec.prototype.fieldSpec]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['a0', 'writeFloatLE', 4]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['a1', 'writeFloatLE', 4]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['a2', 'writeFloatLE', 4]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['iodc', 'writeUInt16LE', 2]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['tgd_b2ap', 'writeFloatLE', 4]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['isc_b2ad', 'writeFloatLE', 4]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['tgd_b1cp', 'writeFloatLE', 4]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['gd_valid', 'writeUInt8', 1]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['alpha1', 'writeFloatLE', 4]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['alpha2', 'writeFloatLE', 4]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['alpha3', 'writeFloatLE', 4]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['alpha4', 'writeFloatLE', 4]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['alpha5', 'writeFloatLE', 4]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['alpha6', 'writeFloatLE', 4]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['alpha7', 'writeFloatLE', 4]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['alpha8', 'writeFloatLE', 4]);
+MsgBdsBcnav2Mt30.prototype.fieldSpec.push(['alpha9', 'writeFloatLE', 4]);
+
+/**
  * SBP class for message fragment AlmanacCommonContent
  *
  
@@ -2994,6 +3238,10 @@ module.exports = {
   MsgGroupDelayDepB: MsgGroupDelayDepB,
   0x0094: MsgGroupDelay,
   MsgGroupDelay: MsgGroupDelay,
+  0x0098: MsgGpsCnavMt30,
+  MsgGpsCnavMt30: MsgGpsCnavMt30,
+  0x009A: MsgBdsBcnav2Mt30,
+  MsgBdsBcnav2Mt30: MsgBdsBcnav2Mt30,
   AlmanacCommonContent: AlmanacCommonContent,
   AlmanacCommonContentDep: AlmanacCommonContentDep,
   0x0070: MsgAlmanacGpsDep,

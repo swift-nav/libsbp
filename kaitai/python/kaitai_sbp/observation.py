@@ -683,6 +683,58 @@ class Observation(KaitaiStruct):
             self.iodc = self._io.read_u2le()
 
 
+    class MsgBdsBcnav2Mt30(KaitaiStruct):
+        """The decoded content of one BeiDou B-CNAV2 message of type 30, broadcast
+        on the B2a data component (BDS-SIS-ICD-B2a-1.0 Figure 6-5). A decoder
+        sends one message for each type 30 message that it receives, with no
+        data from other message types. Each value is the broadcast value
+        multiplied by the scale factor of the ICD, with no loss of resolution:
+        each float field holds a broadcast value of at most 24 significant bits,
+        which a float keeps exactly. All times are GPS time (BDT plus 14 s, with
+        GPS week numbers), as in MSG_EPHEMERIS_BDS. The clock correction uses
+        the algorithm of section 7.5.2 with the parameters of Table 7-5. The
+        clock correction includes the group delay of the B3I signal. The group
+        delay parameters (section 7.6, Table 7-6) give the B1C and B2a signals
+        relative to B3I, with the sign as broadcast: a single-frequency user
+        corrects the satellite code phase offset as (t_SV)_B2ap = t_SV -
+        TGD_B2ap and (t_SV)_B2ad = t_SV - TGD_B2ap - ISC_B2ad (equations 7-4 and
+        7-5). This sign convention is not the same as for GPS. ISC_B1Cd is not
+        in this message: only B-CNAV1 carries it. The ionospheric parameters are
+        those of the BeiDou Global Ionospheric delay correction Model (BDGIM),
+        section 7.8 (Table 7-10).
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            self._io = _io
+            self._parent = _parent
+            self._root = _root if _root else self
+            self._read()
+
+        def _read(self):
+            self.sid = Gnss.GnssSignal(self._io, self, self._root)
+            self.t_msg = Gnss.GpsTimeSec(self._io, self, self._root)
+            self.health = self._io.read_u1()
+            self.integrity = self._io.read_u1()
+            self.sismai = self._io.read_u1()
+            self.toc = Gnss.GpsTimeSec(self._io, self, self._root)
+            self.a0 = self._io.read_f4le()
+            self.a1 = self._io.read_f4le()
+            self.a2 = self._io.read_f4le()
+            self.iodc = self._io.read_u2le()
+            self.tgd_b2ap = self._io.read_f4le()
+            self.isc_b2ad = self._io.read_f4le()
+            self.tgd_b1cp = self._io.read_f4le()
+            self.gd_valid = self._io.read_u1()
+            self.alpha1 = self._io.read_f4le()
+            self.alpha2 = self._io.read_f4le()
+            self.alpha3 = self._io.read_f4le()
+            self.alpha4 = self._io.read_f4le()
+            self.alpha5 = self._io.read_f4le()
+            self.alpha6 = self._io.read_f4le()
+            self.alpha7 = self._io.read_f4le()
+            self.alpha8 = self._io.read_f4le()
+            self.alpha9 = self._io.read_f4le()
+
+
     class MsgEphemerisGpsDepF(KaitaiStruct):
         """Deprecated.
         """
@@ -924,6 +976,58 @@ class Observation(KaitaiStruct):
                 self.obs.append(Observation.PackedObsContentDepB(self._io, self, self._root))
                 i += 1
 
+
+
+    class MsgGpsCnavMt30(KaitaiStruct):
+        """The decoded content of one GPS civil navigation (CNAV) message of type
+        30 (clock, ionosphere and group delay), broadcast on L2C (IS-GPS-200N
+        Figure 30-3) or on L5 (IS-GPS-705J Figure 20-3). A decoder sends one
+        message for each type 30 message that it receives, with no data from
+        other message types. Each value is the broadcast value multiplied by the
+        scale factor of the ICD, with no loss of resolution: each float field
+        holds a broadcast value of at most 24 significant bits, which a float
+        keeps exactly. The SV clock correction uses the algorithm of IS-GPS-200N
+        20.3.3.3.3.1 with the parameters of 30.3.3.2 (Table 30-III). The group
+        delay parameters are those of IS-GPS-200N 30.3.3.3.1.1 (Table 30-IV) and
+        IS-GPS-705J 20.3.3.3.1.2 (Table 20-IV), with the sign as broadcast: a
+        single-frequency user of signal x corrects the SV code phase offset as
+        (t_SV)_x = t_SV - T_GD + ISC_x (IS-GPS-200N 30.3.3.3.1.1.1, IS-GPS-705J
+        20.3.3.3.1.2.1). The ionospheric parameters are those of the single-
+        frequency model of IS-GPS-200N 20.3.3.5.2.5, with the scale factors of
+        Table 20-X (30.3.3.3.1.2).
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            self._io = _io
+            self._parent = _parent
+            self._root = _root if _root else self
+            self._read()
+
+        def _read(self):
+            self.sid = Gnss.GnssSignal(self._io, self, self._root)
+            self.t_msg = Gnss.GpsTimeSec(self._io, self, self._root)
+            self.flags = self._io.read_u1()
+            self.top = Gnss.GpsTimeSec(self._io, self, self._root)
+            self.ura_ned0 = self._io.read_s1()
+            self.ura_ned1 = self._io.read_u1()
+            self.ura_ned2 = self._io.read_u1()
+            self.toc = Gnss.GpsTimeSec(self._io, self, self._root)
+            self.af0 = self._io.read_f8le()
+            self.af1 = self._io.read_f4le()
+            self.af2 = self._io.read_f4le()
+            self.tgd = self._io.read_f4le()
+            self.isc_l1ca = self._io.read_f4le()
+            self.isc_l2c = self._io.read_f4le()
+            self.isc_l5i5 = self._io.read_f4le()
+            self.isc_l5q5 = self._io.read_f4le()
+            self.gd_valid = self._io.read_u1()
+            self.alpha0 = self._io.read_f4le()
+            self.alpha1 = self._io.read_f4le()
+            self.alpha2 = self._io.read_f4le()
+            self.alpha3 = self._io.read_f4le()
+            self.beta0 = self._io.read_f4le()
+            self.beta1 = self._io.read_f4le()
+            self.beta2 = self._io.read_f4le()
+            self.beta3 = self._io.read_f4le()
 
 
     class PackedObsContentDepA(KaitaiStruct):

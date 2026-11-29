@@ -7603,6 +7603,649 @@ int sbp_msg_group_delay_cmp(const sbp_msg_group_delay_t *a,
   return ret;
 }
 
+bool sbp_msg_gps_cnav_mt30_encode_internal(sbp_encode_ctx_t *ctx,
+                                           const sbp_msg_gps_cnav_mt30_t *msg) {
+  if (!sbp_gnss_signal_encode_internal(ctx, &msg->sid)) {
+    return false;
+  }
+  if (!sbp_gps_time_sec_encode_internal(ctx, &msg->t_msg)) {
+    return false;
+  }
+  if (!sbp_u8_encode(ctx, &msg->flags)) {
+    return false;
+  }
+  if (!sbp_gps_time_sec_encode_internal(ctx, &msg->top)) {
+    return false;
+  }
+  if (!sbp_s8_encode(ctx, &msg->ura_ned0)) {
+    return false;
+  }
+  if (!sbp_u8_encode(ctx, &msg->ura_ned1)) {
+    return false;
+  }
+  if (!sbp_u8_encode(ctx, &msg->ura_ned2)) {
+    return false;
+  }
+  if (!sbp_gps_time_sec_encode_internal(ctx, &msg->toc)) {
+    return false;
+  }
+  if (!sbp_double_encode(ctx, &msg->af0)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->af1)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->af2)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->tgd)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->isc_l1ca)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->isc_l2c)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->isc_l5i5)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->isc_l5q5)) {
+    return false;
+  }
+  if (!sbp_u8_encode(ctx, &msg->gd_valid)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->alpha0)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->alpha1)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->alpha2)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->alpha3)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->beta0)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->beta1)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->beta2)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->beta3)) {
+    return false;
+  }
+  return true;
+}
+
+s8 sbp_msg_gps_cnav_mt30_encode(uint8_t *buf, uint8_t len, uint8_t *n_written,
+                                const sbp_msg_gps_cnav_mt30_t *msg) {
+  sbp_encode_ctx_t ctx;
+  ctx.buf = buf;
+  ctx.buf_len = len;
+  ctx.offset = 0;
+  if (!sbp_msg_gps_cnav_mt30_encode_internal(&ctx, msg)) {
+    return SBP_ENCODE_ERROR;
+  }
+  if (n_written != NULL) {
+    *n_written = (uint8_t)ctx.offset;
+  }
+  return SBP_OK;
+}
+
+bool sbp_msg_gps_cnav_mt30_decode_internal(sbp_decode_ctx_t *ctx,
+                                           sbp_msg_gps_cnav_mt30_t *msg) {
+  if (!sbp_gnss_signal_decode_internal(ctx, &msg->sid)) {
+    return false;
+  }
+  if (!sbp_gps_time_sec_decode_internal(ctx, &msg->t_msg)) {
+    return false;
+  }
+  if (!sbp_u8_decode(ctx, &msg->flags)) {
+    return false;
+  }
+  if (!sbp_gps_time_sec_decode_internal(ctx, &msg->top)) {
+    return false;
+  }
+  if (!sbp_s8_decode(ctx, &msg->ura_ned0)) {
+    return false;
+  }
+  if (!sbp_u8_decode(ctx, &msg->ura_ned1)) {
+    return false;
+  }
+  if (!sbp_u8_decode(ctx, &msg->ura_ned2)) {
+    return false;
+  }
+  if (!sbp_gps_time_sec_decode_internal(ctx, &msg->toc)) {
+    return false;
+  }
+  if (!sbp_double_decode(ctx, &msg->af0)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->af1)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->af2)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->tgd)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->isc_l1ca)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->isc_l2c)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->isc_l5i5)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->isc_l5q5)) {
+    return false;
+  }
+  if (!sbp_u8_decode(ctx, &msg->gd_valid)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->alpha0)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->alpha1)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->alpha2)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->alpha3)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->beta0)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->beta1)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->beta2)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->beta3)) {
+    return false;
+  }
+  return true;
+}
+
+s8 sbp_msg_gps_cnav_mt30_decode(const uint8_t *buf, uint8_t len,
+                                uint8_t *n_read, sbp_msg_gps_cnav_mt30_t *msg) {
+  sbp_decode_ctx_t ctx;
+  ctx.buf = buf;
+  ctx.buf_len = len;
+  ctx.offset = 0;
+  if (!sbp_msg_gps_cnav_mt30_decode_internal(&ctx, msg)) {
+    return SBP_DECODE_ERROR;
+  }
+  if (n_read != NULL) {
+    *n_read = (uint8_t)ctx.offset;
+  }
+  return SBP_OK;
+}
+
+s8 sbp_msg_gps_cnav_mt30_send(sbp_state_t *s, u16 sender_id,
+                              const sbp_msg_gps_cnav_mt30_t *msg,
+                              sbp_write_fn_t write) {
+  uint8_t payload[SBP_MAX_PAYLOAD_LEN];
+  uint8_t payload_len;
+  s8 ret =
+      sbp_msg_gps_cnav_mt30_encode(payload, sizeof(payload), &payload_len, msg);
+  if (ret != SBP_OK) {
+    return ret;
+  }
+  return sbp_internal_forward_payload(s, SbpMsgGpsCnavMt30, sender_id,
+                                      payload_len, payload, write);
+}
+
+int sbp_msg_gps_cnav_mt30_cmp(const sbp_msg_gps_cnav_mt30_t *a,
+                              const sbp_msg_gps_cnav_mt30_t *b) {
+  int ret = 0;
+
+  ret = sbp_gnss_signal_cmp(&a->sid, &b->sid);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_gps_time_sec_cmp(&a->t_msg, &b->t_msg);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_u8_cmp(&a->flags, &b->flags);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_gps_time_sec_cmp(&a->top, &b->top);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_s8_cmp(&a->ura_ned0, &b->ura_ned0);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_u8_cmp(&a->ura_ned1, &b->ura_ned1);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_u8_cmp(&a->ura_ned2, &b->ura_ned2);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_gps_time_sec_cmp(&a->toc, &b->toc);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_double_cmp(&a->af0, &b->af0);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->af1, &b->af1);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->af2, &b->af2);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->tgd, &b->tgd);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->isc_l1ca, &b->isc_l1ca);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->isc_l2c, &b->isc_l2c);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->isc_l5i5, &b->isc_l5i5);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->isc_l5q5, &b->isc_l5q5);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_u8_cmp(&a->gd_valid, &b->gd_valid);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->alpha0, &b->alpha0);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->alpha1, &b->alpha1);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->alpha2, &b->alpha2);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->alpha3, &b->alpha3);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->beta0, &b->beta0);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->beta1, &b->beta1);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->beta2, &b->beta2);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->beta3, &b->beta3);
+  return ret;
+}
+
+bool sbp_msg_bds_bcnav2_mt30_encode_internal(
+    sbp_encode_ctx_t *ctx, const sbp_msg_bds_bcnav2_mt30_t *msg) {
+  if (!sbp_gnss_signal_encode_internal(ctx, &msg->sid)) {
+    return false;
+  }
+  if (!sbp_gps_time_sec_encode_internal(ctx, &msg->t_msg)) {
+    return false;
+  }
+  if (!sbp_u8_encode(ctx, &msg->health)) {
+    return false;
+  }
+  if (!sbp_u8_encode(ctx, &msg->integrity)) {
+    return false;
+  }
+  if (!sbp_u8_encode(ctx, &msg->sismai)) {
+    return false;
+  }
+  if (!sbp_gps_time_sec_encode_internal(ctx, &msg->toc)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->a0)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->a1)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->a2)) {
+    return false;
+  }
+  if (!sbp_u16_encode(ctx, &msg->iodc)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->tgd_b2ap)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->isc_b2ad)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->tgd_b1cp)) {
+    return false;
+  }
+  if (!sbp_u8_encode(ctx, &msg->gd_valid)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->alpha1)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->alpha2)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->alpha3)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->alpha4)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->alpha5)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->alpha6)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->alpha7)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->alpha8)) {
+    return false;
+  }
+  if (!sbp_float_encode(ctx, &msg->alpha9)) {
+    return false;
+  }
+  return true;
+}
+
+s8 sbp_msg_bds_bcnav2_mt30_encode(uint8_t *buf, uint8_t len, uint8_t *n_written,
+                                  const sbp_msg_bds_bcnav2_mt30_t *msg) {
+  sbp_encode_ctx_t ctx;
+  ctx.buf = buf;
+  ctx.buf_len = len;
+  ctx.offset = 0;
+  if (!sbp_msg_bds_bcnav2_mt30_encode_internal(&ctx, msg)) {
+    return SBP_ENCODE_ERROR;
+  }
+  if (n_written != NULL) {
+    *n_written = (uint8_t)ctx.offset;
+  }
+  return SBP_OK;
+}
+
+bool sbp_msg_bds_bcnav2_mt30_decode_internal(sbp_decode_ctx_t *ctx,
+                                             sbp_msg_bds_bcnav2_mt30_t *msg) {
+  if (!sbp_gnss_signal_decode_internal(ctx, &msg->sid)) {
+    return false;
+  }
+  if (!sbp_gps_time_sec_decode_internal(ctx, &msg->t_msg)) {
+    return false;
+  }
+  if (!sbp_u8_decode(ctx, &msg->health)) {
+    return false;
+  }
+  if (!sbp_u8_decode(ctx, &msg->integrity)) {
+    return false;
+  }
+  if (!sbp_u8_decode(ctx, &msg->sismai)) {
+    return false;
+  }
+  if (!sbp_gps_time_sec_decode_internal(ctx, &msg->toc)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->a0)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->a1)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->a2)) {
+    return false;
+  }
+  if (!sbp_u16_decode(ctx, &msg->iodc)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->tgd_b2ap)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->isc_b2ad)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->tgd_b1cp)) {
+    return false;
+  }
+  if (!sbp_u8_decode(ctx, &msg->gd_valid)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->alpha1)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->alpha2)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->alpha3)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->alpha4)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->alpha5)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->alpha6)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->alpha7)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->alpha8)) {
+    return false;
+  }
+  if (!sbp_float_decode(ctx, &msg->alpha9)) {
+    return false;
+  }
+  return true;
+}
+
+s8 sbp_msg_bds_bcnav2_mt30_decode(const uint8_t *buf, uint8_t len,
+                                  uint8_t *n_read,
+                                  sbp_msg_bds_bcnav2_mt30_t *msg) {
+  sbp_decode_ctx_t ctx;
+  ctx.buf = buf;
+  ctx.buf_len = len;
+  ctx.offset = 0;
+  if (!sbp_msg_bds_bcnav2_mt30_decode_internal(&ctx, msg)) {
+    return SBP_DECODE_ERROR;
+  }
+  if (n_read != NULL) {
+    *n_read = (uint8_t)ctx.offset;
+  }
+  return SBP_OK;
+}
+
+s8 sbp_msg_bds_bcnav2_mt30_send(sbp_state_t *s, u16 sender_id,
+                                const sbp_msg_bds_bcnav2_mt30_t *msg,
+                                sbp_write_fn_t write) {
+  uint8_t payload[SBP_MAX_PAYLOAD_LEN];
+  uint8_t payload_len;
+  s8 ret = sbp_msg_bds_bcnav2_mt30_encode(payload, sizeof(payload),
+                                          &payload_len, msg);
+  if (ret != SBP_OK) {
+    return ret;
+  }
+  return sbp_internal_forward_payload(s, SbpMsgBdsBcnav2Mt30, sender_id,
+                                      payload_len, payload, write);
+}
+
+int sbp_msg_bds_bcnav2_mt30_cmp(const sbp_msg_bds_bcnav2_mt30_t *a,
+                                const sbp_msg_bds_bcnav2_mt30_t *b) {
+  int ret = 0;
+
+  ret = sbp_gnss_signal_cmp(&a->sid, &b->sid);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_gps_time_sec_cmp(&a->t_msg, &b->t_msg);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_u8_cmp(&a->health, &b->health);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_u8_cmp(&a->integrity, &b->integrity);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_u8_cmp(&a->sismai, &b->sismai);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_gps_time_sec_cmp(&a->toc, &b->toc);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->a0, &b->a0);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->a1, &b->a1);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->a2, &b->a2);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_u16_cmp(&a->iodc, &b->iodc);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->tgd_b2ap, &b->tgd_b2ap);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->isc_b2ad, &b->isc_b2ad);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->tgd_b1cp, &b->tgd_b1cp);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_u8_cmp(&a->gd_valid, &b->gd_valid);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->alpha1, &b->alpha1);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->alpha2, &b->alpha2);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->alpha3, &b->alpha3);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->alpha4, &b->alpha4);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->alpha5, &b->alpha5);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->alpha6, &b->alpha6);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->alpha7, &b->alpha7);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->alpha8, &b->alpha8);
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = sbp_float_cmp(&a->alpha9, &b->alpha9);
+  return ret;
+}
+
 bool sbp_almanac_common_content_encode_internal(
     sbp_encode_ctx_t *ctx, const sbp_almanac_common_content_t *msg) {
   if (!sbp_gnss_signal_encode_internal(ctx, &msg->sid)) {

@@ -1,6 +1,6 @@
 // To parse this data:
 //
-//   import { Convert, AcqSvProfile, AlmanacCommonContent, BoundsHeader, CarrierPhase, CodeBiasesContent, CodePhaseBiasesSatSig, Doppler, ECDSASignature, EphemerisCommonContent, EstimatedHorizontalErrorEllipse, GNSSInputType, GnssCapb, GnssSignal, GpsTime, GpsTimeSEC, GridElement, GridElementNoStd, GriddedCorrectionHeader, IMUInputType, IntegritySSRHeader, Latency, MeasurementState, MsgAcknowledge, MsgAcqResult, MsgAcqSvProfile, MsgAESCmacSignature, MsgAgeCorrections, MsgAlmanacGPS, MsgAlmanacGlo, MsgAngularRate, MsgBasePosECEF, MsgBasePosLLH, MsgBaselineECEF, MsgBaselineHeading, MsgBaselineNED, MsgBootloaderHandshakeResp, MsgBootloaderJumpToApp, MsgCellModemStatus, MsgCertificateChain, MsgCommandOutput, MsgCommandReq, MsgCommandResp, MsgCsacTelemetry, MsgCsacTelemetryLabels, MsgDeviceMonitor, MsgDgnssStatus, MsgDops, MsgEcdsaCertificate, MsgEcdsaSignature, MsgEphemerisBds, MsgEphemerisGPS, MsgEphemerisGal, MsgEphemerisGlo, MsgEphemerisQzss, MsgEphemerisSbas, MsgEXTEvent, MsgFileioConfigReq, MsgFileioConfigResp, MsgFileioReadDirReq, MsgFileioReadDirResp, MsgFileioReadReq, MsgFileioReadResp, MsgFileioRemove, MsgFileioWriteReq, MsgFileioWriteResp, MsgFlashDone, MsgFlashErase, MsgFlashProgram, MsgFlashReadReq, MsgFlashReadResp, MsgFrontEndGain, MsgFwd, MsgGPSTime, MsgGPSTimeGnss, MsgGloBiases, MsgGnssCapb, MsgGnssTimeOffset, MsgGroupDelay, MsgGroupMeta, MsgHeartbeat, MsgIarState, MsgImuAux, MsgImuComp, MsgImuRaw, MsgInsStatus, MsgInsUpdates, MsgIono, MsgLinuxCPUState, MsgLinuxMemState, MsgLinuxProcessFdCount, MsgLinuxProcessFdSummary, MsgLinuxProcessSocketCounts, MsgLinuxProcessSocketQueues, MsgLinuxSocketUsage, MsgLinuxSysState, MsgLog, MsgM25FlashWriteStatus, MsgMagRaw, MsgMaskSatellite, MsgMeasurementPoint, MsgMeasurementState, MsgNapDeviceDnaResp, MsgNdbEvent, MsgNetworkBandwidthUsage, MsgNetworkStateResp, MsgObs, MsgOdometry, MsgOrientEuler, MsgOrientQuat, MsgOrientQuatCov, MsgOsr, MsgPosECEF, MsgPosECEFCov, MsgPosECEFCovGnss, MsgPosECEFGnss, MsgPosLLH, MsgPosLLHAcc, MsgPosLLHCov, MsgPosLLHCovGnss, MsgPosLLHGnss, MsgPoseRelative, MsgPpsTime, MsgProfilingQueueInfo, MsgProfilingResourceCounter, MsgProfilingSystemInfo, MsgProfilingThreadInfo, MsgProtectionLevel, MsgReferenceFrameParam, MsgReset, MsgResetFilters, MsgSbasRaw, MsgSensorAidEvent, MsgSettingsReadByIndexReq, MsgSettingsReadByIndexResp, MsgSettingsReadReq, MsgSettingsReadResp, MsgSettingsRegister, MsgSettingsRegisterResp, MsgSettingsWrite, MsgSettingsWriteResp, MsgSolnMeta, MsgSpecan, MsgSsrCodeBiases, MsgSsrCodePhaseBiasesBounds, MsgSsrFlagHighLevel, MsgSsrFlagIonoGridPointSatLos, MsgSsrFlagIonoGridPoints, MsgSsrFlagIonoTileSatLos, MsgSsrFlagSatellites, MsgSsrFlagTropoGridPoints, MsgSsrGriddedCorrection, MsgSsrGriddedCorrectionBounds, MsgSsrOrbitClock, MsgSsrOrbitClockBounds, MsgSsrOrbitClockBoundsDegradation, MsgSsrPhaseBiases, MsgSsrSatelliteApc, MsgSsrStecCorrection, MsgSsrTileDefinition, MsgStartup, MsgStatusJournal, MsgStatusReport, MsgStmFlashLockSector, MsgStmFlashUnlockSector, MsgStmUniqueIDResp, MsgSvAzEl, MsgTelSv, MsgThreadState, MsgTrackingIq, MsgTrackingState, MsgUARTState, MsgUserData, MsgUTCLeapSecond, MsgUTCTime, MsgUTCTimeGnss, MsgVelBody, MsgVelCog, MsgVelECEF, MsgVelECEFCov, MsgVelECEFCovGnss, MsgVelECEFGnss, MsgVelNED, MsgVelNEDCov, MsgVelNEDCovGnss, MsgVelNEDGnss, MsgWheeltick, NetworkUsage, ObservationHeader, OdoInputType, OrbitClockBound, OrbitClockBoundDegradation, PackedObsContent, PackedOsrContent, Period, PhaseBiasesContent, QueueInfo, ResourceBucket, STECHeader, STECResidual, STECResidualNoStd, STECSatElement, STECSatElementIntegrity, SatelliteAPC, SolutionInputType, StatusJournalItem, SubSystemReport, SvAzEl, SvID, TelemetrySV, TrackingChannelCorrelation, TrackingChannelState, TroposphericDelayCorrection, TroposphericDelayCorrectionNoStd, UARTChannel, UTCTime } from "./file";
+//   import { Convert, AcqSvProfile, AlmanacCommonContent, BoundsHeader, CarrierPhase, CodeBiasesContent, CodePhaseBiasesSatSig, Doppler, ECDSASignature, EphemerisCommonContent, EstimatedHorizontalErrorEllipse, GNSSInputType, GnssCapb, GnssSignal, GpsTime, GpsTimeSEC, GridElement, GridElementNoStd, GriddedCorrectionHeader, IMUInputType, IntegritySSRHeader, Latency, MeasurementState, MsgAcknowledge, MsgAcqResult, MsgAcqSvProfile, MsgAESCmacSignature, MsgAgeCorrections, MsgAlmanacGPS, MsgAlmanacGlo, MsgAngularRate, MsgBasePosECEF, MsgBasePosLLH, MsgBaselineECEF, MsgBaselineHeading, MsgBaselineNED, MsgBdsBcnav2Mt30, MsgBootloaderHandshakeResp, MsgBootloaderJumpToApp, MsgCellModemStatus, MsgCertificateChain, MsgCommandOutput, MsgCommandReq, MsgCommandResp, MsgCsacTelemetry, MsgCsacTelemetryLabels, MsgDeviceMonitor, MsgDgnssStatus, MsgDops, MsgEcdsaCertificate, MsgEcdsaSignature, MsgEphemerisBds, MsgEphemerisGPS, MsgEphemerisGal, MsgEphemerisGlo, MsgEphemerisQzss, MsgEphemerisSbas, MsgEXTEvent, MsgFileioConfigReq, MsgFileioConfigResp, MsgFileioReadDirReq, MsgFileioReadDirResp, MsgFileioReadReq, MsgFileioReadResp, MsgFileioRemove, MsgFileioWriteReq, MsgFileioWriteResp, MsgFlashDone, MsgFlashErase, MsgFlashProgram, MsgFlashReadReq, MsgFlashReadResp, MsgFrontEndGain, MsgFwd, MsgGPSCnavMt30, MsgGPSTime, MsgGPSTimeGnss, MsgGloBiases, MsgGnssCapb, MsgGnssTimeOffset, MsgGroupDelay, MsgGroupMeta, MsgHeartbeat, MsgIarState, MsgImuAux, MsgImuComp, MsgImuRaw, MsgInsStatus, MsgInsUpdates, MsgIono, MsgLinuxCPUState, MsgLinuxMemState, MsgLinuxProcessFdCount, MsgLinuxProcessFdSummary, MsgLinuxProcessSocketCounts, MsgLinuxProcessSocketQueues, MsgLinuxSocketUsage, MsgLinuxSysState, MsgLog, MsgM25FlashWriteStatus, MsgMagRaw, MsgMaskSatellite, MsgMeasurementPoint, MsgMeasurementState, MsgNapDeviceDnaResp, MsgNdbEvent, MsgNetworkBandwidthUsage, MsgNetworkStateResp, MsgObs, MsgOdometry, MsgOrientEuler, MsgOrientQuat, MsgOrientQuatCov, MsgOsr, MsgPosECEF, MsgPosECEFCov, MsgPosECEFCovGnss, MsgPosECEFGnss, MsgPosLLH, MsgPosLLHAcc, MsgPosLLHCov, MsgPosLLHCovGnss, MsgPosLLHGnss, MsgPoseRelative, MsgPpsTime, MsgProfilingQueueInfo, MsgProfilingResourceCounter, MsgProfilingSystemInfo, MsgProfilingThreadInfo, MsgProtectionLevel, MsgReferenceFrameParam, MsgReset, MsgResetFilters, MsgSbasRaw, MsgSensorAidEvent, MsgSettingsReadByIndexReq, MsgSettingsReadByIndexResp, MsgSettingsReadReq, MsgSettingsReadResp, MsgSettingsRegister, MsgSettingsRegisterResp, MsgSettingsWrite, MsgSettingsWriteResp, MsgSolnMeta, MsgSpecan, MsgSsrCodeBiases, MsgSsrCodePhaseBiasesBounds, MsgSsrFlagHighLevel, MsgSsrFlagIonoGridPointSatLos, MsgSsrFlagIonoGridPoints, MsgSsrFlagIonoTileSatLos, MsgSsrFlagSatellites, MsgSsrFlagTropoGridPoints, MsgSsrGriddedCorrection, MsgSsrGriddedCorrectionBounds, MsgSsrOrbitClock, MsgSsrOrbitClockBounds, MsgSsrOrbitClockBoundsDegradation, MsgSsrPhaseBiases, MsgSsrSatelliteApc, MsgSsrStecCorrection, MsgSsrTileDefinition, MsgStartup, MsgStatusJournal, MsgStatusReport, MsgStmFlashLockSector, MsgStmFlashUnlockSector, MsgStmUniqueIDResp, MsgSvAzEl, MsgTelSv, MsgThreadState, MsgTrackingIq, MsgTrackingState, MsgUARTState, MsgUserData, MsgUTCLeapSecond, MsgUTCTime, MsgUTCTimeGnss, MsgVelBody, MsgVelCog, MsgVelECEF, MsgVelECEFCov, MsgVelECEFCovGnss, MsgVelECEFGnss, MsgVelNED, MsgVelNEDCov, MsgVelNEDCovGnss, MsgVelNEDGnss, MsgWheeltick, NetworkUsage, ObservationHeader, OdoInputType, OrbitClockBound, OrbitClockBoundDegradation, PackedObsContent, PackedOsrContent, Period, PhaseBiasesContent, QueueInfo, ResourceBucket, STECHeader, STECResidual, STECResidualNoStd, STECSatElement, STECSatElementIntegrity, SatelliteAPC, SolutionInputType, StatusJournalItem, SubSystemReport, SvAzEl, SvID, TelemetrySV, TrackingChannelCorrelation, TrackingChannelState, TroposphericDelayCorrection, TroposphericDelayCorrectionNoStd, UARTChannel, UTCTime } from "./file";
 //
 //   const acqSvProfile = Convert.toAcqSvProfile(json);
 //   const almanacCommonContent = Convert.toAlmanacCommonContent(json);
@@ -38,6 +38,7 @@
 //   const msgBaselineECEF = Convert.toMsgBaselineECEF(json);
 //   const msgBaselineHeading = Convert.toMsgBaselineHeading(json);
 //   const msgBaselineNED = Convert.toMsgBaselineNED(json);
+//   const msgBdsBcnav2Mt30 = Convert.toMsgBdsBcnav2Mt30(json);
 //   const msgBootloaderHandshakeReq = Convert.toMsgBootloaderHandshakeReq(json);
 //   const msgBootloaderHandshakeResp = Convert.toMsgBootloaderHandshakeResp(json);
 //   const msgBootloaderJumpToApp = Convert.toMsgBootloaderJumpToApp(json);
@@ -78,6 +79,7 @@
 //   const msgFlashReadResp = Convert.toMsgFlashReadResp(json);
 //   const msgFrontEndGain = Convert.toMsgFrontEndGain(json);
 //   const msgFwd = Convert.toMsgFwd(json);
+//   const msgGPSCnavMt30 = Convert.toMsgGPSCnavMt30(json);
 //   const msgGPSTime = Convert.toMsgGPSTime(json);
 //   const msgGPSTimeGnss = Convert.toMsgGPSTimeGnss(json);
 //   const msgGloBiases = Convert.toMsgGloBiases(json);
@@ -554,6 +556,50 @@ export interface MsgBaselineNED {
     n_sats:     number;
     tow:        number;
     v_accuracy: number;
+    [property: string]: any;
+}
+
+/**
+ * The decoded content of one BeiDou B-CNAV2 message of type 30, broadcast on the B2a data
+ * component (BDS-SIS-ICD-B2a-1.0 Figure 6-5). A decoder sends one message for each type 30
+ * message that it receives, with no data from other message types. Each value is the
+ * broadcast value multiplied by the scale factor of the ICD, with no loss of resolution:
+ * each float field holds a broadcast value of at most 24 significant bits, which a float
+ * keeps exactly. All times are GPS time (BDT plus 14 s, with GPS week numbers), as in
+ * MSG_EPHEMERIS_BDS. The clock correction uses the algorithm of section 7.5.2 with the
+ * parameters of Table 7-5. The clock correction includes the group delay of the B3I signal.
+ * The group delay parameters (section 7.6, Table 7-6) give the B1C and B2a signals relative
+ * to B3I, with the sign as broadcast: a single-frequency user corrects the satellite code
+ * phase offset as (t_SV)_B2ap = t_SV - TGD_B2ap and (t_SV)_B2ad = t_SV - TGD_B2ap -
+ * ISC_B2ad (equations 7-4 and 7-5). This sign convention is not the same as for GPS.
+ * ISC_B1Cd is not in this message: only B-CNAV1 carries it. The ionospheric parameters are
+ * those of the BeiDou Global Ionospheric delay correction Model (BDGIM), section 7.8 (Table
+ * 7-10).
+ */
+export interface MsgBdsBcnav2Mt30 {
+    a0:        number;
+    a1:        number;
+    a2:        number;
+    alpha1:    number;
+    alpha2:    number;
+    alpha3:    number;
+    alpha4:    number;
+    alpha5:    number;
+    alpha6:    number;
+    alpha7:    number;
+    alpha8:    number;
+    alpha9:    number;
+    gd_valid:  number;
+    health:    number;
+    integrity: number;
+    iodc:      number;
+    isc_b2ad:  number;
+    sid:       GnssSignal;
+    sismai:    number;
+    t_msg:     GpsTimeSEC;
+    tgd_b1cp:  number;
+    tgd_b2ap:  number;
+    toc:       GpsTimeSEC;
     [property: string]: any;
 }
 
@@ -1120,6 +1166,50 @@ export interface MsgFwd {
     fwd_payload: number[];
     protocol:    number;
     source:      number;
+    [property: string]: any;
+}
+
+/**
+ * The decoded content of one GPS civil navigation (CNAV) message of type 30 (clock,
+ * ionosphere and group delay), broadcast on L2C (IS-GPS-200N Figure 30-3) or on L5
+ * (IS-GPS-705J Figure 20-3). A decoder sends one message for each type 30 message that it
+ * receives, with no data from other message types. Each value is the broadcast value
+ * multiplied by the scale factor of the ICD, with no loss of resolution: each float field
+ * holds a broadcast value of at most 24 significant bits, which a float keeps exactly. The
+ * SV clock correction uses the algorithm of IS-GPS-200N 20.3.3.3.3.1 with the parameters of
+ * 30.3.3.2 (Table 30-III). The group delay parameters are those of IS-GPS-200N 30.3.3.3.1.1
+ * (Table 30-IV) and IS-GPS-705J 20.3.3.3.1.2 (Table 20-IV), with the sign as broadcast: a
+ * single-frequency user of signal x corrects the SV code phase offset as (t_SV)_x = t_SV -
+ * T_GD + ISC_x (IS-GPS-200N 30.3.3.3.1.1.1, IS-GPS-705J 20.3.3.3.1.2.1). The ionospheric
+ * parameters are those of the single-frequency model of IS-GPS-200N 20.3.3.5.2.5, with the
+ * scale factors of Table 20-X (30.3.3.3.1.2).
+ */
+export interface MsgGPSCnavMt30 {
+    af0:      number;
+    af1:      number;
+    af2:      number;
+    alpha0:   number;
+    alpha1:   number;
+    alpha2:   number;
+    alpha3:   number;
+    beta0:    number;
+    beta1:    number;
+    beta2:    number;
+    beta3:    number;
+    flags:    number;
+    gd_valid: number;
+    isc_l1ca: number;
+    isc_l2c:  number;
+    isc_l5i5: number;
+    isc_l5q5: number;
+    sid:      GnssSignal;
+    t_msg:    GpsTimeSEC;
+    tgd:      number;
+    toc:      GpsTimeSEC;
+    top:      GpsTimeSEC;
+    ura_ned0: number;
+    ura_ned1: number;
+    ura_ned2: number;
     [property: string]: any;
 }
 
@@ -3684,6 +3774,14 @@ export class Convert {
         return JSON.stringify(uncast(value, r("MsgBaselineNED")), null, 2);
     }
 
+    public static toMsgBdsBcnav2Mt30(json: string): MsgBdsBcnav2Mt30 {
+        return cast(JSON.parse(json), r("MsgBdsBcnav2Mt30"));
+    }
+
+    public static msgBdsBcnav2Mt30ToJson(value: MsgBdsBcnav2Mt30): string {
+        return JSON.stringify(uncast(value, r("MsgBdsBcnav2Mt30")), null, 2);
+    }
+
     public static toMsgBootloaderHandshakeReq(json: string): { [key: string]: any } {
         return cast(JSON.parse(json), m("any"));
     }
@@ -4002,6 +4100,14 @@ export class Convert {
 
     public static msgFwdToJson(value: MsgFwd): string {
         return JSON.stringify(uncast(value, r("MsgFwd")), null, 2);
+    }
+
+    public static toMsgGPSCnavMt30(json: string): MsgGPSCnavMt30 {
+        return cast(JSON.parse(json), r("MsgGPSCnavMt30"));
+    }
+
+    public static msgGPSCnavMt30ToJson(value: MsgGPSCnavMt30): string {
+        return JSON.stringify(uncast(value, r("MsgGPSCnavMt30")), null, 2);
     }
 
     public static toMsgGPSTime(json: string): MsgGPSTime {
@@ -5511,6 +5617,31 @@ const typeMap: any = {
         { json: "tow", js: "tow", typ: 0 },
         { json: "v_accuracy", js: "v_accuracy", typ: 0 },
     ], "any"),
+    "MsgBdsBcnav2Mt30": o([
+        { json: "a0", js: "a0", typ: 3.14 },
+        { json: "a1", js: "a1", typ: 3.14 },
+        { json: "a2", js: "a2", typ: 3.14 },
+        { json: "alpha1", js: "alpha1", typ: 3.14 },
+        { json: "alpha2", js: "alpha2", typ: 3.14 },
+        { json: "alpha3", js: "alpha3", typ: 3.14 },
+        { json: "alpha4", js: "alpha4", typ: 3.14 },
+        { json: "alpha5", js: "alpha5", typ: 3.14 },
+        { json: "alpha6", js: "alpha6", typ: 3.14 },
+        { json: "alpha7", js: "alpha7", typ: 3.14 },
+        { json: "alpha8", js: "alpha8", typ: 3.14 },
+        { json: "alpha9", js: "alpha9", typ: 3.14 },
+        { json: "gd_valid", js: "gd_valid", typ: 0 },
+        { json: "health", js: "health", typ: 0 },
+        { json: "integrity", js: "integrity", typ: 0 },
+        { json: "iodc", js: "iodc", typ: 0 },
+        { json: "isc_b2ad", js: "isc_b2ad", typ: 3.14 },
+        { json: "sid", js: "sid", typ: r("GnssSignal") },
+        { json: "sismai", js: "sismai", typ: 0 },
+        { json: "t_msg", js: "t_msg", typ: r("GpsTimeSEC") },
+        { json: "tgd_b1cp", js: "tgd_b1cp", typ: 3.14 },
+        { json: "tgd_b2ap", js: "tgd_b2ap", typ: 3.14 },
+        { json: "toc", js: "toc", typ: r("GpsTimeSEC") },
+    ], "any"),
     "MsgBootloaderHandshakeResp": o([
         { json: "flags", js: "flags", typ: 0 },
         { json: "version", js: "version", typ: "" },
@@ -5806,6 +5937,33 @@ const typeMap: any = {
         { json: "fwd_payload", js: "fwd_payload", typ: a(0) },
         { json: "protocol", js: "protocol", typ: 0 },
         { json: "source", js: "source", typ: 0 },
+    ], "any"),
+    "MsgGPSCnavMt30": o([
+        { json: "af0", js: "af0", typ: 3.14 },
+        { json: "af1", js: "af1", typ: 3.14 },
+        { json: "af2", js: "af2", typ: 3.14 },
+        { json: "alpha0", js: "alpha0", typ: 3.14 },
+        { json: "alpha1", js: "alpha1", typ: 3.14 },
+        { json: "alpha2", js: "alpha2", typ: 3.14 },
+        { json: "alpha3", js: "alpha3", typ: 3.14 },
+        { json: "beta0", js: "beta0", typ: 3.14 },
+        { json: "beta1", js: "beta1", typ: 3.14 },
+        { json: "beta2", js: "beta2", typ: 3.14 },
+        { json: "beta3", js: "beta3", typ: 3.14 },
+        { json: "flags", js: "flags", typ: 0 },
+        { json: "gd_valid", js: "gd_valid", typ: 0 },
+        { json: "isc_l1ca", js: "isc_l1ca", typ: 3.14 },
+        { json: "isc_l2c", js: "isc_l2c", typ: 3.14 },
+        { json: "isc_l5i5", js: "isc_l5i5", typ: 3.14 },
+        { json: "isc_l5q5", js: "isc_l5q5", typ: 3.14 },
+        { json: "sid", js: "sid", typ: r("GnssSignal") },
+        { json: "t_msg", js: "t_msg", typ: r("GpsTimeSEC") },
+        { json: "tgd", js: "tgd", typ: 3.14 },
+        { json: "toc", js: "toc", typ: r("GpsTimeSEC") },
+        { json: "top", js: "top", typ: r("GpsTimeSEC") },
+        { json: "ura_ned0", js: "ura_ned0", typ: 0 },
+        { json: "ura_ned1", js: "ura_ned1", typ: 0 },
+        { json: "ura_ned2", js: "ura_ned2", typ: 0 },
     ], "any"),
     "MsgGPSTime": o([
         { json: "flags", js: "flags", typ: 0 },

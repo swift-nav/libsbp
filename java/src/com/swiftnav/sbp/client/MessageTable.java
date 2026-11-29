@@ -119,6 +119,7 @@ import com.swiftnav.sbp.observation.MsgAlmanacGlo;
 import com.swiftnav.sbp.observation.MsgAlmanacGloDep;
 import com.swiftnav.sbp.observation.MsgBasePosECEF;
 import com.swiftnav.sbp.observation.MsgBasePosLLH;
+import com.swiftnav.sbp.observation.MsgBdsBcnav2Mt30;
 import com.swiftnav.sbp.observation.MsgEphemerisBds;
 import com.swiftnav.sbp.observation.MsgEphemerisDepA;
 import com.swiftnav.sbp.observation.MsgEphemerisDepB;
@@ -138,6 +139,7 @@ import com.swiftnav.sbp.observation.MsgEphemerisQzss;
 import com.swiftnav.sbp.observation.MsgEphemerisSbas;
 import com.swiftnav.sbp.observation.MsgEphemerisSbasDepA;
 import com.swiftnav.sbp.observation.MsgEphemerisSbasDepB;
+import com.swiftnav.sbp.observation.MsgGPSCnavMt30;
 import com.swiftnav.sbp.observation.MsgGloBiases;
 import com.swiftnav.sbp.observation.MsgGnssCapb;
 import com.swiftnav.sbp.observation.MsgGroupDelay;
@@ -521,6 +523,10 @@ final class MessageTable {
                 return new MsgGroupDelayDepB(msg);
             case MsgGroupDelay.TYPE:
                 return new MsgGroupDelay(msg);
+            case MsgGPSCnavMt30.TYPE:
+                return new MsgGPSCnavMt30(msg);
+            case MsgBdsBcnav2Mt30.TYPE:
+                return new MsgBdsBcnav2Mt30(msg);
             case MsgAlmanacGPSDep.TYPE:
                 return new MsgAlmanacGPSDep(msg);
             case MsgAlmanacGPS.TYPE:

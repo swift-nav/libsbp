@@ -5,7 +5,7 @@
 -- add these imports
 --
 --     import Json.Decode exposing (decodeString)`);
---     import SbpJson exposing (acqSvProfile, almanacCommonContent, boundsHeader, carrierPhase, codeBiasesContent, codePhaseBiasesSatSig, doppler, ecdsaSignature, ephemerisCommonContent, estimatedHorizontalErrorEllipse, gnssInputType, gnssCapb, gnssSignal, gpsTime, gpsTimeSEC, gridElement, gridElementNoStd, griddedCorrectionHeader, imuInputType, integritySSRHeader, latency, measurementState, msgAcknowledge, msgAcqResult, msgAcqSvProfile, msgAESCmacSignature, msgAgeCorrections, msgAlmanac, msgAlmanacGPS, msgAlmanacGlo, msgAngularRate, msgBasePosECEF, msgBasePosLLH, msgBaselineECEF, msgBaselineHeading, msgBaselineNED, msgBootloaderHandshakeReq, msgBootloaderHandshakeResp, msgBootloaderJumpToApp, msgCellModemStatus, msgCertificateChain, msgCommandOutput, msgCommandReq, msgCommandResp, msgCsacTelemetry, msgCsacTelemetryLabels, msgCwResults, msgCwStart, msgDeviceMonitor, msgDgnssStatus, msgDops, msgEcdsaCertificate, msgEcdsaSignature, msgEphemerisBds, msgEphemerisGPS, msgEphemerisGal, msgEphemerisGlo, msgEphemerisQzss, msgEphemerisSbas, msgEXTEvent, msgFileioConfigReq, msgFileioConfigResp, msgFileioReadDirReq, msgFileioReadDirResp, msgFileioReadReq, msgFileioReadResp, msgFileioRemove, msgFileioWriteReq, msgFileioWriteResp, msgFlashDone, msgFlashErase, msgFlashProgram, msgFlashReadReq, msgFlashReadResp, msgFrontEndGain, msgFwd, msgGPSTime, msgGPSTimeGnss, msgGloBiases, msgGnssCapb, msgGnssTimeOffset, msgGroupDelay, msgGroupMeta, msgHeartbeat, msgIarState, msgImuAux, msgImuComp, msgImuRaw, msgInsStatus, msgInsUpdates, msgIono, msgLinuxCPUState, msgLinuxMemState, msgLinuxProcessFdCount, msgLinuxProcessFdSummary, msgLinuxProcessSocketCounts, msgLinuxProcessSocketQueues, msgLinuxSocketUsage, msgLinuxSysState, msgLog, msgM25FlashWriteStatus, msgMagRaw, msgMaskSatellite, msgMeasurementPoint, msgMeasurementState, msgNapDeviceDnaReq, msgNapDeviceDnaResp, msgNdbEvent, msgNetworkBandwidthUsage, msgNetworkStateReq, msgNetworkStateResp, msgObs, msgOdometry, msgOrientEuler, msgOrientQuat, msgOrientQuatCov, msgOsr, msgPosECEF, msgPosECEFCov, msgPosECEFCovGnss, msgPosECEFGnss, msgPosLLH, msgPosLLHAcc, msgPosLLHCov, msgPosLLHCovGnss, msgPosLLHGnss, msgPoseRelative, msgPpsTime, msgProfilingQueueInfo, msgProfilingResourceCounter, msgProfilingSystemInfo, msgProfilingThreadInfo, msgProtectionLevel, msgReferenceFrameParam, msgReset, msgResetFilters, msgSbasRaw, msgSensorAidEvent, msgSetTime, msgSettingsReadByIndexDone, msgSettingsReadByIndexReq, msgSettingsReadByIndexResp, msgSettingsReadReq, msgSettingsReadResp, msgSettingsRegister, msgSettingsRegisterResp, msgSettingsSave, msgSettingsWrite, msgSettingsWriteResp, msgSolnMeta, msgSpecan, msgSsrCodeBiases, msgSsrCodePhaseBiasesBounds, msgSsrFlagHighLevel, msgSsrFlagIonoGridPointSatLos, msgSsrFlagIonoGridPoints, msgSsrFlagIonoTileSatLos, msgSsrFlagSatellites, msgSsrFlagTropoGridPoints, msgSsrGriddedCorrection, msgSsrGriddedCorrectionBounds, msgSsrOrbitClock, msgSsrOrbitClockBounds, msgSsrOrbitClockBoundsDegradation, msgSsrPhaseBiases, msgSsrSatelliteApc, msgSsrStecCorrection, msgSsrTileDefinition, msgStartup, msgStatusJournal, msgStatusReport, msgStmFlashLockSector, msgStmFlashUnlockSector, msgStmUniqueIDReq, msgStmUniqueIDResp, msgSvAzEl, msgTelSv, msgThreadState, msgTrackingIq, msgTrackingState, msgUARTState, msgUserData, msgUTCLeapSecond, msgUTCTime, msgUTCTimeGnss, msgVelBody, msgVelCog, msgVelECEF, msgVelECEFCov, msgVelECEFCovGnss, msgVelECEFGnss, msgVelNED, msgVelNEDCov, msgVelNEDCovGnss, msgVelNEDGnss, msgWheeltick, networkUsage, observationHeader, odoInputType, orbitClockBound, orbitClockBoundDegradation, packedObsContent, packedOsrContent, period, phaseBiasesContent, queueInfo, resourceBucket, stecHeader, stecResidual, stecResidualNoStd, stecSatElement, stecSatElementIntegrity, satelliteAPC, solutionInputType, statusJournalItem, subSystemReport, svAzEl, svID, telemetrySV, trackingChannelCorrelation, trackingChannelState, troposphericDelayCorrection, troposphericDelayCorrectionNoStd, uartChannel, utcTime)
+--     import SbpJson exposing (acqSvProfile, almanacCommonContent, boundsHeader, carrierPhase, codeBiasesContent, codePhaseBiasesSatSig, doppler, ecdsaSignature, ephemerisCommonContent, estimatedHorizontalErrorEllipse, gnssInputType, gnssCapb, gnssSignal, gpsTime, gpsTimeSEC, gridElement, gridElementNoStd, griddedCorrectionHeader, imuInputType, integritySSRHeader, latency, measurementState, msgAcknowledge, msgAcqResult, msgAcqSvProfile, msgAESCmacSignature, msgAgeCorrections, msgAlmanac, msgAlmanacGPS, msgAlmanacGlo, msgAngularRate, msgBasePosECEF, msgBasePosLLH, msgBaselineECEF, msgBaselineHeading, msgBaselineNED, msgBdsBcnav2Mt30, msgBootloaderHandshakeReq, msgBootloaderHandshakeResp, msgBootloaderJumpToApp, msgCellModemStatus, msgCertificateChain, msgCommandOutput, msgCommandReq, msgCommandResp, msgCsacTelemetry, msgCsacTelemetryLabels, msgCwResults, msgCwStart, msgDeviceMonitor, msgDgnssStatus, msgDops, msgEcdsaCertificate, msgEcdsaSignature, msgEphemerisBds, msgEphemerisGPS, msgEphemerisGal, msgEphemerisGlo, msgEphemerisQzss, msgEphemerisSbas, msgEXTEvent, msgFileioConfigReq, msgFileioConfigResp, msgFileioReadDirReq, msgFileioReadDirResp, msgFileioReadReq, msgFileioReadResp, msgFileioRemove, msgFileioWriteReq, msgFileioWriteResp, msgFlashDone, msgFlashErase, msgFlashProgram, msgFlashReadReq, msgFlashReadResp, msgFrontEndGain, msgFwd, msgGPSCnavMt30, msgGPSTime, msgGPSTimeGnss, msgGloBiases, msgGnssCapb, msgGnssTimeOffset, msgGroupDelay, msgGroupMeta, msgHeartbeat, msgIarState, msgImuAux, msgImuComp, msgImuRaw, msgInsStatus, msgInsUpdates, msgIono, msgLinuxCPUState, msgLinuxMemState, msgLinuxProcessFdCount, msgLinuxProcessFdSummary, msgLinuxProcessSocketCounts, msgLinuxProcessSocketQueues, msgLinuxSocketUsage, msgLinuxSysState, msgLog, msgM25FlashWriteStatus, msgMagRaw, msgMaskSatellite, msgMeasurementPoint, msgMeasurementState, msgNapDeviceDnaReq, msgNapDeviceDnaResp, msgNdbEvent, msgNetworkBandwidthUsage, msgNetworkStateReq, msgNetworkStateResp, msgObs, msgOdometry, msgOrientEuler, msgOrientQuat, msgOrientQuatCov, msgOsr, msgPosECEF, msgPosECEFCov, msgPosECEFCovGnss, msgPosECEFGnss, msgPosLLH, msgPosLLHAcc, msgPosLLHCov, msgPosLLHCovGnss, msgPosLLHGnss, msgPoseRelative, msgPpsTime, msgProfilingQueueInfo, msgProfilingResourceCounter, msgProfilingSystemInfo, msgProfilingThreadInfo, msgProtectionLevel, msgReferenceFrameParam, msgReset, msgResetFilters, msgSbasRaw, msgSensorAidEvent, msgSetTime, msgSettingsReadByIndexDone, msgSettingsReadByIndexReq, msgSettingsReadByIndexResp, msgSettingsReadReq, msgSettingsReadResp, msgSettingsRegister, msgSettingsRegisterResp, msgSettingsSave, msgSettingsWrite, msgSettingsWriteResp, msgSolnMeta, msgSpecan, msgSsrCodeBiases, msgSsrCodePhaseBiasesBounds, msgSsrFlagHighLevel, msgSsrFlagIonoGridPointSatLos, msgSsrFlagIonoGridPoints, msgSsrFlagIonoTileSatLos, msgSsrFlagSatellites, msgSsrFlagTropoGridPoints, msgSsrGriddedCorrection, msgSsrGriddedCorrectionBounds, msgSsrOrbitClock, msgSsrOrbitClockBounds, msgSsrOrbitClockBoundsDegradation, msgSsrPhaseBiases, msgSsrSatelliteApc, msgSsrStecCorrection, msgSsrTileDefinition, msgStartup, msgStatusJournal, msgStatusReport, msgStmFlashLockSector, msgStmFlashUnlockSector, msgStmUniqueIDReq, msgStmUniqueIDResp, msgSvAzEl, msgTelSv, msgThreadState, msgTrackingIq, msgTrackingState, msgUARTState, msgUserData, msgUTCLeapSecond, msgUTCTime, msgUTCTimeGnss, msgVelBody, msgVelCog, msgVelECEF, msgVelECEFCov, msgVelECEFCovGnss, msgVelECEFGnss, msgVelNED, msgVelNEDCov, msgVelNEDCovGnss, msgVelNEDGnss, msgWheeltick, networkUsage, observationHeader, odoInputType, orbitClockBound, orbitClockBoundDegradation, packedObsContent, packedOsrContent, period, phaseBiasesContent, queueInfo, resourceBucket, stecHeader, stecResidual, stecResidualNoStd, stecSatElement, stecSatElementIntegrity, satelliteAPC, solutionInputType, statusJournalItem, subSystemReport, svAzEl, svID, telemetrySV, trackingChannelCorrelation, trackingChannelState, troposphericDelayCorrection, troposphericDelayCorrectionNoStd, uartChannel, utcTime)
 --
 -- and you're off to the races with
 --
@@ -45,6 +45,7 @@
 --     decodeString msgBaselineECEF myJsonString
 --     decodeString msgBaselineHeading myJsonString
 --     decodeString msgBaselineNED myJsonString
+--     decodeString msgBdsBcnav2Mt30 myJsonString
 --     decodeString msgBootloaderHandshakeReq myJsonString
 --     decodeString msgBootloaderHandshakeResp myJsonString
 --     decodeString msgBootloaderJumpToApp myJsonString
@@ -85,6 +86,7 @@
 --     decodeString msgFlashReadResp myJsonString
 --     decodeString msgFrontEndGain myJsonString
 --     decodeString msgFwd myJsonString
+--     decodeString msgGPSCnavMt30 myJsonString
 --     decodeString msgGPSTime myJsonString
 --     decodeString msgGPSTimeGnss myJsonString
 --     decodeString msgGloBiases myJsonString
@@ -344,6 +346,9 @@ module SbpJson exposing
     , MsgBaselineNED
     , msgBaselineNEDToString
     , msgBaselineNED
+    , MsgBdsBcnav2Mt30
+    , msgBdsBcnav2Mt30ToString
+    , msgBdsBcnav2Mt30
     , MsgBootloaderHandshakeReq
     , msgBootloaderHandshakeReqToString
     , msgBootloaderHandshakeReq
@@ -464,6 +469,9 @@ module SbpJson exposing
     , MsgFwd
     , msgFwdToString
     , msgFwd
+    , MsgGPSCnavMt30
+    , msgGPSCnavMt30ToString
+    , msgGPSCnavMt30
     , MsgGPSTime
     , msgGPSTimeToString
     , msgGPSTime
@@ -1215,6 +1223,48 @@ type alias MsgBaselineNED =
     , vAccuracy : Int
     }
 
+{-| The decoded content of one BeiDou B-CNAV2 message of type 30, broadcast on the B2a data
+component (BDS-SIS-ICD-B2a-1.0 Figure 6-5). A decoder sends one message for each type 30
+message that it receives, with no data from other message types. Each value is the
+broadcast value multiplied by the scale factor of the ICD, with no loss of resolution:
+each float field holds a broadcast value of at most 24 significant bits, which a float
+keeps exactly. All times are GPS time (BDT plus 14 s, with GPS week numbers), as in
+MSG_EPHEMERIS_BDS. The clock correction uses the algorithm of section 7.5.2 with the
+parameters of Table 7-5. The clock correction includes the group delay of the B3I signal.
+The group delay parameters (section 7.6, Table 7-6) give the B1C and B2a signals relative
+to B3I, with the sign as broadcast: a single-frequency user corrects the satellite code
+phase offset as (t_SV)_B2ap = t_SV - TGD_B2ap and (t_SV)_B2ad = t_SV - TGD_B2ap -
+ISC_B2ad (equations 7-4 and 7-5). This sign convention is not the same as for GPS.
+ISC_B1Cd is not in this message: only B-CNAV1 carries it. The ionospheric parameters are
+those of the BeiDou Global Ionospheric delay correction Model (BDGIM), section 7.8 (Table
+7-10).
+-}
+type alias MsgBdsBcnav2Mt30 =
+    { a0 : Float
+    , a1 : Float
+    , a2 : Float
+    , alpha1 : Float
+    , alpha2 : Float
+    , alpha3 : Float
+    , alpha4 : Float
+    , alpha5 : Float
+    , alpha6 : Float
+    , alpha7 : Float
+    , alpha8 : Float
+    , alpha9 : Float
+    , gdValid : Int
+    , health : Int
+    , integrity : Int
+    , iodc : Int
+    , iscB2Ad : Float
+    , sid : GnssSignal
+    , sismai : Int
+    , tMsg : GpsTimeSEC
+    , tgdB1Cp : Float
+    , tgdB2Ap : Float
+    , toc : GpsTimeSEC
+    }
+
 {-| The handshake message response from the device establishes a handshake between the device
 bootloader and the host. The request from the host is MSG_BOOTLOADER_HANDSHAKE_REQ.  The
 payload contains the bootloader version number and the SBP protocol version number.
@@ -1704,6 +1754,48 @@ type alias MsgFwd =
     { fwdPayload : Array Int
     , protocol : Int
     , source : Int
+    }
+
+{-| The decoded content of one GPS civil navigation (CNAV) message of type 30 (clock,
+ionosphere and group delay), broadcast on L2C (IS-GPS-200N Figure 30-3) or on L5
+(IS-GPS-705J Figure 20-3). A decoder sends one message for each type 30 message that it
+receives, with no data from other message types. Each value is the broadcast value
+multiplied by the scale factor of the ICD, with no loss of resolution: each float field
+holds a broadcast value of at most 24 significant bits, which a float keeps exactly. The
+SV clock correction uses the algorithm of IS-GPS-200N 20.3.3.3.3.1 with the parameters of
+30.3.3.2 (Table 30-III). The group delay parameters are those of IS-GPS-200N 30.3.3.3.1.1
+(Table 30-IV) and IS-GPS-705J 20.3.3.3.1.2 (Table 20-IV), with the sign as broadcast: a
+single-frequency user of signal x corrects the SV code phase offset as (t_SV)_x = t_SV -
+T_GD + ISC_x (IS-GPS-200N 30.3.3.3.1.1.1, IS-GPS-705J 20.3.3.3.1.2.1). The ionospheric
+parameters are those of the single-frequency model of IS-GPS-200N 20.3.3.5.2.5, with the
+scale factors of Table 20-X (30.3.3.3.1.2).
+-}
+type alias MsgGPSCnavMt30 =
+    { af0 : Float
+    , af1 : Float
+    , af2 : Float
+    , alpha0 : Float
+    , alpha1 : Float
+    , alpha2 : Float
+    , alpha3 : Float
+    , beta0 : Float
+    , beta1 : Float
+    , beta2 : Float
+    , beta3 : Float
+    , flags : Int
+    , gdValid : Int
+    , iscL1CA : Float
+    , iscL2C : Float
+    , iscL5I5 : Float
+    , iscL5Q5 : Float
+    , sid : GnssSignal
+    , tMsg : GpsTimeSEC
+    , tgd : Float
+    , toc : GpsTimeSEC
+    , top : GpsTimeSEC
+    , uraNed0 : Int
+    , uraNed1 : Int
+    , uraNed2 : Int
     }
 
 {-| This message reports the GPS time, representing the time since the GPS epoch began on
@@ -3807,6 +3899,9 @@ msgBaselineHeadingToString r = Jenc.encode 0 (encodeMsgBaselineHeading r)
 msgBaselineNEDToString : MsgBaselineNED -> String
 msgBaselineNEDToString r = Jenc.encode 0 (encodeMsgBaselineNED r)
 
+msgBdsBcnav2Mt30ToString : MsgBdsBcnav2Mt30 -> String
+msgBdsBcnav2Mt30ToString r = Jenc.encode 0 (encodeMsgBdsBcnav2Mt30 r)
+
 msgBootloaderHandshakeReq : Jdec.Decoder MsgBootloaderHandshakeReq
 msgBootloaderHandshakeReq = Jdec.dict Jdec.value
 
@@ -3935,6 +4030,9 @@ msgFrontEndGainToString r = Jenc.encode 0 (encodeMsgFrontEndGain r)
 
 msgFwdToString : MsgFwd -> String
 msgFwdToString r = Jenc.encode 0 (encodeMsgFwd r)
+
+msgGPSCnavMt30ToString : MsgGPSCnavMt30 -> String
+msgGPSCnavMt30ToString r = Jenc.encode 0 (encodeMsgGPSCnavMt30 r)
 
 msgGPSTimeToString : MsgGPSTime -> String
 msgGPSTimeToString r = Jenc.encode 0 (encodeMsgGPSTime r)
@@ -4853,6 +4951,61 @@ encodeMsgBaselineNED x =
         , ("v_accuracy", Jenc.int x.vAccuracy)
         ]
 
+msgBdsBcnav2Mt30 : Jdec.Decoder MsgBdsBcnav2Mt30
+msgBdsBcnav2Mt30 =
+    Jpipe.decode MsgBdsBcnav2Mt30
+        |> Jpipe.required "a0" Jdec.float
+        |> Jpipe.required "a1" Jdec.float
+        |> Jpipe.required "a2" Jdec.float
+        |> Jpipe.required "alpha1" Jdec.float
+        |> Jpipe.required "alpha2" Jdec.float
+        |> Jpipe.required "alpha3" Jdec.float
+        |> Jpipe.required "alpha4" Jdec.float
+        |> Jpipe.required "alpha5" Jdec.float
+        |> Jpipe.required "alpha6" Jdec.float
+        |> Jpipe.required "alpha7" Jdec.float
+        |> Jpipe.required "alpha8" Jdec.float
+        |> Jpipe.required "alpha9" Jdec.float
+        |> Jpipe.required "gd_valid" Jdec.int
+        |> Jpipe.required "health" Jdec.int
+        |> Jpipe.required "integrity" Jdec.int
+        |> Jpipe.required "iodc" Jdec.int
+        |> Jpipe.required "isc_b2ad" Jdec.float
+        |> Jpipe.required "sid" gnssSignal
+        |> Jpipe.required "sismai" Jdec.int
+        |> Jpipe.required "t_msg" gpsTimeSEC
+        |> Jpipe.required "tgd_b1cp" Jdec.float
+        |> Jpipe.required "tgd_b2ap" Jdec.float
+        |> Jpipe.required "toc" gpsTimeSEC
+
+encodeMsgBdsBcnav2Mt30 : MsgBdsBcnav2Mt30 -> Jenc.Value
+encodeMsgBdsBcnav2Mt30 x =
+    Jenc.object
+        [ ("a0", Jenc.float x.a0)
+        , ("a1", Jenc.float x.a1)
+        , ("a2", Jenc.float x.a2)
+        , ("alpha1", Jenc.float x.alpha1)
+        , ("alpha2", Jenc.float x.alpha2)
+        , ("alpha3", Jenc.float x.alpha3)
+        , ("alpha4", Jenc.float x.alpha4)
+        , ("alpha5", Jenc.float x.alpha5)
+        , ("alpha6", Jenc.float x.alpha6)
+        , ("alpha7", Jenc.float x.alpha7)
+        , ("alpha8", Jenc.float x.alpha8)
+        , ("alpha9", Jenc.float x.alpha9)
+        , ("gd_valid", Jenc.int x.gdValid)
+        , ("health", Jenc.int x.health)
+        , ("integrity", Jenc.int x.integrity)
+        , ("iodc", Jenc.int x.iodc)
+        , ("isc_b2ad", Jenc.float x.iscB2Ad)
+        , ("sid", encodeGnssSignal x.sid)
+        , ("sismai", Jenc.int x.sismai)
+        , ("t_msg", encodeGpsTimeSEC x.tMsg)
+        , ("tgd_b1cp", Jenc.float x.tgdB1Cp)
+        , ("tgd_b2ap", Jenc.float x.tgdB2Ap)
+        , ("toc", encodeGpsTimeSEC x.toc)
+        ]
+
 msgBootloaderHandshakeResp : Jdec.Decoder MsgBootloaderHandshakeResp
 msgBootloaderHandshakeResp =
     Jpipe.decode MsgBootloaderHandshakeResp
@@ -5643,6 +5796,65 @@ encodeMsgFwd x =
         [ ("fwd_payload", makeArrayEncoder Jenc.int x.fwdPayload)
         , ("protocol", Jenc.int x.protocol)
         , ("source", Jenc.int x.source)
+        ]
+
+msgGPSCnavMt30 : Jdec.Decoder MsgGPSCnavMt30
+msgGPSCnavMt30 =
+    Jpipe.decode MsgGPSCnavMt30
+        |> Jpipe.required "af0" Jdec.float
+        |> Jpipe.required "af1" Jdec.float
+        |> Jpipe.required "af2" Jdec.float
+        |> Jpipe.required "alpha0" Jdec.float
+        |> Jpipe.required "alpha1" Jdec.float
+        |> Jpipe.required "alpha2" Jdec.float
+        |> Jpipe.required "alpha3" Jdec.float
+        |> Jpipe.required "beta0" Jdec.float
+        |> Jpipe.required "beta1" Jdec.float
+        |> Jpipe.required "beta2" Jdec.float
+        |> Jpipe.required "beta3" Jdec.float
+        |> Jpipe.required "flags" Jdec.int
+        |> Jpipe.required "gd_valid" Jdec.int
+        |> Jpipe.required "isc_l1ca" Jdec.float
+        |> Jpipe.required "isc_l2c" Jdec.float
+        |> Jpipe.required "isc_l5i5" Jdec.float
+        |> Jpipe.required "isc_l5q5" Jdec.float
+        |> Jpipe.required "sid" gnssSignal
+        |> Jpipe.required "t_msg" gpsTimeSEC
+        |> Jpipe.required "tgd" Jdec.float
+        |> Jpipe.required "toc" gpsTimeSEC
+        |> Jpipe.required "top" gpsTimeSEC
+        |> Jpipe.required "ura_ned0" Jdec.int
+        |> Jpipe.required "ura_ned1" Jdec.int
+        |> Jpipe.required "ura_ned2" Jdec.int
+
+encodeMsgGPSCnavMt30 : MsgGPSCnavMt30 -> Jenc.Value
+encodeMsgGPSCnavMt30 x =
+    Jenc.object
+        [ ("af0", Jenc.float x.af0)
+        , ("af1", Jenc.float x.af1)
+        , ("af2", Jenc.float x.af2)
+        , ("alpha0", Jenc.float x.alpha0)
+        , ("alpha1", Jenc.float x.alpha1)
+        , ("alpha2", Jenc.float x.alpha2)
+        , ("alpha3", Jenc.float x.alpha3)
+        , ("beta0", Jenc.float x.beta0)
+        , ("beta1", Jenc.float x.beta1)
+        , ("beta2", Jenc.float x.beta2)
+        , ("beta3", Jenc.float x.beta3)
+        , ("flags", Jenc.int x.flags)
+        , ("gd_valid", Jenc.int x.gdValid)
+        , ("isc_l1ca", Jenc.float x.iscL1CA)
+        , ("isc_l2c", Jenc.float x.iscL2C)
+        , ("isc_l5i5", Jenc.float x.iscL5I5)
+        , ("isc_l5q5", Jenc.float x.iscL5Q5)
+        , ("sid", encodeGnssSignal x.sid)
+        , ("t_msg", encodeGpsTimeSEC x.tMsg)
+        , ("tgd", Jenc.float x.tgd)
+        , ("toc", encodeGpsTimeSEC x.toc)
+        , ("top", encodeGpsTimeSEC x.top)
+        , ("ura_ned0", Jenc.int x.uraNed0)
+        , ("ura_ned1", Jenc.int x.uraNed1)
+        , ("ura_ned2", Jenc.int x.uraNed2)
         ]
 
 msgGPSTime : Jdec.Decoder MsgGPSTime

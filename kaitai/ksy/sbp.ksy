@@ -199,6 +199,8 @@ enums:
     146: msg_group_delay_dep_a
     147: msg_group_delay_dep_b
     148: msg_group_delay
+    152: msg_gps_cnav_mt30
+    154: msg_bds_bcnav2_mt30
     112: msg_almanac_gps_dep
     114: msg_almanac_gps
     113: msg_almanac_glo_dep
@@ -486,6 +488,8 @@ types:
             146: observation::msg_group_delay_dep_a
             147: observation::msg_group_delay_dep_b
             148: observation::msg_group_delay
+            152: observation::msg_gps_cnav_mt30
+            154: observation::msg_bds_bcnav2_mt30
             112: observation::msg_almanac_gps_dep
             114: observation::msg_almanac_gps
             113: observation::msg_almanac_glo_dep
