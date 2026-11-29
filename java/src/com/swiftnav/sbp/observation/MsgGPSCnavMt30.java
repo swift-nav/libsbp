@@ -33,8 +33,8 @@ import org.json.JSONObject;
  * which a float keeps exactly. The SV clock correction uses the algorithm of IS-GPS-200N
  * 20.3.3.3.3.1 with the parameters of 30.3.3.2 (Table 30-III). The group delay parameters are those
  * of IS-GPS-200N 30.3.3.3.1.1 (Table 30-IV) and IS-GPS-705J 20.3.3.3.1.2 (Table 20-IV), with the
- * sign as broadcast: a single-frequency user of signal x corrects the SV code phase offset as
- * (t_SV)_x = t_SV - T_GD + ISC_x (IS-GPS-200N 30.3.3.3.1.1.1, IS-GPS-705J 20.3.3.3.1.2.1). The
+ * sign as broadcast: a single-frequency user of signal x corrects the SV code phase offset t_SV by
+ * subtracting T_GD and adding ISC_x (IS-GPS-200N 30.3.3.3.1.1.1, IS-GPS-705J 20.3.3.3.1.2.1). The
  * ionospheric parameters are those of the single-frequency model of IS- GPS-200N 20.3.3.5.2.5, with
  * the scale factors of Table 20-X (30.3.3.3.1.2).
  */
@@ -46,8 +46,8 @@ public class MsgGPSCnavMt30 extends SBPMessage {
 
     /**
      * Transmission time of the start of this message, in GPS time. The message TOW count times 6 s
-     * gives the start of the next message (IS- GPS-200N 30.3.3, IS-GPS-705J 20.3.3), thus t_msg =
-     * TOW count x 6 s - 12 s on L2C (CM) and TOW count x 6 s - 6 s on L5. Message type 30 has no
+     * gives the start of the next message (IS- GPS-200N 30.3.3, IS-GPS-705J 20.3.3), thus t_msg is
+     * the TOW count times 6 s, minus 12 s on L2C (CM) and minus 6 s on L5. Message type 30 has no
      * full week number, thus the week comes from the time of reception; a result before the start
      * of the week is in the previous week.
      */

@@ -1456,11 +1456,12 @@ pub mod msg_bds_bcnav2_mt30 {
     /// includes the group delay of the B3I signal. The group delay parameters
     /// (section 7.6, Table 7-6) give the B1C and B2a signals relative to B3I,
     /// with the sign as broadcast: a single-frequency user corrects the satellite
-    /// code phase offset as (t_SV)_B2ap = t_SV - TGD_B2ap and (t_SV)_B2ad = t_SV
-    /// - TGD_B2ap - ISC_B2ad (equations 7-4 and 7-5). This sign convention is not
-    /// the same as for GPS. ISC_B1Cd is not in this message: only B-CNAV1 carries
-    /// it. The ionospheric parameters are those of the BeiDou Global Ionospheric
-    /// delay correction Model (BDGIM), section 7.8 (Table 7-10).
+    /// code phase offset t_SV by subtracting TGD_B2ap on the B2a pilot component,
+    /// and by subtracting TGD_B2ap and ISC_B2ad on the B2a data component
+    /// (equations 7-4 and 7-5). This sign convention is not the same as for GPS.
+    /// ISC_B1Cd is not in this message: only B-CNAV1 carries it. The ionospheric
+    /// parameters are those of the BeiDou Global Ionospheric delay correction
+    /// Model (BDGIM), section 7.8 (Table 7-10).
     ///
     #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
     #[allow(clippy::derive_partial_eq_without_eq)]
@@ -1475,9 +1476,9 @@ pub mod msg_bds_bcnav2_mt30 {
         pub sid: GnssSignal,
         /// Transmission time of the start of this message, in GPS time. The message
         /// SOW times 3 s gives the start of this message in BDT (section 7.3), thus
-        /// t_msg = SOW x 3 s + 14 s. Message type 30 has no week number, thus the
-        /// week comes from the time of reception; a result after the end of the
-        /// week is in the next week.
+        /// t_msg is SOW times 3 s plus 14 s. Message type 30 has no week number,
+        /// thus the week comes from the time of reception; a result after the end
+        /// of the week is in the next week.
         #[cfg_attr(feature = "serde", serde(rename = "t_msg"))]
         pub t_msg: GpsTimeSec,
         /// Satellite health status (section 7.14, Table 7-22)
@@ -6245,11 +6246,11 @@ pub mod msg_gps_cnav_mt30 {
     /// parameters of 30.3.3.2 (Table 30-III). The group delay parameters are
     /// those of IS-GPS-200N 30.3.3.3.1.1 (Table 30-IV) and IS-GPS-705J
     /// 20.3.3.3.1.2 (Table 20-IV), with the sign as broadcast: a single-frequency
-    /// user of signal x corrects the SV code phase offset as (t_SV)_x = t_SV -
-    /// T_GD + ISC_x (IS-GPS-200N 30.3.3.3.1.1.1, IS-GPS-705J 20.3.3.3.1.2.1). The
-    /// ionospheric parameters are those of the single-frequency model of IS-
-    /// GPS-200N 20.3.3.5.2.5, with the scale factors of Table 20-X
-    /// (30.3.3.3.1.2).
+    /// user of signal x corrects the SV code phase offset t_SV by subtracting
+    /// T_GD and adding ISC_x (IS-GPS-200N 30.3.3.3.1.1.1, IS-GPS-705J
+    /// 20.3.3.3.1.2.1). The ionospheric parameters are those of the single-
+    /// frequency model of IS-GPS-200N 20.3.3.5.2.5, with the scale factors of
+    /// Table 20-X (30.3.3.3.1.2).
     ///
     #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
     #[allow(clippy::derive_partial_eq_without_eq)]
@@ -6264,10 +6265,10 @@ pub mod msg_gps_cnav_mt30 {
         pub sid: GnssSignal,
         /// Transmission time of the start of this message, in GPS time. The message
         /// TOW count times 6 s gives the start of the next message (IS-GPS-200N
-        /// 30.3.3, IS-GPS-705J 20.3.3), thus t_msg = TOW count x 6 s - 12 s on L2C
-        /// (CM) and TOW count x 6 s - 6 s on L5. Message type 30 has no full week
-        /// number, thus the week comes from the time of reception; a result before
-        /// the start of the week is in the previous week.
+        /// 30.3.3, IS-GPS-705J 20.3.3), thus t_msg is the TOW count times 6 s,
+        /// minus 12 s on L2C (CM) and minus 6 s on L5. Message type 30 has no full
+        /// week number, thus the week comes from the time of reception; a result
+        /// before the start of the week is in the previous week.
         #[cfg_attr(feature = "serde", serde(rename = "t_msg"))]
         pub t_msg: GpsTimeSec,
         /// Status flags of the message

@@ -34,10 +34,11 @@ import org.json.JSONObject;
  * the algorithm of section 7.5.2 with the parameters of Table 7-5. The clock correction includes
  * the group delay of the B3I signal. The group delay parameters (section 7.6, Table 7-6) give the
  * B1C and B2a signals relative to B3I, with the sign as broadcast: a single-frequency user corrects
- * the satellite code phase offset as (t_SV)_B2ap = t_SV - TGD_B2ap and (t_SV)_B2ad = t_SV -
- * TGD_B2ap - ISC_B2ad (equations 7-4 and 7-5). This sign convention is not the same as for GPS.
- * ISC_B1Cd is not in this message: only B-CNAV1 carries it. The ionospheric parameters are those of
- * the BeiDou Global Ionospheric delay correction Model (BDGIM), section 7.8 (Table 7-10).
+ * the satellite code phase offset t_SV by subtracting TGD_B2ap on the B2a pilot component, and by
+ * subtracting TGD_B2ap and ISC_B2ad on the B2a data component (equations 7-4 and 7-5). This sign
+ * convention is not the same as for GPS. ISC_B1Cd is not in this message: only B-CNAV1 carries it.
+ * The ionospheric parameters are those of the BeiDou Global Ionospheric delay correction Model
+ * (BDGIM), section 7.8 (Table 7-10).
  */
 public class MsgBdsBcnav2Mt30 extends SBPMessage {
     public static final int TYPE = 0x009A;
@@ -47,9 +48,9 @@ public class MsgBdsBcnav2Mt30 extends SBPMessage {
 
     /**
      * Transmission time of the start of this message, in GPS time. The message SOW times 3 s gives
-     * the start of this message in BDT (section 7.3), thus t_msg = SOW x 3 s + 14 s. Message type
-     * 30 has no week number, thus the week comes from the time of reception; a result after the end
-     * of the week is in the next week.
+     * the start of this message in BDT (section 7.3), thus t_msg is SOW times 3 s plus 14 s.
+     * Message type 30 has no week number, thus the week comes from the time of reception; a result
+     * after the end of the week is in the next week.
      */
     public GPSTimeSec t_msg;
 

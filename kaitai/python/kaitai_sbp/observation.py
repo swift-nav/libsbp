@@ -696,12 +696,12 @@ class Observation(KaitaiStruct):
         clock correction includes the group delay of the B3I signal. The group
         delay parameters (section 7.6, Table 7-6) give the B1C and B2a signals
         relative to B3I, with the sign as broadcast: a single-frequency user
-        corrects the satellite code phase offset as (t_SV)_B2ap = t_SV -
-        TGD_B2ap and (t_SV)_B2ad = t_SV - TGD_B2ap - ISC_B2ad (equations 7-4 and
-        7-5). This sign convention is not the same as for GPS. ISC_B1Cd is not
-        in this message: only B-CNAV1 carries it. The ionospheric parameters are
-        those of the BeiDou Global Ionospheric delay correction Model (BDGIM),
-        section 7.8 (Table 7-10).
+        corrects the satellite code phase offset t_SV by subtracting TGD_B2ap on
+        the B2a pilot component, and by subtracting TGD_B2ap and ISC_B2ad on the
+        B2a data component (equations 7-4 and 7-5). This sign convention is not
+        the same as for GPS. ISC_B1Cd is not in this message: only B-CNAV1
+        carries it. The ionospheric parameters are those of the BeiDou Global
+        Ionospheric delay correction Model (BDGIM), section 7.8 (Table 7-10).
         """
         def __init__(self, _io, _parent=None, _root=None):
             self._io = _io
@@ -990,11 +990,11 @@ class Observation(KaitaiStruct):
         20.3.3.3.3.1 with the parameters of 30.3.3.2 (Table 30-III). The group
         delay parameters are those of IS-GPS-200N 30.3.3.3.1.1 (Table 30-IV) and
         IS-GPS-705J 20.3.3.3.1.2 (Table 20-IV), with the sign as broadcast: a
-        single-frequency user of signal x corrects the SV code phase offset as
-        (t_SV)_x = t_SV - T_GD + ISC_x (IS-GPS-200N 30.3.3.3.1.1.1, IS-GPS-705J
-        20.3.3.3.1.2.1). The ionospheric parameters are those of the single-
-        frequency model of IS-GPS-200N 20.3.3.5.2.5, with the scale factors of
-        Table 20-X (30.3.3.3.1.2).
+        single-frequency user of signal x corrects the SV code phase offset t_SV
+        by subtracting T_GD and adding ISC_x (IS-GPS-200N 30.3.3.3.1.1.1, IS-
+        GPS-705J 20.3.3.3.1.2.1). The ionospheric parameters are those of the
+        single-frequency model of IS-GPS-200N 20.3.3.5.2.5, with the scale
+        factors of Table 20-X (30.3.3.3.1.2).
         """
         def __init__(self, _io, _parent=None, _root=None):
             self._io = _io
