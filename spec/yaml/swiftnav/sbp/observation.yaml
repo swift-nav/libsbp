@@ -2241,6 +2241,183 @@ definitions:
           type: s16
           units: s * 2^-35
 
+ - MSG_GPS_CNAV_MT30:
+    id: 0x0098
+    short_desc: GPS CNAV message type 30 (clock, ionosphere and group delay)
+    desc: >
+      The decoded content of one GPS civil navigation (CNAV) message of
+      type 30 (clock, ionosphere and group delay), broadcast on L2C
+      (IS-GPS-200N Figure 30-3) or on L5 (IS-GPS-705J Figure 20-3). A decoder
+      sends one message for each type 30 message that it receives, with no
+      data from other message types. Each value is the broadcast value
+      multiplied by the scale factor of the ICD, with no loss of resolution:
+      each float field holds a broadcast value of at most 24 significant
+      bits, which a float keeps exactly. The SV clock correction uses the
+      algorithm of IS-GPS-200N 20.3.3.3.3.1 with the parameters of 30.3.3.2
+      (Table 30-III). The group delay
+      parameters are those of IS-GPS-200N 30.3.3.3.1.1 (Table 30-IV) and
+      IS-GPS-705J 20.3.3.3.1.2 (Table 20-IV), with the sign as broadcast: a
+      single-frequency user of signal x corrects the SV code phase offset as
+      (t_SV)_x = t_SV - T_GD + ISC_x (IS-GPS-200N 30.3.3.3.1.1.1, IS-GPS-705J
+      20.3.3.3.1.2.1). The ionospheric parameters are those of the
+      single-frequency model of IS-GPS-200N 20.3.3.5.2.5, with the scale
+      factors of Table 20-X (30.3.3.3.1.2).
+    fields:
+      - sid:
+          type: GnssSignal
+          desc: >
+            Satellite PRN and the signal that carried the message, for
+            example GPS L2CM or GPS L5I
+      - t_msg:
+          type: GPSTimeSec
+          desc: >
+            Time from the message TOW count: the SV time at the start of the
+            next message, which is 12 s after the start of this message on
+            L2C and 6 s after it on L5 (IS-GPS-200N 30.3.3, IS-GPS-705J
+            20.3.3). Message type 30 has no full week number, thus the week
+            comes from the time of reception.
+      - flags:
+          type: u8
+          desc: Status flags of the message
+          fields:
+            - 1-7:
+                desc: Reserved
+            - 0:
+                desc: Alert flag
+                values:
+                  - 0: Not raised
+                  - 1: Raised, URA may be worse than indicated
+      - top:
+          type: GPSTimeSec
+          desc: >
+            CEI data sequence propagation time (IS-GPS-200N 30.3.3.2.1.2).
+            The week is the broadcast 8-bit week number WN_OP (30.3.3.3.1.3)
+            extended to a full week number: the latest week with these 8
+            LSBs for which top is not after t_msg.
+      - ura_ned0:
+          type: s8
+          desc: >
+            Non-elevation-dependent accuracy index URA_NED0, -16 to 15
+            (IS-GPS-200N 30.3.3.2.4)
+      - ura_ned1:
+          type: u8
+          desc: >
+            Non-elevation-dependent accuracy change index URA_NED1, 0 to 7
+            (IS-GPS-200N 30.3.3.2.4)
+      - ura_ned2:
+          type: u8
+          desc: >
+            Non-elevation-dependent accuracy change rate index URA_NED2, 0 to
+            7 (IS-GPS-200N 30.3.3.2.4)
+      - toc:
+          type: GPSTimeSec
+          desc: >
+            Clock data reference time (IS-GPS-200N 30.3.3.2.1.1). The week
+            puts toc within half a week of t_msg.
+      - af0:
+          type: double
+          units: s
+          desc: >
+            SV clock bias correction coefficient. This field is a double
+            because the 26-bit broadcast value does not fit in a float.
+      - af1:
+          type: float
+          units: s/s
+          desc: SV clock drift correction coefficient
+      - af2:
+          type: float
+          units: s/s^2
+          desc: SV clock drift rate correction coefficient
+      - tgd:
+          type: float
+          units: s
+          desc: Group delay differential T_GD between L1 P(Y) and L2 P(Y)
+      - isc_l1ca:
+          type: float
+          units: s
+          desc: Inter-signal correction between L1 P(Y) and L1 C/A
+      - isc_l2c:
+          type: float
+          units: s
+          desc: Inter-signal correction between L1 P(Y) and L2C
+      - isc_l5i5:
+          type: float
+          units: s
+          desc: Inter-signal correction between L1 P(Y) and L5 I5
+      - isc_l5q5:
+          type: float
+          units: s
+          desc: Inter-signal correction between L1 P(Y) and L5 Q5
+      - gd_valid:
+          type: u8
+          desc: >
+            Validity of the group delay fields. A bit is 1 when the decoder
+            decoded the field and the value is usable. IS-GPS-200N and
+            IS-GPS-705J define no broadcast value that marks a group delay as
+            not available, and a broadcast 0 is a valid value: block IIR-M
+            satellites, which have no L5 signal, broadcast 0 for ISC_L5I5 and
+            ISC_L5Q5. When a bit is 0, the field is 0.
+          fields:
+            - 5-7:
+                desc: Reserved
+            - 4:
+                desc: ISC_L5Q5 valid
+                values:
+                  - 0: ISC_L5Q5 not valid
+                  - 1: ISC_L5Q5 valid
+            - 3:
+                desc: ISC_L5I5 valid
+                values:
+                  - 0: ISC_L5I5 not valid
+                  - 1: ISC_L5I5 valid
+            - 2:
+                desc: ISC_L2C valid
+                values:
+                  - 0: ISC_L2C not valid
+                  - 1: ISC_L2C valid
+            - 1:
+                desc: ISC_L1CA valid
+                values:
+                  - 0: ISC_L1CA not valid
+                  - 1: ISC_L1CA valid
+            - 0:
+                desc: T_GD valid
+                values:
+                  - 0: T_GD not valid
+                  - 1: T_GD valid
+      - alpha0:
+          type: float
+          units: s
+          desc: Ionospheric parameter alpha_0
+      - alpha1:
+          type: float
+          units: s/semi-circle
+          desc: Ionospheric parameter alpha_1
+      - alpha2:
+          type: float
+          units: s/(semi-circle)^2
+          desc: Ionospheric parameter alpha_2
+      - alpha3:
+          type: float
+          units: s/(semi-circle)^3
+          desc: Ionospheric parameter alpha_3
+      - beta0:
+          type: float
+          units: s
+          desc: Ionospheric parameter beta_0
+      - beta1:
+          type: float
+          units: s/semi-circle
+          desc: Ionospheric parameter beta_1
+      - beta2:
+          type: float
+          units: s/(semi-circle)^2
+          desc: Ionospheric parameter beta_2
+      - beta3:
+          type: float
+          units: s/(semi-circle)^3
+          desc: Ionospheric parameter beta_3
+
  - AlmanacCommonContent:
     short_desc: Common fields for every almanac message
     fields:
