@@ -67,10 +67,12 @@ typedef struct {
   sbp_gnss_signal_t sid;
 
   /**
-   * Time from the message TOW count: the SV time at the start of the next
-   * message, which is 12 s after the start of this message on L2C and 6 s after
-   * it on L5 (IS-GPS-200N 30.3.3, IS-GPS-705J 20.3.3). Message type 30 has no
-   * full week number, thus the week comes from the time of reception.
+   * Transmission time of the start of this message, in GPS time. The message
+   * TOW count times 6 s gives the start of the next message
+   * (IS-GPS-200N 30.3.3, IS-GPS-705J 20.3.3), thus t_msg = TOW count x 6 s - 12
+   * s on L2C (CM) and TOW count x 6 s - 6 s on L5. Message type 30 has no full
+   * week number, thus the week comes from the time of reception; a result
+   * before the start of the week is in the previous week.
    */
   sbp_gps_time_sec_t t_msg;
 

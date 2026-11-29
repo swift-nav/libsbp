@@ -1473,9 +1473,11 @@ pub mod msg_bds_bcnav2_mt30 {
         /// B2a data component
         #[cfg_attr(feature = "serde", serde(rename = "sid"))]
         pub sid: GnssSignal,
-        /// Time from the message SOW: the start of this message (section 7.3), in
-        /// GPS time. Message type 30 has no week number, thus the week comes from
-        /// the time of reception.
+        /// Transmission time of the start of this message, in GPS time. The message
+        /// SOW times 3 s gives the start of this message in BDT (section 7.3), thus
+        /// t_msg = SOW x 3 s + 14 s. Message type 30 has no week number, thus the
+        /// week comes from the time of reception; a result after the end of the
+        /// week is in the next week.
         #[cfg_attr(feature = "serde", serde(rename = "t_msg"))]
         pub t_msg: GpsTimeSec,
         /// Satellite health status (section 7.14, Table 7-22)
@@ -6260,10 +6262,12 @@ pub mod msg_gps_cnav_mt30 {
         /// L2CM or GPS L5I
         #[cfg_attr(feature = "serde", serde(rename = "sid"))]
         pub sid: GnssSignal,
-        /// Time from the message TOW count: the SV time at the start of the next
-        /// message, which is 12 s after the start of this message on L2C and 6 s
-        /// after it on L5 (IS-GPS-200N 30.3.3, IS-GPS-705J 20.3.3). Message type 30
-        /// has no full week number, thus the week comes from the time of reception.
+        /// Transmission time of the start of this message, in GPS time. The message
+        /// TOW count times 6 s gives the start of the next message (IS-GPS-200N
+        /// 30.3.3, IS-GPS-705J 20.3.3), thus t_msg = TOW count x 6 s - 12 s on L2C
+        /// (CM) and TOW count x 6 s - 6 s on L5. Message type 30 has no full week
+        /// number, thus the week comes from the time of reception; a result before
+        /// the start of the week is in the previous week.
         #[cfg_attr(feature = "serde", serde(rename = "t_msg"))]
         pub t_msg: GpsTimeSec,
         /// Status flags of the message

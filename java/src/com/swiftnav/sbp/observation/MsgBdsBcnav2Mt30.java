@@ -46,8 +46,10 @@ public class MsgBdsBcnav2Mt30 extends SBPMessage {
     public GnssSignal sid;
 
     /**
-     * Time from the message SOW: the start of this message (section 7.3), in GPS time. Message type
-     * 30 has no week number, thus the week comes from the time of reception.
+     * Transmission time of the start of this message, in GPS time. The message SOW times 3 s gives
+     * the start of this message in BDT (section 7.3), thus t_msg = SOW x 3 s + 14 s. Message type
+     * 30 has no week number, thus the week comes from the time of reception; a result after the end
+     * of the week is in the next week.
      */
     public GPSTimeSec t_msg;
 

@@ -2206,11 +2206,13 @@ types:
         type: gnss::gnss_signal
       - id: t_msg
         doc: |
-          Time from the message TOW count: the SV time at the start of the
-          next message, which is 12 s after the start of this message on L2C
-          and 6 s after it on L5 (IS-GPS-200N 30.3.3, IS-GPS-705J 20.3.3).
-          Message type 30 has no full week number, thus the week comes from
-          the time of reception.
+          Transmission time of the start of this message, in GPS time. The
+          message TOW count times 6 s gives the start of the next message (IS-
+          GPS-200N 30.3.3, IS-GPS-705J 20.3.3), thus t_msg = TOW count x 6 s -
+          12 s on L2C (CM) and TOW count x 6 s - 6 s on L5. Message type 30
+          has no full week number, thus the week comes from the time of
+          reception; a result before the start of the week is in the previous
+          week.
         type: gnss::gps_time_sec
       - id: flags
         doc: |
@@ -2346,9 +2348,11 @@ types:
         type: gnss::gnss_signal
       - id: t_msg
         doc: |
-          Time from the message SOW: the start of this message (section 7.3),
-          in GPS time. Message type 30 has no week number, thus the week comes
-          from the time of reception.
+          Transmission time of the start of this message, in GPS time. The
+          message SOW times 3 s gives the start of this message in BDT
+          (section 7.3), thus t_msg = SOW x 3 s + 14 s. Message type 30 has no
+          week number, thus the week comes from the time of reception; a
+          result after the end of the week is in the next week.
         type: gnss::gps_time_sec
       - id: health
         doc: |
