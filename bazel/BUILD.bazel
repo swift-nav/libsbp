@@ -1,0 +1,38 @@
+load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
+load(":release.bzl", "release_version_variable")
+
+# Version that the sbp_tools binaries print for --version and that the names
+# of the release archives contain. The release workflow sets it to the output
+# of `git describe --tags`, for example --//bazel:release_version=v6.5.3.
+string_flag(
+    name = "release_version",
+    build_setting_default = "0.0.0-bazel-no-version",
+    visibility = ["//visibility:public"],
+)
+
+release_version_variable(
+    name = "release_version_variable",
+    visibility = ["//visibility:public"],
+)
+
+# Static musl targets of the Linux release archives. --config=linux_x86_64
+# and --config=linux_aarch64 select them.
+config_setting(
+    name = "linux_x86_64_musl",
+    constraint_values = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+        "@rules_rs//rs/platforms/constraints:musl",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+config_setting(
+    name = "linux_aarch64_musl",
+    constraint_values = [
+        "@platforms//os:linux",
+        "@platforms//cpu:aarch64",
+        "@rules_rs//rs/platforms/constraints:musl",
+    ],
+    visibility = ["//visibility:public"],
+)

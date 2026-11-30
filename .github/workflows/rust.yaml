@@ -12,6 +12,10 @@ on:
       - "rust/**"
       - Cargo.toml
       - Cargo.lock
+      - MODULE.bazel
+      - MODULE.bazel.lock
+      - .bazelrc
+      - "bazel/**"
       - scripts/ci_prepare_rust.bash
       - scripts/ci_build_rust.bash
       - .github/workflows/rust.yaml
@@ -88,8 +92,6 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: ubuntu-24.04
-            target: x86_64-unknown-linux-musl
           - os: macos-15
             target: aarch64-apple-darwin
           - os: windows-2022
@@ -126,9 +128,52 @@ jobs:
           overwrite: true
           file_glob: true
 
+  # The hermetic llvm toolchain cross-compiles the static musl binaries of
+  # every Linux release archive on one runner.
+  build-linux:
+    name: Build Linux binaries
+    needs: [lint, test]
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: bazelbuild/setup-bazelisk@b39c379c82683a5f25d34f0d062761f62693e0b2 # v3.0.0
+
+      - name: Mount bazel cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: "~/.cache/bazel"
+          key: bazel-release
+
+      - name: Build Linux release archives
+        shell: bash
+        run: |
+          version="$(git describe --always --tags --dirty)"
+          mkdir -p out
+          for platform in linux_x86_64 linux_aarch64; do
+            flags=(--config=release "--config=${platform}" "--//bazel:release_version=${version}")
+            bazel build "${flags[@]}" //rust/sbp2json:release_zip
+            cp "$(bazel cquery "${flags[@]}" --output=files //rust/sbp2json:release_zip 2>/dev/null)" out/
+          done
+
+      - name: Upload Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # 2.11.5
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: "out/*.zip"
+          tag: ${{ github.ref }}
+          overwrite: true
+          file_glob: true
+
   registry:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build]
+    needs: [build, build-linux]
     name: Publish rust release to package-registry
     runs-on: ubuntu-latest
     steps:
@@ -137,9 +182,10 @@ jobs:
         run: echo "VERSION=${GITHUB_REF##refs/tags/}" >> $GITHUB_ENV
 
       - name: Hook into package registry
-        uses: swift-nav/swift-cli-publisher@db46f6d6bb5fcd3bd852140691420004c33b410a # v3
+        uses: swift-nav/swift-cli-publisher@e32dfc453171b993bbe0400746775023990892f0 # v4
         env:
-          DL_LINUX: "sbp_tools-${{ env.VERSION }}-x86_64-unknown-linux-musl.zip"
+          DL_LINUX_x86_64: "sbp_tools-${{ env.VERSION }}-x86_64-unknown-linux-musl.zip"
+          DL_LINUX_aarch64: "sbp_tools-${{ env.VERSION }}-aarch64-unknown-linux-musl.zip"
           DL_MAC: "sbp_tools-${{ env.VERSION }}-aarch64-apple-darwin.zip"
           DL_WIN: "sbp_tools-${{ env.VERSION }}-x86_64-pc-windows-msvc.zip"
           TOOLS: "sbp2json,json2sbp,json2json"
