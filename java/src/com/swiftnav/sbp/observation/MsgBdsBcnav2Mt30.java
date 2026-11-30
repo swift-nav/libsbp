@@ -35,10 +35,11 @@ import org.json.JSONObject;
  * the group delay of the B3I signal. The group delay parameters (section 7.6, Table 7-6) give the
  * B1C and B2a signals relative to B3I, with the sign as broadcast: a single-frequency user corrects
  * the satellite code phase offset t_SV by subtracting TGD_B2ap on the B2a pilot component, and by
- * subtracting TGD_B2ap and ISC_B2ad on the B2a data component (equations 7-4 and 7-5). This sign
- * convention is not the same as for GPS. ISC_B1Cd is not in this message: only B-CNAV1 carries it.
- * The ionospheric parameters are those of the BeiDou Global Ionospheric delay correction Model
- * (BDGIM), section 7.8 (Table 7-10).
+ * subtracting TGD_B2ap and ISC_B2ad on the B2a data component (equations 7-4 and 7-5). A
+ * single-frequency user of the B1C pilot component subtracts TGD_B1Cp (BDS- SIS-ICD-B1C-1.0 section
+ * 7.6.2). This sign convention is not the same as for GPS. ISC_B1Cd is not in this message: only
+ * B-CNAV1 carries it. The ionospheric parameters are those of the BeiDou Global Ionospheric delay
+ * correction Model (BDGIM), section 7.8 (Table 7-10).
  */
 public class MsgBdsBcnav2Mt30 extends SBPMessage {
     public static final int TYPE = 0x009A;

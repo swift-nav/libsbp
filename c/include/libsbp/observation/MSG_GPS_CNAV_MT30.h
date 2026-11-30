@@ -44,20 +44,22 @@ extern "C" {
  *
  * The decoded content of one GPS civil navigation (CNAV) message of type 30
  * (clock, ionosphere and group delay), broadcast on L2C (IS-GPS-200N Figure
- * 30-3) or on L5 (IS-GPS-705J Figure 20-3). A decoder sends one message for
- * each type 30 message that it receives, with no data from other message types.
- * Each value is the broadcast value multiplied by the scale factor of the ICD,
- * with no loss of resolution: each float field holds a broadcast value of at
- * most 24 significant bits, which a float keeps exactly. The SV clock
- * correction uses the algorithm of IS-GPS-200N 20.3.3.3.3.1 with the parameters
- * of 30.3.3.2 (Table 30-III). The group delay parameters are those of
- * IS-GPS-200N 30.3.3.3.1.1 (Table 30-IV) and IS-GPS-705J 20.3.3.3.1.2 (Table
- * 20-IV), with the sign as broadcast: a single-frequency user of signal x
- * corrects the SV code phase offset t_SV by subtracting T_GD and adding ISC_x
- * (IS-GPS-200N 30.3.3.3.1.1.1, IS-GPS-705J 20.3.3.3.1.2.1). The ionospheric
- * parameters are those of the single-frequency model of
- * IS-GPS-200N 20.3.3.5.2.5, with the scale factors of Table 20-X
- * (30.3.3.3.1.2).
+ * 30-3) or on L5 (IS-GPS-705J Figure 20-3). This message is for GPS satellites
+ * only. A decoder sends one message for each type 30 message that it receives,
+ * with no data from other message types. MSG_GROUP_DELAY carries T_GD, ISC_L1CA
+ * and ISC_L2C of the same message type in broadcast units; this message carries
+ * the full content of the message type. Each value is the broadcast value
+ * multiplied by the scale factor of the ICD, with no loss of resolution: each
+ * float field holds a broadcast value of at most 24 significant bits, which a
+ * float keeps exactly. The SV clock correction uses the algorithm of
+ * IS-GPS-200N 20.3.3.3.3.1 with the parameters of 30.3.3.2 (Table 30-III). The
+ * group delay parameters are those of IS-GPS-200N 30.3.3.3.1.1 (Table 30-IV)
+ * and IS-GPS-705J 20.3.3.3.1.2 (Table 20-IV), with the sign as broadcast: a
+ * single-frequency user of signal x corrects the SV code phase offset t_SV by
+ * subtracting T_GD and adding ISC_x (IS-GPS-200N 30.3.3.3.1.1.1,
+ * IS-GPS-705J 20.3.3.3.1.2.1). The ionospheric parameters are those of the
+ * single-frequency model of IS-GPS-200N 20.3.3.5.2.5, with the scale factors of
+ * Table 20-X (30.3.3.3.1.2).
  */
 typedef struct {
   /**
@@ -159,7 +161,10 @@ typedef struct {
    * field and the value is usable. IS-GPS-200N and IS-GPS-705J define no
    * broadcast value that marks a group delay as not available, and a broadcast
    * 0 is a valid value: block IIR-M satellites, which have no L5 signal,
-   * broadcast 0 for ISC_L5I5 and ISC_L5Q5. When a bit is 0, the field is 0.
+   * broadcast 0 for ISC_L5I5 and ISC_L5Q5. Earlier revisions of these ICDs
+   * defined the bit string 1000000000000 as a group delay value that is not
+   * available. A decoder clears the bit of a field that holds this bit string.
+   * When a bit is 0, the field is 0.
    */
   u8 gd_valid;
 

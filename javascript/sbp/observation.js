@@ -2487,18 +2487,21 @@ MsgGroupDelay.prototype.fieldSpec.push(['isc_l2c', 'writeInt16LE', 2]);
  *
  * The decoded content of one GPS civil navigation (CNAV) message of type 30
  * (clock, ionosphere and group delay), broadcast on L2C (IS-GPS-200N Figure 30-3)
- * or on L5 (IS-GPS-705J Figure 20-3). A decoder sends one message for each type 30
- * message that it receives, with no data from other message types. Each value is
- * the broadcast value multiplied by the scale factor of the ICD, with no loss of
- * resolution: each float field holds a broadcast value of at most 24 significant
- * bits, which a float keeps exactly. The SV clock correction uses the algorithm of
- * IS-GPS-200N 20.3.3.3.3.1 with the parameters of 30.3.3.2 (Table 30-III). The
- * group delay parameters are those of IS-GPS-200N 30.3.3.3.1.1 (Table 30-IV) and
- * IS-GPS-705J 20.3.3.3.1.2 (Table 20-IV), with the sign as broadcast: a single-
- * frequency user of signal x corrects the SV code phase offset t_SV by subtracting
- * T_GD and adding ISC_x (IS-GPS-200N 30.3.3.3.1.1.1, IS-GPS-705J 20.3.3.3.1.2.1).
- * The ionospheric parameters are those of the single-frequency model of IS-
- * GPS-200N 20.3.3.5.2.5, with the scale factors of Table 20-X (30.3.3.3.1.2).
+ * or on L5 (IS-GPS-705J Figure 20-3). This message is for GPS satellites only. A
+ * decoder sends one message for each type 30 message that it receives, with no
+ * data from other message types. MSG_GROUP_DELAY carries T_GD, ISC_L1CA and
+ * ISC_L2C of the same message type in broadcast units; this message carries the
+ * full content of the message type. Each value is the broadcast value multiplied
+ * by the scale factor of the ICD, with no loss of resolution: each float field
+ * holds a broadcast value of at most 24 significant bits, which a float keeps
+ * exactly. The SV clock correction uses the algorithm of IS-GPS-200N 20.3.3.3.3.1
+ * with the parameters of 30.3.3.2 (Table 30-III). The group delay parameters are
+ * those of IS-GPS-200N 30.3.3.3.1.1 (Table 30-IV) and IS-GPS-705J 20.3.3.3.1.2
+ * (Table 20-IV), with the sign as broadcast: a single-frequency user of signal x
+ * corrects the SV code phase offset t_SV by subtracting T_GD and adding ISC_x (IS-
+ * GPS-200N 30.3.3.3.1.1.1, IS-GPS-705J 20.3.3.3.1.2.1). The ionospheric parameters
+ * are those of the single-frequency model of IS-GPS-200N 20.3.3.5.2.5, with the
+ * scale factors of Table 20-X (30.3.3.3.1.2).
  *
  * Fields in the SBP payload (`sbp.payload`):
  * @field sid GnssSignal Satellite PRN and the signal that carried the message, for example GPS L2CM or
@@ -2534,7 +2537,9 @@ MsgGroupDelay.prototype.fieldSpec.push(['isc_l2c', 'writeInt16LE', 2]);
  *   field and the value is usable. IS-GPS-200N and IS-GPS-705J define no broadcast
  *   value that marks a group delay as not available, and a broadcast 0 is a valid
  *   value: block IIR-M satellites, which have no L5 signal, broadcast 0 for ISC_L5I5
- *   and ISC_L5Q5. When a bit is 0, the field is 0.
+ *   and ISC_L5Q5. Earlier revisions of these ICDs defined the bit string
+ *   1000000000000 as a group delay value that is not available. A decoder clears the
+ *   bit of a field that holds this bit string. When a bit is 0, the field is 0.
  * @field alpha0 number (float, 4 bytes) Ionospheric parameter alpha_0
  * @field alpha1 number (float, 4 bytes) Ionospheric parameter alpha_1
  * @field alpha2 number (float, 4 bytes) Ionospheric parameter alpha_2
@@ -2627,10 +2632,11 @@ MsgGpsCnavMt30.prototype.fieldSpec.push(['beta3', 'writeFloatLE', 4]);
  * B3I, with the sign as broadcast: a single-frequency user corrects the satellite
  * code phase offset t_SV by subtracting TGD_B2ap on the B2a pilot component, and
  * by subtracting TGD_B2ap and ISC_B2ad on the B2a data component (equations 7-4
- * and 7-5). This sign convention is not the same as for GPS. ISC_B1Cd is not in
- * this message: only B-CNAV1 carries it. The ionospheric parameters are those of
- * the BeiDou Global Ionospheric delay correction Model (BDGIM), section 7.8 (Table
- * 7-10).
+ * and 7-5). A single-frequency user of the B1C pilot component subtracts TGD_B1Cp
+ * (BDS-SIS-ICD-B1C-1.0 section 7.6.2). This sign convention is not the same as for
+ * GPS. ISC_B1Cd is not in this message: only B-CNAV1 carries it. The ionospheric
+ * parameters are those of the BeiDou Global Ionospheric delay correction Model
+ * (BDGIM), section 7.8 (Table 7-10).
  *
  * Fields in the SBP payload (`sbp.payload`):
  * @field sid GnssSignal Satellite PRN and the signal that carried the message, for example the B2a data
