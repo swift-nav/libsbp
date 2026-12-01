@@ -15,8 +15,8 @@ release_version_variable(
     visibility = ["//visibility:public"],
 )
 
-# Static musl targets of the Linux release archives. --config=linux_x86_64
-# and --config=linux_aarch64 select them.
+# Static musl targets of the Linux release archives. --config=musl_x86_64
+# and --config=musl_aarch64 select them.
 config_setting(
     name = "linux_x86_64_musl",
     constraint_values = [

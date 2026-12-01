@@ -104,10 +104,13 @@ rust_test(
 release_variables(
     name = "release_variables",
     tags = ["manual"],
-    triple = select({
-        "//bazel:linux_aarch64_musl": "aarch64-unknown-linux-musl",
-        "//bazel:linux_x86_64_musl": "x86_64-unknown-linux-musl",
-    }),
+    triple = select(
+        {
+            "//bazel:linux_aarch64_musl": "aarch64-unknown-linux-musl",
+            "//bazel:linux_x86_64_musl": "x86_64-unknown-linux-musl",
+        },
+        no_match_error = "Build with --config=musl_x86_64 or --config=musl_aarch64.",
+    ),
 )
 
 pkg_files(

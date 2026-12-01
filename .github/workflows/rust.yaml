@@ -16,6 +16,7 @@ on:
       - MODULE.bazel.lock
       - .bazelrc
       - "bazel/**"
+      - .bazeliskrc
       - scripts/ci_prepare_rust.bash
       - scripts/ci_build_rust.bash
       - .github/workflows/rust.yaml
@@ -33,13 +34,11 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - uses: bazelbuild/setup-bazelisk@b39c379c82683a5f25d34f0d062761f62693e0b2 # v3.0.0
-
-      - name: Mount bazel cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: bazel-contrib/setup-bazel@104e3eea9447cdaa4b00d0fb46191a3985d26ab3 # 0.19.1
         with:
-          path: "~/.cache/bazel"
-          key: bazel
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}
+          repository-cache: true
 
       - name: Bazel Build & Test
         run: |
@@ -132,7 +131,7 @@ jobs:
   # every Linux release archive on one runner.
   build-linux:
     name: Build Linux binaries
-    needs: [lint, test]
+    needs: [bazel, lint, test]
     permissions:
       contents: write
     runs-on: ubuntu-24.04
@@ -142,23 +141,21 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: bazelbuild/setup-bazelisk@b39c379c82683a5f25d34f0d062761f62693e0b2 # v3.0.0
-
-      - name: Mount bazel cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: bazel-contrib/setup-bazel@104e3eea9447cdaa4b00d0fb46191a3985d26ab3 # 0.19.1
         with:
-          path: "~/.cache/bazel"
-          key: bazel-release
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}-release
+          repository-cache: true
 
       - name: Build Linux release archives
         shell: bash
         run: |
           version="$(git describe --always --tags --dirty)"
           mkdir -p out
-          for platform in linux_x86_64 linux_aarch64; do
+          for platform in musl_x86_64 musl_aarch64; do
             flags=(--config=release "--config=${platform}" "--//bazel:release_version=${version}")
             bazel build "${flags[@]}" //rust/sbp2json:release_zip
-            cp "$(bazel cquery "${flags[@]}" --output=files //rust/sbp2json:release_zip 2>/dev/null)" out/
+            cp "$(bazel cquery "${flags[@]}" --output=files //rust/sbp2json:release_zip)" out/
           done
 
       - name: Upload Release
@@ -186,7 +183,7 @@ jobs:
         env:
           DL_LINUX_x86_64: "sbp_tools-${{ env.VERSION }}-x86_64-unknown-linux-musl.zip"
           DL_LINUX_aarch64: "sbp_tools-${{ env.VERSION }}-aarch64-unknown-linux-musl.zip"
-          DL_MAC: "sbp_tools-${{ env.VERSION }}-aarch64-apple-darwin.zip"
+          DL_MAC_aarch64: "sbp_tools-${{ env.VERSION }}-aarch64-apple-darwin.zip"
           DL_WIN: "sbp_tools-${{ env.VERSION }}-x86_64-pc-windows-msvc.zip"
           TOOLS: "sbp2json,json2sbp,json2json"
         with:
