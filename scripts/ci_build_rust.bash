@@ -4,12 +4,9 @@ set -ex
 
 VERSION="$(git describe --always --tags --dirty)"
 
+# Bazel builds the Linux archives (//rust/sbp2json:release_zip).
 if [ "$RUNNER_OS" == "macOS" ]; then
     ARTIFACT_NAME="sbp_tools-${VERSION}-aarch64-apple-darwin.zip"
-    EXECUTABLES=("sbp2json" "json2sbp" "json2json")
-    PACKAGE_CMD="zip ../../../$ARTIFACT_NAME ${EXECUTABLES[*]}"
-elif [ "$RUNNER_OS" == "Linux" ]; then
-    ARTIFACT_NAME="sbp_tools-${VERSION}-x86_64-unknown-linux-musl.zip"
     EXECUTABLES=("sbp2json" "json2sbp" "json2json")
     PACKAGE_CMD="zip ../../../$ARTIFACT_NAME ${EXECUTABLES[*]}"
 elif [ "$RUNNER_OS" == "Windows" ]; then
@@ -29,10 +26,7 @@ cargo build --no-default-features -p sbp --features async
 cargo build --no-default-features -p sbp --features link
 cargo build --no-default-features -p sbp --features float_roundtrip
 
-if [ "$RUNNER_OS" == "Linux" ]; then
-  cargo build --all --release --target=x86_64-unknown-linux-musl
-  cd target/x86_64-unknown-linux-musl/release
-elif [ "$RUNNER_OS" == "Windows" ]; then
+if [ "$RUNNER_OS" == "Windows" ]; then
   cargo build --all --release --target=x86_64-pc-windows-msvc
   cd target/x86_64-pc-windows-msvc/release
 elif [ "$RUNNER_OS" == "macOS" ]; then

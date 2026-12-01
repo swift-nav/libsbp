@@ -14,6 +14,9 @@ git_override(
 
 bazel_dep(name = "aspect_rules_lint", version = "2.9.1", dev_dependency = True)
 
+# Packages the Linux release archives (//rust/sbp2json:release_zip).
+bazel_dep(name = "rules_pkg", version = "1.1.0", dev_dependency = True)
+
 # Force a Bazel 9 compatible rules_go. It is pulled in transitively (dev-only)
 # via aspect_rules_lint -> rules_buf; the version that chain selects (0.42.0)
 # uses CcInfo, which Bazel 9 removed. >=0.59.0 has the fix.
@@ -112,6 +115,10 @@ crate.from_cargo(
     platform_triples = [
         "x86_64-unknown-linux-gnu",
         "aarch64-unknown-linux-gnu",
+        # Static Linux release binaries. Build scripts and proc macros use the
+        # GNU triples above.
+        "x86_64-unknown-linux-musl",
+        "aarch64-unknown-linux-musl",
         "x86_64-apple-darwin",
         "aarch64-apple-darwin",
     ],

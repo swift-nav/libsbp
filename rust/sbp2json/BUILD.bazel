@@ -1,7 +1,10 @@
+load("@rules_pkg//pkg:mappings.bzl", "pkg_attributes", "pkg_files")
+load("@rules_pkg//pkg:zip.bzl", "pkg_zip")
 load("@rules_rs//rs:cargo_build_script.bzl", "cargo_build_script")
 load("@rules_rs//rs:rust_binary.bzl", "rust_binary")
 load("@rules_rs//rs:rust_library.bzl", "rust_library")
 load("@rules_rs//rs:rust_test.bzl", "rust_test")
+load("//bazel:release.bzl", "release_variables")
 
 rust_library(
     name = "converters",
@@ -23,9 +26,11 @@ cargo_build_script(
     name = "build_script",
     srcs = ["build.rs"],
     build_script_env = {
-        "VERGEN_GIT_DESCRIBE": "0.0.0-bazel-no-version",
+        # Set with --//bazel:release_version.
+        "VERGEN_GIT_DESCRIBE": "$(RELEASE_VERSION)",
     },
     edition = "2024",
+    toolchains = ["//bazel:release_version_variable"],
     deps = [
         "@crates//:vergen-gitcl",
     ],
@@ -92,4 +97,39 @@ rust_test(
         "@crates//:serde_json",
         "@crates//:sha2",
     ],
+)
+
+# Target triples of the Linux release archives. The swift CLI package registry
+# downloads these archives from the GitHub release.
+release_variables(
+    name = "release_variables",
+    tags = ["manual"],
+    triple = select(
+        {
+            "//bazel:linux_aarch64_musl": "aarch64-unknown-linux-musl",
+            "//bazel:linux_x86_64_musl": "x86_64-unknown-linux-musl",
+        },
+        no_match_error = "Build with --config=musl_x86_64 or --config=musl_aarch64.",
+    ),
+)
+
+pkg_files(
+    name = "release_binaries",
+    srcs = [
+        ":json2json",
+        ":json2sbp",
+        ":sbp2json",
+    ],
+    attributes = pkg_attributes(mode = "0755"),
+    tags = ["manual"],
+)
+
+# Release archive for the swift CLI package registry. The binaries are at the
+# top level of the archive, as in the macOS and Windows archives.
+pkg_zip(
+    name = "release_zip",
+    srcs = [":release_binaries"],
+    package_file_name = "sbp_tools-{version}-{triple}.zip",
+    package_variables = ":release_variables",
+    tags = ["manual"],
 )
