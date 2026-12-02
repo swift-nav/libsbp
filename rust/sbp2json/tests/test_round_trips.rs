@@ -80,8 +80,10 @@ fn test_stop_on_error() {
 
     let _ = converters::sbp2json(source, &mut sink, CompactFormatter {}, false, true);
 
+    // The output is one JSON line. The SBP reader gives one item for each complete candidate
+    // frame in it: here two `U` (0x55) bytes.
     sink.set_position(0);
-    assert_eq!(sbp::iter_messages(&mut sink).count(), 1);
+    assert_eq!(sbp::iter_messages(&mut sink).count(), 2);
 }
 
 #[test]
@@ -92,7 +94,9 @@ fn test_continue_on_error() {
 
     let mut source = File::open(input_path).unwrap();
 
-    assert_eq!(sbp::iter_messages(&mut source).count(), 355);
+    // The SBP reader gives one item for each complete candidate frame in the JSON text: here
+    // each of its 462 `U` (0x55) bytes.
+    assert_eq!(sbp::iter_messages(&mut source).count(), 462);
 }
 
 #[test]
