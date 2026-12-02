@@ -184,9 +184,16 @@ impl std::error::Error for CrcError {}
 /// correct CRC. A complete candidate with a wrong CRC gives an [`Error::CrcError`] item, and the
 /// search for the next frame starts again at the byte after its preamble, so a good frame inside
 /// the span of the bad candidate is returned. One damaged frame can thus give more than one
-/// `CrcError`. When the reader ends, a candidate that the end cuts off gives no item, and the
-/// search starts again at the byte after its preamble in the same way. Bytes outside frames are
-/// dropped.
+/// `CrcError`. When the reader ends, a candidate that the end cuts off also gives a `CrcError`,
+/// with `crc` set to `None`.
+///
+/// The span of a dropped candidate is its declared span, extended up to the next preamble, but
+/// at most [`MAX_FRAME_LEN`] bytes or up to the end of the input. Bytes that the search skips
+/// inside the span of a dropped candidate go into the `invalid_frame` of a `CrcError`, up to the
+/// next preamble or the end of that span. The other fields of a `CrcError` describe its
+/// candidate; they are `None` for bytes that follow a frame inside such a span. So each byte of
+/// the span of a dropped candidate is in exactly one frame or `invalid_frame`. Other bytes
+/// outside frames are dropped.
 pub struct Framer<R>(FramedRead<R, FramerImpl>);
 
 impl<R> Framer<R> {
@@ -254,46 +261,90 @@ impl<R: futures::AsyncRead + Unpin> futures::Stream for Decoder<R> {
 struct FramerImpl {
     /// Set by [`EndInput::end_input`]: the next `decode` call acts as `decode_eof`.
     input_ended: bool,
+    /// The number of bytes at the start of the buffer that lie in the span of a dropped
+    /// candidate. Before the end of the input it is at most the length of the buffer.
+    dropped_span: usize,
 }
 
 impl FramerImpl {
-    /// Returns the first complete candidate frame in `src` if its CRC is correct. If its CRC is
-    /// wrong, removes only its preamble byte from `src` and returns the [`CrcError`]. Returns
-    /// `None` if `src` holds no complete candidate. If `input_ended`, a candidate that the end
-    /// of `src` cuts off loses its preamble byte and the search goes on after it.
-    fn next_frame(src: &mut BytesMut, input_ended: bool) -> Result<Option<Frame>, Error> {
-        loop {
-            let Some(start) = src.iter().position(|b| b == &PREAMBLE) else {
-                src.clear();
-                return Ok(None);
-            };
-            src.advance(start);
-            let end = src
-                .get(PAYLOAD_INDEX)
-                .map(|&len| HEADER_LEN + len as usize + CRC_LEN);
-            match end {
-                Some(end) if end <= src.len() => break Self::check_frame(src, end),
-                _ if input_ended => src.advance(1),
-                _ => {
-                    src.reserve(MAX_FRAME_LEN);
-                    return Ok(None);
+    /// Removes the next frame from `src` and returns it, or removes the bytes that the search
+    /// skips before it. Returns `None` if `src` needs more bytes.
+    fn next_frame(
+        &mut self,
+        src: &mut BytesMut,
+        input_ended: bool,
+    ) -> Result<Option<Frame>, Error> {
+        let start = src.iter().position(|b| b == &PREAMBLE).unwrap_or(src.len());
+        if start.min(self.dropped_span) > 0 {
+            return Err(self.skip(src, 0, (None, None, None)).into());
+        }
+        self.consume(start);
+        src.advance(start);
+        let end = src
+            .get(PAYLOAD_INDEX)
+            .map(|&len| HEADER_LEN + len as usize + CRC_LEN);
+        match end {
+            Some(end) if end <= src.len() => {
+                let (body, crc) = src[1..end].split_at(end - 1 - CRC_LEN);
+                if crc16::State::<crc16::XMODEM>::calculate(body)
+                    == u16::from_le_bytes([crc[0], crc[1]])
+                {
+                    self.consume(end);
+                    return Ok(Some(Frame(src.split_to(end))));
                 }
             }
+            _ if input_ended && !src.is_empty() => {}
+            _ => {
+                src.reserve(MAX_FRAME_LEN);
+                return Ok(None);
+            }
+        }
+        // Drop the candidate: its CRC is wrong, or the end of the input cuts it off. Its span
+        // goes up to the next preamble, at most MAX_FRAME_LEN bytes or up to the end of `src`.
+        let next = src
+            .iter()
+            .take(MAX_FRAME_LEN)
+            .skip(1)
+            .position(|b| b == &PREAMBLE);
+        let to_next = match next {
+            Some(i) => i + 1,
+            None if input_ended || src.len() >= MAX_FRAME_LEN => src.len().min(MAX_FRAME_LEN),
+            None => {
+                src.reserve(MAX_FRAME_LEN);
+                return Ok(None);
+            }
+        };
+        let span = end.map_or(to_next, |end| end.max(to_next));
+        let u16_at = |i: usize| src.get(i..i + 2).map(|b| u16::from_le_bytes([b[0], b[1]]));
+        let crc = end.and_then(|end| u16_at(end - CRC_LEN));
+        let fields = (u16_at(1), u16_at(3), crc);
+        self.dropped_span = self.dropped_span.max(span);
+        Err(self.skip(src, 1, fields).into())
+    }
+
+    /// Removes the bytes at the start of `src` that the search skips: up to the next preamble
+    /// at or after `from`, but no further than `dropped_span`. Returns them in a [`CrcError`]
+    /// with the message type, sender and CRC in `fields`.
+    fn skip(
+        &mut self,
+        src: &mut BytesMut,
+        from: usize,
+        (msg_type, sender_id, crc): (Option<u16>, Option<u16>, Option<u16>),
+    ) -> CrcError {
+        let next = src.iter().skip(from).position(|b| b == &PREAMBLE);
+        let len = next.map_or(src.len(), |i| i + from).min(self.dropped_span);
+        self.consume(len);
+        CrcError {
+            msg_type,
+            sender_id,
+            crc,
+            invalid_frame: src.split_to(len).to_vec(),
         }
     }
 
-    /// Removes the candidate frame `src[..end]` from `src` and returns it if its CRC is
-    /// correct. If not, puts it back without its preamble byte and returns the [`CrcError`].
-    fn check_frame(src: &mut BytesMut, end: usize) -> Result<Option<Frame>, Error> {
-        let frame = Frame(src.split_to(end));
-        if let Err(err) = frame.check_crc() {
-            let mut rest = BytesMut::from(frame);
-            rest.advance(1);
-            rest.unsplit(std::mem::take(src));
-            *src = rest;
-            return Err(err.into());
-        }
-        Ok(Some(frame))
+    /// Updates `dropped_span` for the removal of `len` bytes from the start of the buffer.
+    fn consume(&mut self, len: usize) {
+        self.dropped_span = self.dropped_span.saturating_sub(len);
     }
 }
 
@@ -303,11 +354,11 @@ impl dencode::Decoder for FramerImpl {
 
     fn decode(&mut self, src: &mut BytesMut) -> Result<Option<Self::Item>, Self::Error> {
         let input_ended = std::mem::take(&mut self.input_ended);
-        Self::next_frame(src, input_ended)
+        self.next_frame(src, input_ended)
     }
 
     fn decode_eof(&mut self, src: &mut BytesMut) -> Result<Option<Self::Item>, Self::Error> {
-        Self::next_frame(src, true)
+        self.next_frame(src, true)
     }
 }
 
@@ -642,6 +693,8 @@ mod tests {
         assert_eq!(count, 2);
     }
 
+    /// A candidate that the end of the input cuts off gives no message, but a `CrcError` that
+    /// holds its bytes.
     #[test]
     fn test_no_message_if_improperly_framed() {
         let corrupted_input: Vec<u8> = vec![
@@ -651,20 +704,16 @@ mod tests {
             0xf9, 0x00, 0x6a, 0x38, 0x06, 0x69, 0x06, 0x8d, 0xf1, 0x80, 0xa3, 0xe2, 0xa1, 0x3c,
             0x6b, 0xab, 0x42, 0xe8, 0x18, 0x0a, 0xf0, 0x70,
         ];
+        assert!(corrupted_input[PAYLOAD_INDEX] as usize > corrupted_input.len());
         let mut msgs = iter_messages(Cursor::new(corrupted_input.clone()));
         match msgs.next() {
-            None if corrupted_input[PAYLOAD_INDEX] as usize > corrupted_input.len() => {
-                // in theory some day we want to recover here with a invalid message
-                // however that will require a change to how framed reads are
-                // taken in
+            Some(Err(Error::CrcError(e))) => {
+                assert_eq!(e.crc, None);
+                assert_eq!(e.invalid_frame, corrupted_input);
             }
-            _ => {
-                panic!(
-                    "Expecting None because the data are not large enough to hold the \
-                expected frame"
-                );
-            }
+            other => panic!("expecting a CrcError for the cut-off frame, got {other:?}"),
         }
+        assert!(msgs.next().is_none());
     }
     #[test]
     fn test_parse_crc_error() {
@@ -703,10 +752,8 @@ mod tests {
                 msg_id: Some(524),
                 sender_id: Some(35027),
                 crc: Some(49115),
-                // note that the message here is missing the values in
-                // 28..32 (not sure if that is desired behavior but hard
-                // to fix without more breaking changes)
-                invalid_frame: invalid_message_bytes[0..28].to_vec(),
+                // The bytes up to the next preamble: the frame and the 4 bytes after it.
+                invalid_frame: invalid_message_bytes,
             }
         );
 
@@ -1030,6 +1077,260 @@ mod tests {
                 Ok(frame) if i != K => assert_eq!(frame.as_bytes(), frames[i]),
                 _ => panic!("unexpected item {i}: {item:?}"),
             }
+        }
+    }
+
+    /// The bytes that `sbp2json --error-handler to-invalid` writes for `data`, for each reader:
+    /// the bytes of each frame, and the `invalid_frame` of each `CrcError`.
+    fn to_invalid(data: &[u8]) -> Vec<(&'static str, Vec<u8>)> {
+        let limit = data.len() + 1;
+        let frame = |f: Result<Frame, Error>| match f {
+            Ok(frame) => frame.as_bytes().to_vec(),
+            Err(Error::CrcError(e)) => e.invalid_frame,
+            Err(e) => panic!("unexpected error {e}"),
+        };
+        let message = |m: Result<Sbp, Error>| {
+            crate::to_vec(&m.unwrap_or_else(|e| e.handle_parse_error())).unwrap()
+        };
+        let cursor = || Cursor::new(data.to_vec());
+        #[allow(unused_mut)]
+        let mut result = vec![
+            (
+                "iter_frames",
+                iter_frames(cursor()).take(limit).flat_map(frame).collect(),
+            ),
+            (
+                "iter_messages",
+                iter_messages(cursor())
+                    .take(limit)
+                    .flat_map(message)
+                    .collect(),
+            ),
+            (
+                "iter_frames, one byte per read",
+                iter_frames(ByteReader(cursor()))
+                    .take(limit)
+                    .flat_map(frame)
+                    .collect(),
+            ),
+        ];
+        #[cfg(feature = "async")]
+        {
+            use futures::{StreamExt, executor::block_on, io::Cursor};
+            let cursor = || Cursor::new(data.to_vec());
+            let frames = block_on(stream_frames(cursor()).take(limit).collect::<Vec<_>>());
+            let messages = block_on(stream_messages(cursor()).take(limit).collect::<Vec<_>>());
+            result.extend([
+                (
+                    "stream_frames",
+                    frames.into_iter().flat_map(frame).collect(),
+                ),
+                (
+                    "stream_messages",
+                    messages.into_iter().flat_map(message).collect(),
+                ),
+            ]);
+        }
+        result
+    }
+
+    /// Asserts that `to-invalid` gives back exactly `data` with every reader.
+    fn assert_to_invalid_exact(data: &[u8]) {
+        for (reader, got) in to_invalid(data) {
+            assert_eq!(got, data, "{reader}");
+        }
+    }
+
+    /// A MSG_USER_DATA frame whose contents hold two preambles: the first starts a candidate
+    /// of 8 bytes inside the frame, the second a candidate of 263 bytes.
+    fn frame_with_preambles() -> Vec<u8> {
+        let msg = crate::messages::user::MsgUserData {
+            sender_id: Some(0x42),
+            contents: vec![
+                0x10, PREAMBLE, 0x11, 0x12, 0x13, 0x14, 0x00, 0x20, 0x21, 0x22, 0x23, PREAMBLE,
+                0x31, 0x32, 0x33, 0x34, 0xFF, 0x40,
+            ],
+        };
+        let frame = crate::to_vec(&msg).unwrap();
+        assert_eq!(frame.iter().filter(|&&b| b == PREAMBLE).count(), 3);
+        frame
+    }
+
+    /// The length byte of a candidate that starts `extra` bytes before frame `K`, such that its
+    /// declared span covers at least two frames and ends where a later frame starts.
+    fn length_to_later_frame(frames: &[Vec<u8>], extra: usize) -> u8 {
+        let mut span = extra;
+        let mut len = None;
+        for (m, frame) in frames.iter().enumerate().skip(K) {
+            if m > K + 1 && span - HEADER_LEN - CRC_LEN <= crate::MAX_PAYLOAD_LEN {
+                len = Some((span - HEADER_LEN - CRC_LEN) as u8);
+            }
+            span += frame.len();
+        }
+        len.unwrap()
+    }
+
+    #[test]
+    fn test_to_invalid_bad_crc() {
+        let frames = frames();
+        assert_to_invalid_exact(&damage(&frames, K, |f| f[HEADER_LEN] ^= 0x01));
+    }
+
+    /// The `CrcError`s of a bad frame with preambles inside it hold, in turn, the bytes from
+    /// each preamble to the next one: together they hold the frame once.
+    #[test]
+    fn test_to_invalid_bad_crc_preambles_inside() {
+        let frames = frames();
+        let mut bad = frame_with_preambles();
+        bad[HEADER_LEN] ^= 0x01;
+        let data = [frames[..K].concat(), bad, frames[K..].concat()].concat();
+        assert_to_invalid_exact(&data);
+    }
+
+    /// A length byte whose declared span ends where a later frame starts.
+    #[test]
+    fn test_to_invalid_length_to_later_frame() {
+        let frames = frames();
+        let len = length_to_later_frame(&frames, 0);
+        assert_to_invalid_exact(&damage(&frames, K, |f| f[PAYLOAD_INDEX] = len));
+    }
+
+    /// A stray preamble whose declared span ends where a later frame starts.
+    #[test]
+    fn test_to_invalid_stray_preamble_to_later_frame() {
+        let frames = frames();
+        let len = length_to_later_frame(&frames, HEADER_LEN);
+        let data = damage(&frames, K, |f| {
+            f.splice(0..0, [PREAMBLE, 0x01, 0x02, 0x03, 0x04, len]);
+        });
+        assert_to_invalid_exact(&data);
+    }
+
+    /// A bad last frame with a preamble inside it whose candidate the end of the input cuts
+    /// off.
+    #[test]
+    fn test_to_invalid_bad_last_frame_preambles_inside() {
+        let frames = frames();
+        let mut bad = frame_with_preambles();
+        bad[HEADER_LEN] ^= 0x01;
+        assert_to_invalid_exact(&[frames.concat(), bad].concat());
+    }
+
+    /// The first `CrcError` of a bad frame describes the frame, and holds its bytes up to the
+    /// first preamble inside it.
+    #[test]
+    fn test_crc_error_fields() {
+        let mut bad = frame_with_preambles();
+        bad[HEADER_LEN] ^= 0x01;
+        let next = frames()[0].clone();
+        let mut items = iter_frames(Cursor::new([bad.clone(), next].concat()));
+        let Some(Err(Error::CrcError(e))) = items.next() else {
+            panic!("expecting a CrcError");
+        };
+        let inner = bad[1..].iter().position(|&b| b == PREAMBLE).unwrap() + 1;
+        assert_eq!(e.msg_type, Some(0x0800));
+        assert_eq!(e.sender_id, Some(0x42));
+        assert_eq!(
+            e.crc,
+            Some(u16::from_le_bytes([bad[bad.len() - 2], bad[bad.len() - 1]]))
+        );
+        assert_eq!(e.invalid_frame, bad[..inner]);
+    }
+
+    /// The last frame cut off by the end of the input gives a `CrcError` without CRC.
+    #[test]
+    fn test_framer_cut_off_error_item() {
+        let frames = frames();
+        let data = frames.concat();
+        let data = &data[..data.len() - 3];
+        let items: Vec<_> = iter_frames(Cursor::new(data.to_vec())).collect();
+        assert_eq!(items.len(), N_FRAMES);
+        match &items[N_FRAMES - 1] {
+            Err(Error::CrcError(e)) => {
+                assert_eq!(e.crc, None);
+                assert_eq!(
+                    e.invalid_frame,
+                    data[data.len() - frames[N_FRAMES - 1].len() + 3..]
+                );
+            }
+            item => panic!("unexpected item {item:?}"),
+        }
+    }
+
+    /// A byte inserted into a frame: the CRC byte after the declared span of the frame is in
+    /// the `CrcError` too.
+    #[test]
+    fn test_to_invalid_inserted_byte() {
+        let frames = frames();
+        assert_to_invalid_exact(&damage(&frames, K, |f| f.insert(HEADER_LEN, 0x01)));
+    }
+
+    /// A bad candidate waits for the next preamble, up to `MAX_FRAME_LEN` bytes or the end of
+    /// the input, to know which bytes its `CrcError` holds.
+    #[test]
+    fn test_crc_error_waits_for_next_preamble() {
+        let mut bad = frames()[1].clone();
+        bad[HEADER_LEN] ^= 0x01;
+        let crc_error = |res: Result<Option<Frame>, Error>| match res {
+            Err(Error::CrcError(e)) => e.invalid_frame,
+            other => panic!("expecting a CrcError, got {other:?}"),
+        };
+
+        let mut buf = BytesMut::from(&bad[..]);
+        let mut framer = FramerImpl::default();
+        assert!(framer.decode(&mut buf).unwrap().is_none());
+        assert_eq!(buf.len(), bad.len());
+        buf.put_slice(&[0x01, PREAMBLE]);
+        assert_eq!(
+            crc_error(framer.decode(&mut buf)),
+            [&bad[..], &[0x01]].concat()
+        );
+        assert_eq!(&buf[..], [PREAMBLE]);
+
+        let mut buf = BytesMut::from(&bad[..]);
+        assert_eq!(crc_error(FramerImpl::default().decode_eof(&mut buf)), bad);
+        assert!(buf.is_empty());
+
+        let mut buf = BytesMut::from(&bad[..]);
+        buf.put_bytes(0, MAX_FRAME_LEN);
+        let invalid_frame = crc_error(FramerImpl::default().decode(&mut buf));
+        assert_eq!(invalid_frame.len(), MAX_FRAME_LEN);
+        assert_eq!(buf.len(), bad.len());
+    }
+
+    /// A frame inside the span of a bad frame is returned, and the bytes of the bad frame after
+    /// it give a `CrcError` without candidate fields.
+    #[test]
+    fn test_frame_inside_bad_frame() {
+        let frames = frames();
+        // `55 00 00 00 00 00 00 00` is a valid frame: type 0, length 0, CRC 0.
+        let msg = crate::messages::user::MsgUserData {
+            sender_id: Some(0x42),
+            contents: vec![0x10, PREAMBLE, 0, 0, 0, 0, 0, 0, 0, 0x20, 0x21, 0x22],
+        };
+        let mut bad = crate::to_vec(&msg).unwrap();
+        bad[HEADER_LEN] ^= 0x01;
+        let data = [frames[..K].concat(), bad.clone(), frames[K..].concat()].concat();
+        assert_to_invalid_exact(&data);
+
+        let items: Vec<_> = iter_frames(Cursor::new(data)).collect();
+        let inner = HEADER_LEN + 1;
+        let zero_frame = &bad[inner..inner + 8];
+        match &items[K..K + 3] {
+            [
+                Err(Error::CrcError(first)),
+                Ok(frame),
+                Err(Error::CrcError(rest)),
+            ] => {
+                assert_eq!(first.invalid_frame, bad[..inner]);
+                assert_eq!(frame.as_bytes(), zero_frame);
+                assert_eq!(
+                    (rest.msg_type, rest.sender_id, rest.crc),
+                    (None, None, None)
+                );
+                assert_eq!(rest.invalid_frame, bad[inner + 8..]);
+            }
+            other => panic!("unexpected items {other:?}"),
         }
     }
 }
