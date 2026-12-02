@@ -101,6 +101,10 @@ struct sbp_state {
   u16 crc;
   u8 msg_len;
   u16 frame_len;
+  /** Number of bytes in frame_buff after frame_len that sbp_process holds
+   * but has not parsed yet. sbp_process parses them before it calls `read`
+   * again. */
+  u16 replay_len;
   u8 n_read;
   u8 frame_buff[SBP_MAX_FRAME_LEN];
   u8* msg_buff;
