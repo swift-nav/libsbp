@@ -5656,6 +5656,493 @@ class MsgGroupDelay(SBP):
     d.update(j)
     return d
     
+SBP_MSG_GPS_CNAV_MT30 = 0x0098
+class MsgGPSCnavMt30(SBP):
+  """SBP class for message MSG_GPS_CNAV_MT30 (0x0098).
+
+  You can have MSG_GPS_CNAV_MT30 inherit its fields directly
+  from an inherited SBP object, or construct it inline using a dict
+  of its fields.
+
+  
+  The decoded content of one GPS civil navigation (CNAV) message of type 30
+  (clock, ionosphere and group delay), broadcast on L2C (IS-GPS-200N Figure
+  30-3) or on L5 (IS-GPS-705J Figure 20-3). This message is for GPS satellites
+  only. A decoder sends one message for each type 30 message that it receives,
+  with no data from other message types. MSG_GROUP_DELAY carries T_GD,
+  ISC_L1CA and ISC_L2C of the same message type in broadcast units; this
+  message carries the full content of the message type. Each value is the
+  broadcast value multiplied by the scale factor of the ICD, with no loss of
+  resolution: each float field holds a broadcast value of at most 24
+  significant bits, which a float keeps exactly. The SV clock correction uses
+  the algorithm of IS-GPS-200N 20.3.3.3.3.1 with the parameters of 30.3.3.2
+  (Table 30-III). The group delay parameters are those of IS-GPS-200N
+  30.3.3.3.1.1 (Table 30-IV) and IS-GPS-705J 20.3.3.3.1.2 (Table 20-IV), with
+  the sign as broadcast: a single-frequency user of signal x corrects the SV
+  code phase offset t_SV by subtracting T_GD and adding ISC_x (IS-GPS-200N
+  30.3.3.3.1.1.1, IS-GPS-705J 20.3.3.3.1.2.1). The ionospheric parameters are
+  those of the single-frequency model of IS-GPS-200N 20.3.3.5.2.5, with the
+  scale factors of Table 20-X (30.3.3.3.1.2).
+
+  Parameters
+  ----------
+  sbp : SBP
+    SBP parent object to inherit from.
+  sid : GnssSignal
+    Satellite PRN and the signal that carried the message, for example GPS
+    L2CM or GPS L5I
+  t_msg : GPSTimeSec
+    Transmission time of the start of this message, in GPS time. The message
+    TOW count times 6 s gives the start of the next message (IS-GPS-200N
+    30.3.3, IS-GPS-705J 20.3.3), thus t_msg is the TOW count times 6 s, minus
+    12 s on L2C (CM) and minus 6 s on L5. Message type 30 has no full week
+    number, thus the week comes from the time of reception; a result before
+    the start of the week is in the previous week.
+  flags : int
+    Status flags of the message
+  top : GPSTimeSec
+    CEI data sequence propagation time (IS-GPS-200N 30.3.3.2.1.2). The week is
+    the broadcast 8-bit week number WN_OP (30.3.3.3.1.3) extended to a full
+    week number: the latest week with these 8 LSBs for which top is not after
+    t_msg.
+  ura_ned0 : int
+    Non-elevation-dependent accuracy index URA_NED0, -16 to 15 (IS-GPS-200N
+    30.3.3.2.4)
+  ura_ned1 : int
+    Non-elevation-dependent accuracy change index URA_NED1, 0 to 7 (IS-
+    GPS-200N 30.3.3.2.4)
+  ura_ned2 : int
+    Non-elevation-dependent accuracy change rate index URA_NED2, 0 to 7 (IS-
+    GPS-200N 30.3.3.2.4)
+  toc : GPSTimeSec
+    Clock data reference time (IS-GPS-200N 30.3.3.2.1.1). The week puts toc
+    within half a week of t_msg.
+  af0 : double
+    SV clock bias correction coefficient. This field is a double because the
+    26-bit broadcast value does not fit in a float.
+  af1 : float
+    SV clock drift correction coefficient
+  af2 : float
+    SV clock drift rate correction coefficient
+  tgd : float
+    Group delay differential T_GD between L1 P(Y) and L2 P(Y)
+  isc_l1ca : float
+    Inter-signal correction between L1 P(Y) and L1 C/A
+  isc_l2c : float
+    Inter-signal correction between L1 P(Y) and L2C
+  isc_l5i5 : float
+    Inter-signal correction between L1 P(Y) and L5 I5
+  isc_l5q5 : float
+    Inter-signal correction between L1 P(Y) and L5 Q5
+  gd_valid : int
+    Validity of the group delay fields. A bit is 1 when the decoder decoded
+    the field and the value is usable. IS-GPS-200N and IS-GPS-705J define no
+    broadcast value that marks a group delay as not available, and a broadcast
+    0 is a valid value: block IIR-M satellites, which have no L5 signal,
+    broadcast 0 for ISC_L5I5 and ISC_L5Q5. Earlier revisions of these ICDs
+    defined the bit string 1000000000000 as a group delay value that is not
+    available. A decoder clears the bit of a field that holds this bit string.
+    When a bit is 0, the field is 0.
+  alpha0 : float
+    Ionospheric parameter alpha_0
+  alpha1 : float
+    Ionospheric parameter alpha_1
+  alpha2 : float
+    Ionospheric parameter alpha_2
+  alpha3 : float
+    Ionospheric parameter alpha_3
+  beta0 : float
+    Ionospheric parameter beta_0
+  beta1 : float
+    Ionospheric parameter beta_1
+  beta2 : float
+    Ionospheric parameter beta_2
+  beta3 : float
+    Ionospheric parameter beta_3
+  sender : int
+    Optional sender ID, defaults to SENDER_ID (see sbp/msg.py).
+
+  """
+  _parser = construct.Struct(
+                   'sid' / GnssSignal._parser,
+                   't_msg' / GPSTimeSec._parser,
+                   'flags' / construct.Int8ul,
+                   'top' / GPSTimeSec._parser,
+                   'ura_ned0' / construct.Int8sl,
+                   'ura_ned1' / construct.Int8ul,
+                   'ura_ned2' / construct.Int8ul,
+                   'toc' / GPSTimeSec._parser,
+                   'af0' / construct.Float64l,
+                   'af1' / construct.Float32l,
+                   'af2' / construct.Float32l,
+                   'tgd' / construct.Float32l,
+                   'isc_l1ca' / construct.Float32l,
+                   'isc_l2c' / construct.Float32l,
+                   'isc_l5i5' / construct.Float32l,
+                   'isc_l5q5' / construct.Float32l,
+                   'gd_valid' / construct.Int8ul,
+                   'alpha0' / construct.Float32l,
+                   'alpha1' / construct.Float32l,
+                   'alpha2' / construct.Float32l,
+                   'alpha3' / construct.Float32l,
+                   'beta0' / construct.Float32l,
+                   'beta1' / construct.Float32l,
+                   'beta2' / construct.Float32l,
+                   'beta3' / construct.Float32l,)
+  __slots__ = [
+               'sid',
+               't_msg',
+               'flags',
+               'top',
+               'ura_ned0',
+               'ura_ned1',
+               'ura_ned2',
+               'toc',
+               'af0',
+               'af1',
+               'af2',
+               'tgd',
+               'isc_l1ca',
+               'isc_l2c',
+               'isc_l5i5',
+               'isc_l5q5',
+               'gd_valid',
+               'alpha0',
+               'alpha1',
+               'alpha2',
+               'alpha3',
+               'beta0',
+               'beta1',
+               'beta2',
+               'beta3',
+              ]
+
+  def __init__(self, sbp=None, **kwargs):
+    if sbp:
+      super( MsgGPSCnavMt30,
+             self).__init__(sbp.msg_type, sbp.sender, sbp.length,
+                            sbp.payload, sbp.crc)
+      self.from_binary(sbp.payload)
+    else:
+      super( MsgGPSCnavMt30, self).__init__()
+      self.msg_type = SBP_MSG_GPS_CNAV_MT30
+      self.sender = kwargs.pop('sender', SENDER_ID)
+      self.sid = kwargs.pop('sid')
+      self.t_msg = kwargs.pop('t_msg')
+      self.flags = kwargs.pop('flags')
+      self.top = kwargs.pop('top')
+      self.ura_ned0 = kwargs.pop('ura_ned0')
+      self.ura_ned1 = kwargs.pop('ura_ned1')
+      self.ura_ned2 = kwargs.pop('ura_ned2')
+      self.toc = kwargs.pop('toc')
+      self.af0 = kwargs.pop('af0')
+      self.af1 = kwargs.pop('af1')
+      self.af2 = kwargs.pop('af2')
+      self.tgd = kwargs.pop('tgd')
+      self.isc_l1ca = kwargs.pop('isc_l1ca')
+      self.isc_l2c = kwargs.pop('isc_l2c')
+      self.isc_l5i5 = kwargs.pop('isc_l5i5')
+      self.isc_l5q5 = kwargs.pop('isc_l5q5')
+      self.gd_valid = kwargs.pop('gd_valid')
+      self.alpha0 = kwargs.pop('alpha0')
+      self.alpha1 = kwargs.pop('alpha1')
+      self.alpha2 = kwargs.pop('alpha2')
+      self.alpha3 = kwargs.pop('alpha3')
+      self.beta0 = kwargs.pop('beta0')
+      self.beta1 = kwargs.pop('beta1')
+      self.beta2 = kwargs.pop('beta2')
+      self.beta3 = kwargs.pop('beta3')
+
+  def __repr__(self):
+    return fmt_repr(self)
+
+  @staticmethod
+  def from_json(s):
+    """Given a JSON-encoded string s, build a message object.
+
+    """
+    d = json.loads(s)
+    return MsgGPSCnavMt30.from_json_dict(d)
+
+  @staticmethod
+  def from_json_dict(d):
+    sbp = SBP.from_json_dict(d)
+    return MsgGPSCnavMt30(sbp, **d)
+
+ 
+  def from_binary(self, d):
+    """Given a binary payload d, update the appropriate payload fields of
+    the message.
+
+    """
+    p = MsgGPSCnavMt30._parser.parse(d)
+    for n in self.__class__.__slots__:
+      setattr(self, n, getattr(p, n))
+
+  def to_binary(self):
+    """Produce a framed/packed SBP message.
+
+    """
+    c = containerize(exclude_fields(self))
+    self.payload = MsgGPSCnavMt30._parser.build(c)
+    return self.pack()
+
+  def friendly_name(self):
+    """Produces friendly human-readable name for this message
+
+    """
+    return "GPS CNAV MT30"
+
+  def into_buffer(self, buf, offset):
+    """Produce a framed/packed SBP message into the provided buffer and offset.
+
+    """
+    self.payload = containerize(exclude_fields(self))
+    self.parser = MsgGPSCnavMt30._parser
+    self.stream_payload.reset(buf, offset)
+    return self.pack_into(buf, offset, self._build_payload)
+
+  def to_json_dict(self):
+    self.to_binary()
+    d = super( MsgGPSCnavMt30, self).to_json_dict()
+    j = walk_json_dict(exclude_fields(self))
+    d.update(j)
+    return d
+    
+SBP_MSG_BDS_BCNAV2_MT30 = 0x009A
+class MsgBdsBcnav2Mt30(SBP):
+  """SBP class for message MSG_BDS_BCNAV2_MT30 (0x009A).
+
+  You can have MSG_BDS_BCNAV2_MT30 inherit its fields directly
+  from an inherited SBP object, or construct it inline using a dict
+  of its fields.
+
+  
+  The decoded content of one BeiDou B-CNAV2 message of type 30, broadcast on
+  the B2a data component (BDS-SIS-ICD-B2a-1.0 Figure 6-5). A decoder sends one
+  message for each type 30 message that it receives, with no data from other
+  message types. Each value is the broadcast value multiplied by the scale
+  factor of the ICD, with no loss of resolution: each float field holds a
+  broadcast value of at most 24 significant bits, which a float keeps exactly.
+  All times are GPS time (BDT plus 14 s, with GPS week numbers), as in
+  MSG_EPHEMERIS_BDS. The clock correction uses the algorithm of section 7.5.2
+  with the parameters of Table 7-5. The clock correction includes the group
+  delay of the B3I signal. The group delay parameters (section 7.6, Table 7-6)
+  give the B1C and B2a signals relative to B3I, with the sign as broadcast: a
+  single-frequency user corrects the satellite code phase offset t_SV by
+  subtracting TGD_B2ap on the B2a pilot component, and by subtracting TGD_B2ap
+  and ISC_B2ad on the B2a data component (equations 7-4 and 7-5). A single-
+  frequency user of the B1C pilot component subtracts TGD_B1Cp (BDS-SIS-
+  ICD-B1C-1.0 section 7.6.2). This sign convention is not the same as for GPS.
+  ISC_B1Cd is not in this message: only B-CNAV1 carries it. The ionospheric
+  parameters are those of the BeiDou Global Ionospheric delay correction Model
+  (BDGIM), section 7.8 (Table 7-10).
+
+  Parameters
+  ----------
+  sbp : SBP
+    SBP parent object to inherit from.
+  sid : GnssSignal
+    Satellite PRN and the signal that carried the message, for example the B2a
+    data component
+  t_msg : GPSTimeSec
+    Transmission time of the start of this message, in GPS time. The message
+    SOW times 3 s gives the start of this message in BDT (section 7.3), thus
+    t_msg is SOW times 3 s plus 14 s. Message type 30 has no week number, thus
+    the week comes from the time of reception; a result after the end of the
+    week is in the next week.
+  health : int
+    Satellite health status (section 7.14, Table 7-22)
+  integrity : int
+    Satellite integrity status flags of the B2a and B1C signals (section 7.15,
+    Table 7-23)
+  sismai : int
+    Signal in space monitoring accuracy index SISMAI, 0 to 15 (section 7.17)
+  toc : GPSTimeSec
+    Clock correction parameters reference time (section 7.5.1), in GPS time.
+    The week puts toc within half a week of t_msg.
+  a0 : float
+    Satellite clock time bias correction coefficient
+  a1 : float
+    Satellite clock time drift correction coefficient
+  a2 : float
+    Satellite clock time drift rate correction coefficient
+  iodc : int
+    Issue of data, clock, 0 to 1023 (section 7.4.2)
+  tgd_b2ap : float
+    Group delay differential between the B2a pilot component and B3I
+  isc_b2ad : float
+    Group delay differential between the B2a data and pilot components
+  tgd_b1cp : float
+    Group delay differential between the B1C pilot component and B3I
+  gd_valid : int
+    Validity of the group delay fields. A bit is 1 when the decoder decoded
+    the field and the value is usable. BDS-SIS-ICD-B2a-1.0 defines no
+    broadcast value that marks a group delay as not available, and a broadcast
+    0 is a valid value. When a bit is 0, the field is 0.
+  alpha1 : float
+    BDGIM parameter alpha_1
+  alpha2 : float
+    BDGIM parameter alpha_2
+  alpha3 : float
+    BDGIM parameter alpha_3
+  alpha4 : float
+    BDGIM parameter alpha_4
+  alpha5 : float
+    BDGIM parameter alpha_5. The scale factor of the ICD for this parameter is
+    negative (-2^-3).
+  alpha6 : float
+    BDGIM parameter alpha_6
+  alpha7 : float
+    BDGIM parameter alpha_7
+  alpha8 : float
+    BDGIM parameter alpha_8
+  alpha9 : float
+    BDGIM parameter alpha_9
+  sender : int
+    Optional sender ID, defaults to SENDER_ID (see sbp/msg.py).
+
+  """
+  _parser = construct.Struct(
+                   'sid' / GnssSignal._parser,
+                   't_msg' / GPSTimeSec._parser,
+                   'health' / construct.Int8ul,
+                   'integrity' / construct.Int8ul,
+                   'sismai' / construct.Int8ul,
+                   'toc' / GPSTimeSec._parser,
+                   'a0' / construct.Float32l,
+                   'a1' / construct.Float32l,
+                   'a2' / construct.Float32l,
+                   'iodc' / construct.Int16ul,
+                   'tgd_b2ap' / construct.Float32l,
+                   'isc_b2ad' / construct.Float32l,
+                   'tgd_b1cp' / construct.Float32l,
+                   'gd_valid' / construct.Int8ul,
+                   'alpha1' / construct.Float32l,
+                   'alpha2' / construct.Float32l,
+                   'alpha3' / construct.Float32l,
+                   'alpha4' / construct.Float32l,
+                   'alpha5' / construct.Float32l,
+                   'alpha6' / construct.Float32l,
+                   'alpha7' / construct.Float32l,
+                   'alpha8' / construct.Float32l,
+                   'alpha9' / construct.Float32l,)
+  __slots__ = [
+               'sid',
+               't_msg',
+               'health',
+               'integrity',
+               'sismai',
+               'toc',
+               'a0',
+               'a1',
+               'a2',
+               'iodc',
+               'tgd_b2ap',
+               'isc_b2ad',
+               'tgd_b1cp',
+               'gd_valid',
+               'alpha1',
+               'alpha2',
+               'alpha3',
+               'alpha4',
+               'alpha5',
+               'alpha6',
+               'alpha7',
+               'alpha8',
+               'alpha9',
+              ]
+
+  def __init__(self, sbp=None, **kwargs):
+    if sbp:
+      super( MsgBdsBcnav2Mt30,
+             self).__init__(sbp.msg_type, sbp.sender, sbp.length,
+                            sbp.payload, sbp.crc)
+      self.from_binary(sbp.payload)
+    else:
+      super( MsgBdsBcnav2Mt30, self).__init__()
+      self.msg_type = SBP_MSG_BDS_BCNAV2_MT30
+      self.sender = kwargs.pop('sender', SENDER_ID)
+      self.sid = kwargs.pop('sid')
+      self.t_msg = kwargs.pop('t_msg')
+      self.health = kwargs.pop('health')
+      self.integrity = kwargs.pop('integrity')
+      self.sismai = kwargs.pop('sismai')
+      self.toc = kwargs.pop('toc')
+      self.a0 = kwargs.pop('a0')
+      self.a1 = kwargs.pop('a1')
+      self.a2 = kwargs.pop('a2')
+      self.iodc = kwargs.pop('iodc')
+      self.tgd_b2ap = kwargs.pop('tgd_b2ap')
+      self.isc_b2ad = kwargs.pop('isc_b2ad')
+      self.tgd_b1cp = kwargs.pop('tgd_b1cp')
+      self.gd_valid = kwargs.pop('gd_valid')
+      self.alpha1 = kwargs.pop('alpha1')
+      self.alpha2 = kwargs.pop('alpha2')
+      self.alpha3 = kwargs.pop('alpha3')
+      self.alpha4 = kwargs.pop('alpha4')
+      self.alpha5 = kwargs.pop('alpha5')
+      self.alpha6 = kwargs.pop('alpha6')
+      self.alpha7 = kwargs.pop('alpha7')
+      self.alpha8 = kwargs.pop('alpha8')
+      self.alpha9 = kwargs.pop('alpha9')
+
+  def __repr__(self):
+    return fmt_repr(self)
+
+  @staticmethod
+  def from_json(s):
+    """Given a JSON-encoded string s, build a message object.
+
+    """
+    d = json.loads(s)
+    return MsgBdsBcnav2Mt30.from_json_dict(d)
+
+  @staticmethod
+  def from_json_dict(d):
+    sbp = SBP.from_json_dict(d)
+    return MsgBdsBcnav2Mt30(sbp, **d)
+
+ 
+  def from_binary(self, d):
+    """Given a binary payload d, update the appropriate payload fields of
+    the message.
+
+    """
+    p = MsgBdsBcnav2Mt30._parser.parse(d)
+    for n in self.__class__.__slots__:
+      setattr(self, n, getattr(p, n))
+
+  def to_binary(self):
+    """Produce a framed/packed SBP message.
+
+    """
+    c = containerize(exclude_fields(self))
+    self.payload = MsgBdsBcnav2Mt30._parser.build(c)
+    return self.pack()
+
+  def friendly_name(self):
+    """Produces friendly human-readable name for this message
+
+    """
+    return "BDS BCNAV2 MT30"
+
+  def into_buffer(self, buf, offset):
+    """Produce a framed/packed SBP message into the provided buffer and offset.
+
+    """
+    self.payload = containerize(exclude_fields(self))
+    self.parser = MsgBdsBcnav2Mt30._parser
+    self.stream_payload.reset(buf, offset)
+    return self.pack_into(buf, offset, self._build_payload)
+
+  def to_json_dict(self):
+    self.to_binary()
+    d = super( MsgBdsBcnav2Mt30, self).to_json_dict()
+    j = walk_json_dict(exclude_fields(self))
+    d.update(j)
+    return d
+    
 SBP_MSG_ALMANAC_GPS_DEP = 0x0070
 class MsgAlmanacGPSDep(SBP):
   """SBP class for message MSG_ALMANAC_GPS_DEP (0x0070).
@@ -6550,6 +7037,8 @@ msg_classes = {
   0x0092: MsgGroupDelayDepA,
   0x0093: MsgGroupDelayDepB,
   0x0094: MsgGroupDelay,
+  0x0098: MsgGPSCnavMt30,
+  0x009A: MsgBdsBcnav2Mt30,
   0x0070: MsgAlmanacGPSDep,
   0x0072: MsgAlmanacGPS,
   0x0071: MsgAlmanacGloDep,

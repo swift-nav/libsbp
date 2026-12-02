@@ -151,6 +151,7 @@ use self::observation::msg_almanac_gps::MsgAlmanacGps;
 use self::observation::msg_almanac_gps_dep::MsgAlmanacGpsDep;
 use self::observation::msg_base_pos_ecef::MsgBasePosEcef;
 use self::observation::msg_base_pos_llh::MsgBasePosLlh;
+use self::observation::msg_bds_bcnav2_mt30::MsgBdsBcnav2Mt30;
 use self::observation::msg_ephemeris_bds::MsgEphemerisBds;
 use self::observation::msg_ephemeris_dep_a::MsgEphemerisDepA;
 use self::observation::msg_ephemeris_dep_b::MsgEphemerisDepB;
@@ -172,6 +173,7 @@ use self::observation::msg_ephemeris_sbas_dep_a::MsgEphemerisSbasDepA;
 use self::observation::msg_ephemeris_sbas_dep_b::MsgEphemerisSbasDepB;
 use self::observation::msg_glo_biases::MsgGloBiases;
 use self::observation::msg_gnss_capb::MsgGnssCapb;
+use self::observation::msg_gps_cnav_mt30::MsgGpsCnavMt30;
 use self::observation::msg_group_delay::MsgGroupDelay;
 use self::observation::msg_group_delay_dep_a::MsgGroupDelayDepA;
 use self::observation::msg_group_delay_dep_b::MsgGroupDelayDepB;
@@ -524,6 +526,10 @@ pub enum Sbp {
     MsgGnssCapb(MsgGnssCapb),
     /// Satellite azimuths and elevations
     MsgSvAzEl(MsgSvAzEl),
+    /// GPS CNAV message type 30 (clock, ionosphere and group delay)
+    MsgGpsCnavMt30(MsgGpsCnavMt30),
+    /// BDS B-CNAV2 message type 30 (clock, group delay and ionosphere)
+    MsgBdsBcnav2Mt30(MsgBdsBcnav2Mt30),
     /// Write device configuration settings (host => device)
     MsgSettingsWrite(MsgSettingsWrite),
     /// Save settings to flash (host => device)
@@ -1091,6 +1097,12 @@ impl<'de> serde::Deserialize<'de> for Sbp {
             }
             Some(MsgSvAzEl::MESSAGE_TYPE) => {
                 serde_json::from_value::<MsgSvAzEl>(value).map(Sbp::MsgSvAzEl)
+            }
+            Some(MsgGpsCnavMt30::MESSAGE_TYPE) => {
+                serde_json::from_value::<MsgGpsCnavMt30>(value).map(Sbp::MsgGpsCnavMt30)
+            }
+            Some(MsgBdsBcnav2Mt30::MESSAGE_TYPE) => {
+                serde_json::from_value::<MsgBdsBcnav2Mt30>(value).map(Sbp::MsgBdsBcnav2Mt30)
             }
             Some(MsgSettingsWrite::MESSAGE_TYPE) => {
                 serde_json::from_value::<MsgSettingsWrite>(value).map(Sbp::MsgSettingsWrite)
@@ -1899,6 +1911,12 @@ impl Sbp {
             }
             MsgGnssCapb::MESSAGE_TYPE => MsgGnssCapb::parse(&mut payload).map(Sbp::MsgGnssCapb),
             MsgSvAzEl::MESSAGE_TYPE => MsgSvAzEl::parse(&mut payload).map(Sbp::MsgSvAzEl),
+            MsgGpsCnavMt30::MESSAGE_TYPE => {
+                MsgGpsCnavMt30::parse(&mut payload).map(Sbp::MsgGpsCnavMt30)
+            }
+            MsgBdsBcnav2Mt30::MESSAGE_TYPE => {
+                MsgBdsBcnav2Mt30::parse(&mut payload).map(Sbp::MsgBdsBcnav2Mt30)
+            }
             MsgSettingsWrite::MESSAGE_TYPE => {
                 MsgSettingsWrite::parse(&mut payload).map(Sbp::MsgSettingsWrite)
             }
@@ -2456,6 +2474,8 @@ impl SbpMessage for Sbp {
             Sbp::MsgEphemerisGalDepA(msg) => msg.message_name(),
             Sbp::MsgGnssCapb(msg) => msg.message_name(),
             Sbp::MsgSvAzEl(msg) => msg.message_name(),
+            Sbp::MsgGpsCnavMt30(msg) => msg.message_name(),
+            Sbp::MsgBdsBcnav2Mt30(msg) => msg.message_name(),
             Sbp::MsgSettingsWrite(msg) => msg.message_name(),
             Sbp::MsgSettingsSave(msg) => msg.message_name(),
             Sbp::MsgSettingsReadByIndexReq(msg) => msg.message_name(),
@@ -2705,6 +2725,8 @@ impl SbpMessage for Sbp {
             Sbp::MsgEphemerisGalDepA(msg) => msg.message_type(),
             Sbp::MsgGnssCapb(msg) => msg.message_type(),
             Sbp::MsgSvAzEl(msg) => msg.message_type(),
+            Sbp::MsgGpsCnavMt30(msg) => msg.message_type(),
+            Sbp::MsgBdsBcnav2Mt30(msg) => msg.message_type(),
             Sbp::MsgSettingsWrite(msg) => msg.message_type(),
             Sbp::MsgSettingsSave(msg) => msg.message_type(),
             Sbp::MsgSettingsReadByIndexReq(msg) => msg.message_type(),
@@ -2954,6 +2976,8 @@ impl SbpMessage for Sbp {
             Sbp::MsgEphemerisGalDepA(msg) => msg.sender_id(),
             Sbp::MsgGnssCapb(msg) => msg.sender_id(),
             Sbp::MsgSvAzEl(msg) => msg.sender_id(),
+            Sbp::MsgGpsCnavMt30(msg) => msg.sender_id(),
+            Sbp::MsgBdsBcnav2Mt30(msg) => msg.sender_id(),
             Sbp::MsgSettingsWrite(msg) => msg.sender_id(),
             Sbp::MsgSettingsSave(msg) => msg.sender_id(),
             Sbp::MsgSettingsReadByIndexReq(msg) => msg.sender_id(),
@@ -3203,6 +3227,8 @@ impl SbpMessage for Sbp {
             Sbp::MsgEphemerisGalDepA(msg) => msg.set_sender_id(new_id),
             Sbp::MsgGnssCapb(msg) => msg.set_sender_id(new_id),
             Sbp::MsgSvAzEl(msg) => msg.set_sender_id(new_id),
+            Sbp::MsgGpsCnavMt30(msg) => msg.set_sender_id(new_id),
+            Sbp::MsgBdsBcnav2Mt30(msg) => msg.set_sender_id(new_id),
             Sbp::MsgSettingsWrite(msg) => msg.set_sender_id(new_id),
             Sbp::MsgSettingsSave(msg) => msg.set_sender_id(new_id),
             Sbp::MsgSettingsReadByIndexReq(msg) => msg.set_sender_id(new_id),
@@ -3452,6 +3478,8 @@ impl SbpMessage for Sbp {
             Sbp::MsgEphemerisGalDepA(msg) => msg.encoded_len(),
             Sbp::MsgGnssCapb(msg) => msg.encoded_len(),
             Sbp::MsgSvAzEl(msg) => msg.encoded_len(),
+            Sbp::MsgGpsCnavMt30(msg) => msg.encoded_len(),
+            Sbp::MsgBdsBcnav2Mt30(msg) => msg.encoded_len(),
             Sbp::MsgSettingsWrite(msg) => msg.encoded_len(),
             Sbp::MsgSettingsSave(msg) => msg.encoded_len(),
             Sbp::MsgSettingsReadByIndexReq(msg) => msg.encoded_len(),
@@ -3704,6 +3732,8 @@ impl SbpMessage for Sbp {
             Sbp::MsgEphemerisGalDepA(msg) => msg.gps_time(),
             Sbp::MsgGnssCapb(msg) => msg.gps_time(),
             Sbp::MsgSvAzEl(msg) => msg.gps_time(),
+            Sbp::MsgGpsCnavMt30(msg) => msg.gps_time(),
+            Sbp::MsgBdsBcnav2Mt30(msg) => msg.gps_time(),
             Sbp::MsgSettingsWrite(msg) => msg.gps_time(),
             Sbp::MsgSettingsSave(msg) => msg.gps_time(),
             Sbp::MsgSettingsReadByIndexReq(msg) => msg.gps_time(),
@@ -3953,6 +3983,8 @@ impl SbpMessage for Sbp {
             Sbp::MsgEphemerisGalDepA(msg) => msg.friendly_name(),
             Sbp::MsgGnssCapb(msg) => msg.friendly_name(),
             Sbp::MsgSvAzEl(msg) => msg.friendly_name(),
+            Sbp::MsgGpsCnavMt30(msg) => msg.friendly_name(),
+            Sbp::MsgBdsBcnav2Mt30(msg) => msg.friendly_name(),
             Sbp::MsgSettingsWrite(msg) => msg.friendly_name(),
             Sbp::MsgSettingsSave(msg) => msg.friendly_name(),
             Sbp::MsgSettingsReadByIndexReq(msg) => msg.friendly_name(),
@@ -4202,6 +4234,8 @@ impl SbpMessage for Sbp {
             Sbp::MsgEphemerisGalDepA(msg) => msg.is_valid(),
             Sbp::MsgGnssCapb(msg) => msg.is_valid(),
             Sbp::MsgSvAzEl(msg) => msg.is_valid(),
+            Sbp::MsgGpsCnavMt30(msg) => msg.is_valid(),
+            Sbp::MsgBdsBcnav2Mt30(msg) => msg.is_valid(),
             Sbp::MsgSettingsWrite(msg) => msg.is_valid(),
             Sbp::MsgSettingsSave(msg) => msg.is_valid(),
             Sbp::MsgSettingsReadByIndexReq(msg) => msg.is_valid(),
@@ -4456,6 +4490,8 @@ impl SbpMessage for Sbp {
             Sbp::MsgEphemerisGalDepA(msg) => Ok(Sbp::MsgEphemerisGalDepA(msg.into_valid_msg()?)),
             Sbp::MsgGnssCapb(msg) => Ok(Sbp::MsgGnssCapb(msg.into_valid_msg()?)),
             Sbp::MsgSvAzEl(msg) => Ok(Sbp::MsgSvAzEl(msg.into_valid_msg()?)),
+            Sbp::MsgGpsCnavMt30(msg) => Ok(Sbp::MsgGpsCnavMt30(msg.into_valid_msg()?)),
+            Sbp::MsgBdsBcnav2Mt30(msg) => Ok(Sbp::MsgBdsBcnav2Mt30(msg.into_valid_msg()?)),
             Sbp::MsgSettingsWrite(msg) => Ok(Sbp::MsgSettingsWrite(msg.into_valid_msg()?)),
             Sbp::MsgSettingsSave(msg) => Ok(Sbp::MsgSettingsSave(msg.into_valid_msg()?)),
             Sbp::MsgSettingsReadByIndexReq(msg) => {
@@ -4814,6 +4850,8 @@ impl WireFormat for Sbp {
             Sbp::MsgEphemerisGalDepA(msg) => WireFormat::write(msg, buf),
             Sbp::MsgGnssCapb(msg) => WireFormat::write(msg, buf),
             Sbp::MsgSvAzEl(msg) => WireFormat::write(msg, buf),
+            Sbp::MsgGpsCnavMt30(msg) => WireFormat::write(msg, buf),
+            Sbp::MsgBdsBcnav2Mt30(msg) => WireFormat::write(msg, buf),
             Sbp::MsgSettingsWrite(msg) => WireFormat::write(msg, buf),
             Sbp::MsgSettingsSave(msg) => WireFormat::write(msg, buf),
             Sbp::MsgSettingsReadByIndexReq(msg) => WireFormat::write(msg, buf),
@@ -5063,6 +5101,8 @@ impl WireFormat for Sbp {
             Sbp::MsgEphemerisGalDepA(msg) => WireFormat::len(msg),
             Sbp::MsgGnssCapb(msg) => WireFormat::len(msg),
             Sbp::MsgSvAzEl(msg) => WireFormat::len(msg),
+            Sbp::MsgGpsCnavMt30(msg) => WireFormat::len(msg),
+            Sbp::MsgBdsBcnav2Mt30(msg) => WireFormat::len(msg),
             Sbp::MsgSettingsWrite(msg) => WireFormat::len(msg),
             Sbp::MsgSettingsSave(msg) => WireFormat::len(msg),
             Sbp::MsgSettingsReadByIndexReq(msg) => WireFormat::len(msg),
@@ -5633,6 +5673,18 @@ impl From<MsgGnssCapb> for Sbp {
 impl From<MsgSvAzEl> for Sbp {
     fn from(msg: MsgSvAzEl) -> Self {
         Sbp::MsgSvAzEl(msg)
+    }
+}
+
+impl From<MsgGpsCnavMt30> for Sbp {
+    fn from(msg: MsgGpsCnavMt30) -> Self {
+        Sbp::MsgGpsCnavMt30(msg)
+    }
+}
+
+impl From<MsgBdsBcnav2Mt30> for Sbp {
+    fn from(msg: MsgBdsBcnav2Mt30) -> Self {
+        Sbp::MsgBdsBcnav2Mt30(msg)
     }
 }
 

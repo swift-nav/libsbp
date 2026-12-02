@@ -629,6 +629,263 @@
  */
 #define SBP_MSG_GROUP_DELAY_ENCODED_LEN 15u
 
+#define SBP_GPS_CNAV_MT30_ALERT_FLAG_MASK (0x1u)
+#define SBP_GPS_CNAV_MT30_ALERT_FLAG_SHIFT (0u)
+#define SBP_GPS_CNAV_MT30_ALERT_FLAG_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_GPS_CNAV_MT30_ALERT_FLAG_SHIFT) & \
+        SBP_GPS_CNAV_MT30_ALERT_FLAG_MASK))
+#define SBP_GPS_CNAV_MT30_ALERT_FLAG_SET(flags, val)                      \
+  do {                                                                    \
+    (flags) = (u8)((flags & (~(SBP_GPS_CNAV_MT30_ALERT_FLAG_MASK          \
+                               << SBP_GPS_CNAV_MT30_ALERT_FLAG_SHIFT))) | \
+                   (((val) & (SBP_GPS_CNAV_MT30_ALERT_FLAG_MASK))         \
+                    << (SBP_GPS_CNAV_MT30_ALERT_FLAG_SHIFT)));            \
+  } while (0)
+
+#define SBP_GPS_CNAV_MT30_ALERT_FLAG_NOT_RAISED (0)
+#define SBP_GPS_CNAV_MT30_ALERT_FLAG_RAISED_URA_MAY_BE_WORSE_THAN_INDICATED (1)
+#define SBP_GPS_CNAV_MT30_ISC_L5Q5_VALID_MASK (0x1u)
+#define SBP_GPS_CNAV_MT30_ISC_L5Q5_VALID_SHIFT (4u)
+#define SBP_GPS_CNAV_MT30_ISC_L5Q5_VALID_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_GPS_CNAV_MT30_ISC_L5Q5_VALID_SHIFT) & \
+        SBP_GPS_CNAV_MT30_ISC_L5Q5_VALID_MASK))
+#define SBP_GPS_CNAV_MT30_ISC_L5Q5_VALID_SET(flags, val)                      \
+  do {                                                                        \
+    (flags) = (u8)((flags & (~(SBP_GPS_CNAV_MT30_ISC_L5Q5_VALID_MASK          \
+                               << SBP_GPS_CNAV_MT30_ISC_L5Q5_VALID_SHIFT))) | \
+                   (((val) & (SBP_GPS_CNAV_MT30_ISC_L5Q5_VALID_MASK))         \
+                    << (SBP_GPS_CNAV_MT30_ISC_L5Q5_VALID_SHIFT)));            \
+  } while (0)
+
+#define SBP_GPS_CNAV_MT30_ISC_L5Q5_VALID_ISC_L5Q5_NOT_VALID (0)
+#define SBP_GPS_CNAV_MT30_ISC_L5Q5_VALID_ISC_L5Q5_VALID (1)
+#define SBP_GPS_CNAV_MT30_ISC_L5I5_VALID_MASK (0x1u)
+#define SBP_GPS_CNAV_MT30_ISC_L5I5_VALID_SHIFT (3u)
+#define SBP_GPS_CNAV_MT30_ISC_L5I5_VALID_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_GPS_CNAV_MT30_ISC_L5I5_VALID_SHIFT) & \
+        SBP_GPS_CNAV_MT30_ISC_L5I5_VALID_MASK))
+#define SBP_GPS_CNAV_MT30_ISC_L5I5_VALID_SET(flags, val)                      \
+  do {                                                                        \
+    (flags) = (u8)((flags & (~(SBP_GPS_CNAV_MT30_ISC_L5I5_VALID_MASK          \
+                               << SBP_GPS_CNAV_MT30_ISC_L5I5_VALID_SHIFT))) | \
+                   (((val) & (SBP_GPS_CNAV_MT30_ISC_L5I5_VALID_MASK))         \
+                    << (SBP_GPS_CNAV_MT30_ISC_L5I5_VALID_SHIFT)));            \
+  } while (0)
+
+#define SBP_GPS_CNAV_MT30_ISC_L5I5_VALID_ISC_L5I5_NOT_VALID (0)
+#define SBP_GPS_CNAV_MT30_ISC_L5I5_VALID_ISC_L5I5_VALID (1)
+#define SBP_GPS_CNAV_MT30_ISC_L2C_VALID_MASK (0x1u)
+#define SBP_GPS_CNAV_MT30_ISC_L2C_VALID_SHIFT (2u)
+#define SBP_GPS_CNAV_MT30_ISC_L2C_VALID_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_GPS_CNAV_MT30_ISC_L2C_VALID_SHIFT) & \
+        SBP_GPS_CNAV_MT30_ISC_L2C_VALID_MASK))
+#define SBP_GPS_CNAV_MT30_ISC_L2C_VALID_SET(flags, val)                      \
+  do {                                                                       \
+    (flags) = (u8)((flags & (~(SBP_GPS_CNAV_MT30_ISC_L2C_VALID_MASK          \
+                               << SBP_GPS_CNAV_MT30_ISC_L2C_VALID_SHIFT))) | \
+                   (((val) & (SBP_GPS_CNAV_MT30_ISC_L2C_VALID_MASK))         \
+                    << (SBP_GPS_CNAV_MT30_ISC_L2C_VALID_SHIFT)));            \
+  } while (0)
+
+#define SBP_GPS_CNAV_MT30_ISC_L2C_VALID_ISC_L2C_NOT_VALID (0)
+#define SBP_GPS_CNAV_MT30_ISC_L2C_VALID_ISC_L2C_VALID (1)
+#define SBP_GPS_CNAV_MT30_ISC_L1CA_VALID_MASK (0x1u)
+#define SBP_GPS_CNAV_MT30_ISC_L1CA_VALID_SHIFT (1u)
+#define SBP_GPS_CNAV_MT30_ISC_L1CA_VALID_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_GPS_CNAV_MT30_ISC_L1CA_VALID_SHIFT) & \
+        SBP_GPS_CNAV_MT30_ISC_L1CA_VALID_MASK))
+#define SBP_GPS_CNAV_MT30_ISC_L1CA_VALID_SET(flags, val)                      \
+  do {                                                                        \
+    (flags) = (u8)((flags & (~(SBP_GPS_CNAV_MT30_ISC_L1CA_VALID_MASK          \
+                               << SBP_GPS_CNAV_MT30_ISC_L1CA_VALID_SHIFT))) | \
+                   (((val) & (SBP_GPS_CNAV_MT30_ISC_L1CA_VALID_MASK))         \
+                    << (SBP_GPS_CNAV_MT30_ISC_L1CA_VALID_SHIFT)));            \
+  } while (0)
+
+#define SBP_GPS_CNAV_MT30_ISC_L1CA_VALID_ISC_L1CA_NOT_VALID (0)
+#define SBP_GPS_CNAV_MT30_ISC_L1CA_VALID_ISC_L1CA_VALID (1)
+#define SBP_GPS_CNAV_MT30_T_GD_VALID_MASK (0x1u)
+#define SBP_GPS_CNAV_MT30_T_GD_VALID_SHIFT (0u)
+#define SBP_GPS_CNAV_MT30_T_GD_VALID_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_GPS_CNAV_MT30_T_GD_VALID_SHIFT) & \
+        SBP_GPS_CNAV_MT30_T_GD_VALID_MASK))
+#define SBP_GPS_CNAV_MT30_T_GD_VALID_SET(flags, val)                      \
+  do {                                                                    \
+    (flags) = (u8)((flags & (~(SBP_GPS_CNAV_MT30_T_GD_VALID_MASK          \
+                               << SBP_GPS_CNAV_MT30_T_GD_VALID_SHIFT))) | \
+                   (((val) & (SBP_GPS_CNAV_MT30_T_GD_VALID_MASK))         \
+                    << (SBP_GPS_CNAV_MT30_T_GD_VALID_SHIFT)));            \
+  } while (0)
+
+#define SBP_GPS_CNAV_MT30_T_GD_VALID_T_GD_NOT_VALID (0)
+#define SBP_GPS_CNAV_MT30_T_GD_VALID_T_GD_VALID (1)
+/**
+ * Encoded length of sbp_msg_gps_cnav_mt30_t
+ */
+#define SBP_MSG_GPS_CNAV_MT30_ENCODED_LEN 93u
+
+#define SBP_BDS_BCNAV2_MT30_HS_MASK (0x3u)
+#define SBP_BDS_BCNAV2_MT30_HS_SHIFT (0u)
+#define SBP_BDS_BCNAV2_MT30_HS_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_BDS_BCNAV2_MT30_HS_SHIFT) & \
+        SBP_BDS_BCNAV2_MT30_HS_MASK))
+#define SBP_BDS_BCNAV2_MT30_HS_SET(flags, val)                      \
+  do {                                                              \
+    (flags) = (u8)((flags & (~(SBP_BDS_BCNAV2_MT30_HS_MASK          \
+                               << SBP_BDS_BCNAV2_MT30_HS_SHIFT))) | \
+                   (((val) & (SBP_BDS_BCNAV2_MT30_HS_MASK))         \
+                    << (SBP_BDS_BCNAV2_MT30_HS_SHIFT)));            \
+  } while (0)
+
+#define SBP_BDS_BCNAV2_MT30_HS_SATELLITE_HEALTHY (0)
+#define SBP_BDS_BCNAV2_MT30_HS_SATELLITE_UNHEALTHY_OR_IN_TEST (1)
+#define SBP_BDS_BCNAV2_MT30_AIF_B1C_MASK (0x1u)
+#define SBP_BDS_BCNAV2_MT30_AIF_B1C_SHIFT (5u)
+#define SBP_BDS_BCNAV2_MT30_AIF_B1C_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_BDS_BCNAV2_MT30_AIF_B1C_SHIFT) & \
+        SBP_BDS_BCNAV2_MT30_AIF_B1C_MASK))
+#define SBP_BDS_BCNAV2_MT30_AIF_B1C_SET(flags, val)                      \
+  do {                                                                   \
+    (flags) = (u8)((flags & (~(SBP_BDS_BCNAV2_MT30_AIF_B1C_MASK          \
+                               << SBP_BDS_BCNAV2_MT30_AIF_B1C_SHIFT))) | \
+                   (((val) & (SBP_BDS_BCNAV2_MT30_AIF_B1C_MASK))         \
+                    << (SBP_BDS_BCNAV2_MT30_AIF_B1C_SHIFT)));            \
+  } while (0)
+
+#define SBP_BDS_BCNAV2_MT30_AIF_B1C_B1C_SISMAI_VALID (0)
+#define SBP_BDS_BCNAV2_MT30_AIF_B1C_B1C_SISMAI_NOT_VALID (1)
+#define SBP_BDS_BCNAV2_MT30_SIF_B1C_MASK (0x1u)
+#define SBP_BDS_BCNAV2_MT30_SIF_B1C_SHIFT (4u)
+#define SBP_BDS_BCNAV2_MT30_SIF_B1C_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_BDS_BCNAV2_MT30_SIF_B1C_SHIFT) & \
+        SBP_BDS_BCNAV2_MT30_SIF_B1C_MASK))
+#define SBP_BDS_BCNAV2_MT30_SIF_B1C_SET(flags, val)                      \
+  do {                                                                   \
+    (flags) = (u8)((flags & (~(SBP_BDS_BCNAV2_MT30_SIF_B1C_MASK          \
+                               << SBP_BDS_BCNAV2_MT30_SIF_B1C_SHIFT))) | \
+                   (((val) & (SBP_BDS_BCNAV2_MT30_SIF_B1C_MASK))         \
+                    << (SBP_BDS_BCNAV2_MT30_SIF_B1C_SHIFT)));            \
+  } while (0)
+
+#define SBP_BDS_BCNAV2_MT30_SIF_B1C_B1C_SIGNAL_NORMAL (0)
+#define SBP_BDS_BCNAV2_MT30_SIF_B1C_B1C_SIGNAL_ABNORMAL (1)
+#define SBP_BDS_BCNAV2_MT30_DIF_B1C_MASK (0x1u)
+#define SBP_BDS_BCNAV2_MT30_DIF_B1C_SHIFT (3u)
+#define SBP_BDS_BCNAV2_MT30_DIF_B1C_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_BDS_BCNAV2_MT30_DIF_B1C_SHIFT) & \
+        SBP_BDS_BCNAV2_MT30_DIF_B1C_MASK))
+#define SBP_BDS_BCNAV2_MT30_DIF_B1C_SET(flags, val)                      \
+  do {                                                                   \
+    (flags) = (u8)((flags & (~(SBP_BDS_BCNAV2_MT30_DIF_B1C_MASK          \
+                               << SBP_BDS_BCNAV2_MT30_DIF_B1C_SHIFT))) | \
+                   (((val) & (SBP_BDS_BCNAV2_MT30_DIF_B1C_MASK))         \
+                    << (SBP_BDS_BCNAV2_MT30_DIF_B1C_SHIFT)));            \
+  } while (0)
+
+#define SBP_BDS_BCNAV2_MT30_DIF_B1C_B1C_MESSAGE_ERROR_WITHIN_PREDICTED_ACCURACY \
+  (0)
+#define SBP_BDS_BCNAV2_MT30_DIF_B1C_B1C_MESSAGE_ERROR_EXCEEDS_PREDICTED_ACCURACY \
+  (1)
+#define SBP_BDS_BCNAV2_MT30_AIF_B2A_MASK (0x1u)
+#define SBP_BDS_BCNAV2_MT30_AIF_B2A_SHIFT (2u)
+#define SBP_BDS_BCNAV2_MT30_AIF_B2A_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_BDS_BCNAV2_MT30_AIF_B2A_SHIFT) & \
+        SBP_BDS_BCNAV2_MT30_AIF_B2A_MASK))
+#define SBP_BDS_BCNAV2_MT30_AIF_B2A_SET(flags, val)                      \
+  do {                                                                   \
+    (flags) = (u8)((flags & (~(SBP_BDS_BCNAV2_MT30_AIF_B2A_MASK          \
+                               << SBP_BDS_BCNAV2_MT30_AIF_B2A_SHIFT))) | \
+                   (((val) & (SBP_BDS_BCNAV2_MT30_AIF_B2A_MASK))         \
+                    << (SBP_BDS_BCNAV2_MT30_AIF_B2A_SHIFT)));            \
+  } while (0)
+
+#define SBP_BDS_BCNAV2_MT30_AIF_B2A_B2A_SISMAI_VALID (0)
+#define SBP_BDS_BCNAV2_MT30_AIF_B2A_B2A_SISMAI_NOT_VALID (1)
+#define SBP_BDS_BCNAV2_MT30_SIF_B2A_MASK (0x1u)
+#define SBP_BDS_BCNAV2_MT30_SIF_B2A_SHIFT (1u)
+#define SBP_BDS_BCNAV2_MT30_SIF_B2A_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_BDS_BCNAV2_MT30_SIF_B2A_SHIFT) & \
+        SBP_BDS_BCNAV2_MT30_SIF_B2A_MASK))
+#define SBP_BDS_BCNAV2_MT30_SIF_B2A_SET(flags, val)                      \
+  do {                                                                   \
+    (flags) = (u8)((flags & (~(SBP_BDS_BCNAV2_MT30_SIF_B2A_MASK          \
+                               << SBP_BDS_BCNAV2_MT30_SIF_B2A_SHIFT))) | \
+                   (((val) & (SBP_BDS_BCNAV2_MT30_SIF_B2A_MASK))         \
+                    << (SBP_BDS_BCNAV2_MT30_SIF_B2A_SHIFT)));            \
+  } while (0)
+
+#define SBP_BDS_BCNAV2_MT30_SIF_B2A_B2A_SIGNAL_NORMAL (0)
+#define SBP_BDS_BCNAV2_MT30_SIF_B2A_B2A_SIGNAL_ABNORMAL (1)
+#define SBP_BDS_BCNAV2_MT30_DIF_B2A_MASK (0x1u)
+#define SBP_BDS_BCNAV2_MT30_DIF_B2A_SHIFT (0u)
+#define SBP_BDS_BCNAV2_MT30_DIF_B2A_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_BDS_BCNAV2_MT30_DIF_B2A_SHIFT) & \
+        SBP_BDS_BCNAV2_MT30_DIF_B2A_MASK))
+#define SBP_BDS_BCNAV2_MT30_DIF_B2A_SET(flags, val)                      \
+  do {                                                                   \
+    (flags) = (u8)((flags & (~(SBP_BDS_BCNAV2_MT30_DIF_B2A_MASK          \
+                               << SBP_BDS_BCNAV2_MT30_DIF_B2A_SHIFT))) | \
+                   (((val) & (SBP_BDS_BCNAV2_MT30_DIF_B2A_MASK))         \
+                    << (SBP_BDS_BCNAV2_MT30_DIF_B2A_SHIFT)));            \
+  } while (0)
+
+#define SBP_BDS_BCNAV2_MT30_DIF_B2A_B2A_MESSAGE_ERROR_WITHIN_PREDICTED_ACCURACY \
+  (0)
+#define SBP_BDS_BCNAV2_MT30_DIF_B2A_B2A_MESSAGE_ERROR_EXCEEDS_PREDICTED_ACCURACY \
+  (1)
+#define SBP_BDS_BCNAV2_MT30_TGD_B1CP_VALID_MASK (0x1u)
+#define SBP_BDS_BCNAV2_MT30_TGD_B1CP_VALID_SHIFT (2u)
+#define SBP_BDS_BCNAV2_MT30_TGD_B1CP_VALID_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_BDS_BCNAV2_MT30_TGD_B1CP_VALID_SHIFT) & \
+        SBP_BDS_BCNAV2_MT30_TGD_B1CP_VALID_MASK))
+#define SBP_BDS_BCNAV2_MT30_TGD_B1CP_VALID_SET(flags, val)                \
+  do {                                                                    \
+    (flags) =                                                             \
+        (u8)((flags & (~(SBP_BDS_BCNAV2_MT30_TGD_B1CP_VALID_MASK          \
+                         << SBP_BDS_BCNAV2_MT30_TGD_B1CP_VALID_SHIFT))) | \
+             (((val) & (SBP_BDS_BCNAV2_MT30_TGD_B1CP_VALID_MASK))         \
+              << (SBP_BDS_BCNAV2_MT30_TGD_B1CP_VALID_SHIFT)));            \
+  } while (0)
+
+#define SBP_BDS_BCNAV2_MT30_TGD_B1CP_VALID_TGD_B1CP_NOT_VALID (0)
+#define SBP_BDS_BCNAV2_MT30_TGD_B1CP_VALID_TGD_B1CP_VALID (1)
+#define SBP_BDS_BCNAV2_MT30_ISC_B2AD_VALID_MASK (0x1u)
+#define SBP_BDS_BCNAV2_MT30_ISC_B2AD_VALID_SHIFT (1u)
+#define SBP_BDS_BCNAV2_MT30_ISC_B2AD_VALID_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_BDS_BCNAV2_MT30_ISC_B2AD_VALID_SHIFT) & \
+        SBP_BDS_BCNAV2_MT30_ISC_B2AD_VALID_MASK))
+#define SBP_BDS_BCNAV2_MT30_ISC_B2AD_VALID_SET(flags, val)                \
+  do {                                                                    \
+    (flags) =                                                             \
+        (u8)((flags & (~(SBP_BDS_BCNAV2_MT30_ISC_B2AD_VALID_MASK          \
+                         << SBP_BDS_BCNAV2_MT30_ISC_B2AD_VALID_SHIFT))) | \
+             (((val) & (SBP_BDS_BCNAV2_MT30_ISC_B2AD_VALID_MASK))         \
+              << (SBP_BDS_BCNAV2_MT30_ISC_B2AD_VALID_SHIFT)));            \
+  } while (0)
+
+#define SBP_BDS_BCNAV2_MT30_ISC_B2AD_VALID_ISC_B2AD_NOT_VALID (0)
+#define SBP_BDS_BCNAV2_MT30_ISC_B2AD_VALID_ISC_B2AD_VALID (1)
+#define SBP_BDS_BCNAV2_MT30_TGD_B2AP_VALID_MASK (0x1u)
+#define SBP_BDS_BCNAV2_MT30_TGD_B2AP_VALID_SHIFT (0u)
+#define SBP_BDS_BCNAV2_MT30_TGD_B2AP_VALID_GET(flags)               \
+  ((u8)((u8)((flags) >> SBP_BDS_BCNAV2_MT30_TGD_B2AP_VALID_SHIFT) & \
+        SBP_BDS_BCNAV2_MT30_TGD_B2AP_VALID_MASK))
+#define SBP_BDS_BCNAV2_MT30_TGD_B2AP_VALID_SET(flags, val)                \
+  do {                                                                    \
+    (flags) =                                                             \
+        (u8)((flags & (~(SBP_BDS_BCNAV2_MT30_TGD_B2AP_VALID_MASK          \
+                         << SBP_BDS_BCNAV2_MT30_TGD_B2AP_VALID_SHIFT))) | \
+             (((val) & (SBP_BDS_BCNAV2_MT30_TGD_B2AP_VALID_MASK))         \
+              << (SBP_BDS_BCNAV2_MT30_TGD_B2AP_VALID_SHIFT)));            \
+  } while (0)
+
+#define SBP_BDS_BCNAV2_MT30_TGD_B2AP_VALID_TGD_B2AP_NOT_VALID (0)
+#define SBP_BDS_BCNAV2_MT30_TGD_B2AP_VALID_TGD_B2AP_VALID (1)
+/**
+ * Encoded length of sbp_msg_bds_bcnav2_mt30_t
+ */
+#define SBP_MSG_BDS_BCNAV2_MT30_ENCODED_LEN 80u
+
 /**
  * Encoded length of sbp_almanac_common_content_t
  */

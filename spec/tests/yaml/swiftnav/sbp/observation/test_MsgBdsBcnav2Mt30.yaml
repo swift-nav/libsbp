@@ -1,0 +1,55 @@
+description: Unit tests for swiftnav.sbp.observation MsgBdsBcnav2Mt30
+generated_on: '2026-11-29 06:29:04.519260'
+package: sbp.observation
+tests:
+- msg:
+    fields:
+      a0: -0.0005119999987073243
+      a1: 1.000000082740371e-11
+      a2: 0.0
+      alpha1: 25.625
+      alpha2: -2.375
+      alpha3: 4.5
+      alpha4: 3.125
+      alpha5: -6.25
+      alpha6: 1.25
+      alpha7: -0.875
+      alpha8: 0.5
+      alpha9: -1.625
+      gd_valid: 7
+      health: 0
+      integrity: 0
+      iodc: 361
+      isc_b2ad: -2.6193447411060333e-09
+      sid:
+        code: 47
+        sat: 30
+      sismai: 2
+      t_msg:
+        tow: 223217
+        wn: 2446
+      tgd_b1cp: 5.878973752260208e-09
+      tgd_b2ap: -1.2281816452741623e-08
+      toc:
+        tow: 223214
+        wn: 2446
+    module: sbp.observation
+    name: MsgBdsBcnav2Mt30
+  msg_type: '0x9A'
+  raw_json: '{"preamble": 85, "msg_type": 154, "sender": 61568, "length": 80, "payload":
+    "Hi/xZwMAjgkAAALuZwMAjgm9Nwa6AOwvLQAAAABpAQAAU7IAADSxAADKMQcAAM1BAAAYwAAAkEAAAEhAAADIwAAAoD8AAGC/AAAAPwAA0L8=",
+    "crc": 51773, "sid": {"sat": 30, "code": 47}, "t_msg": {"tow": 223217, "wn": 2446},
+    "health": 0, "integrity": 0, "sismai": 2, "toc": {"tow": 223214, "wn": 2446},
+    "a0": -0.0005119999987073243, "a1": 1.000000082740371e-11, "a2": 0.0, "iodc":
+    361, "tgd_b2ap": -1.2281816452741623e-08, "isc_b2ad": -2.6193447411060333e-09,
+    "tgd_b1cp": 5.878973752260208e-09, "gd_valid": 7, "alpha1": 25.625, "alpha2":
+    -2.375, "alpha3": 4.5, "alpha4": 3.125, "alpha5": -6.25, "alpha6": 1.25, "alpha7":
+    -0.875, "alpha8": 0.5, "alpha9": -1.625}'
+  raw_packet: VZoAgPBQHi/xZwMAjgkAAALuZwMAjgm9Nwa6AOwvLQAAAABpAQAAU7IAADSxAADKMQcAAM1BAAAYwAAAkEAAAEhAAADIwAAAoD8AAGC/AAAAPwAA0L89yg==
+  sbp:
+    crc: '0xCA3D'
+    length: 80
+    msg_type: '0x9A'
+    payload: Hi/xZwMAjgkAAALuZwMAjgm9Nwa6AOwvLQAAAABpAQAAU7IAADSxAADKMQcAAM1BAAAYwAAAkEAAAEhAAADIwAAAoD8AAGC/AAAAPwAA0L8=
+    preamble: '0x55'
+    sender: '0xF080'

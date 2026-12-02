@@ -83,6 +83,7 @@ typedef union {
   sbp_msg_baseline_heading_t baseline_heading;
   sbp_msg_baseline_ned_dep_a_t baseline_ned_dep_a;
   sbp_msg_baseline_ned_t baseline_ned;
+  sbp_msg_bds_bcnav2_mt30_t bds_bcnav2_mt30;
   sbp_msg_bootloader_handshake_dep_a_t bootloader_handshake_dep_a;
   sbp_msg_bootloader_handshake_req_t bootloader_handshake_req;
   sbp_msg_bootloader_handshake_resp_t bootloader_handshake_resp;
@@ -147,6 +148,7 @@ typedef union {
   sbp_msg_glo_biases_t glo_biases;
   sbp_msg_gnss_capb_t gnss_capb;
   sbp_msg_gnss_time_offset_t gnss_time_offset;
+  sbp_msg_gps_cnav_mt30_t gps_cnav_mt30;
   sbp_msg_gps_time_dep_a_t gps_time_dep_a;
   sbp_msg_gps_time_gnss_t gps_time_gnss;
   sbp_msg_gps_time_t gps_time;
@@ -386,6 +388,9 @@ static inline s8 sbp_message_encode(uint8_t *buf, uint8_t len,
     case SbpMsgBaselineNed:
       return sbp_msg_baseline_ned_encode(buf, len, n_written,
                                          &msg->baseline_ned);
+    case SbpMsgBdsBcnav2Mt30:
+      return sbp_msg_bds_bcnav2_mt30_encode(buf, len, n_written,
+                                            &msg->bds_bcnav2_mt30);
     case SbpMsgBootloaderHandshakeDepA:
       return sbp_msg_bootloader_handshake_dep_a_encode(
           buf, len, n_written, &msg->bootloader_handshake_dep_a);
@@ -567,6 +572,9 @@ static inline s8 sbp_message_encode(uint8_t *buf, uint8_t len,
     case SbpMsgGnssTimeOffset:
       return sbp_msg_gnss_time_offset_encode(buf, len, n_written,
                                              &msg->gnss_time_offset);
+    case SbpMsgGpsCnavMt30:
+      return sbp_msg_gps_cnav_mt30_encode(buf, len, n_written,
+                                          &msg->gps_cnav_mt30);
     case SbpMsgGpsTimeDepA:
       return sbp_msg_gps_time_dep_a_encode(buf, len, n_written,
                                            &msg->gps_time_dep_a);
@@ -1069,6 +1077,9 @@ static inline s8 sbp_message_decode(const uint8_t *buf, uint8_t len,
                                                &msg->baseline_ned_dep_a);
     case SbpMsgBaselineNed:
       return sbp_msg_baseline_ned_decode(buf, len, n_read, &msg->baseline_ned);
+    case SbpMsgBdsBcnav2Mt30:
+      return sbp_msg_bds_bcnav2_mt30_decode(buf, len, n_read,
+                                            &msg->bds_bcnav2_mt30);
     case SbpMsgBootloaderHandshakeDepA:
       return sbp_msg_bootloader_handshake_dep_a_decode(
           buf, len, n_read, &msg->bootloader_handshake_dep_a);
@@ -1248,6 +1259,9 @@ static inline s8 sbp_message_decode(const uint8_t *buf, uint8_t len,
     case SbpMsgGnssTimeOffset:
       return sbp_msg_gnss_time_offset_decode(buf, len, n_read,
                                              &msg->gnss_time_offset);
+    case SbpMsgGpsCnavMt30:
+      return sbp_msg_gps_cnav_mt30_decode(buf, len, n_read,
+                                          &msg->gps_cnav_mt30);
     case SbpMsgGpsTimeDepA:
       return sbp_msg_gps_time_dep_a_decode(buf, len, n_read,
                                            &msg->gps_time_dep_a);
@@ -1725,6 +1739,8 @@ static inline size_t sbp_message_encoded_len(sbp_msg_type_t msg_type,
       return sbp_msg_baseline_ned_dep_a_encoded_len(&msg->baseline_ned_dep_a);
     case SbpMsgBaselineNed:
       return sbp_msg_baseline_ned_encoded_len(&msg->baseline_ned);
+    case SbpMsgBdsBcnav2Mt30:
+      return sbp_msg_bds_bcnav2_mt30_encoded_len(&msg->bds_bcnav2_mt30);
     case SbpMsgBootloaderHandshakeDepA:
       return sbp_msg_bootloader_handshake_dep_a_encoded_len(
           &msg->bootloader_handshake_dep_a);
@@ -1867,6 +1883,8 @@ static inline size_t sbp_message_encoded_len(sbp_msg_type_t msg_type,
       return sbp_msg_gnss_capb_encoded_len(&msg->gnss_capb);
     case SbpMsgGnssTimeOffset:
       return sbp_msg_gnss_time_offset_encoded_len(&msg->gnss_time_offset);
+    case SbpMsgGpsCnavMt30:
+      return sbp_msg_gps_cnav_mt30_encoded_len(&msg->gps_cnav_mt30);
     case SbpMsgGpsTimeDepA:
       return sbp_msg_gps_time_dep_a_encoded_len(&msg->gps_time_dep_a);
     case SbpMsgGpsTimeGnss:
@@ -2300,6 +2318,9 @@ static inline int sbp_message_cmp(sbp_msg_type_t msg_type, const sbp_msg_t *a,
                                             &b->baseline_ned_dep_a);
     case SbpMsgBaselineNed:
       return sbp_msg_baseline_ned_cmp(&a->baseline_ned, &b->baseline_ned);
+    case SbpMsgBdsBcnav2Mt30:
+      return sbp_msg_bds_bcnav2_mt30_cmp(&a->bds_bcnav2_mt30,
+                                         &b->bds_bcnav2_mt30);
     case SbpMsgBootloaderHandshakeDepA:
       return sbp_msg_bootloader_handshake_dep_a_cmp(
           &a->bootloader_handshake_dep_a, &b->bootloader_handshake_dep_a);
@@ -2466,6 +2487,8 @@ static inline int sbp_message_cmp(sbp_msg_type_t msg_type, const sbp_msg_t *a,
     case SbpMsgGnssTimeOffset:
       return sbp_msg_gnss_time_offset_cmp(&a->gnss_time_offset,
                                           &b->gnss_time_offset);
+    case SbpMsgGpsCnavMt30:
+      return sbp_msg_gps_cnav_mt30_cmp(&a->gps_cnav_mt30, &b->gps_cnav_mt30);
     case SbpMsgGpsTimeDepA:
       return sbp_msg_gps_time_dep_a_cmp(&a->gps_time_dep_a, &b->gps_time_dep_a);
     case SbpMsgGpsTimeGnss:

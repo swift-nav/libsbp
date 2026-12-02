@@ -2180,6 +2180,281 @@ types:
       - id: isc_l2c
         type: s2
   
+  msg_gps_cnav_mt30:
+    doc: |
+      The decoded content of one GPS civil navigation (CNAV) message of type
+      30 (clock, ionosphere and group delay), broadcast on L2C (IS-GPS-200N
+      Figure 30-3) or on L5 (IS-GPS-705J Figure 20-3). This message is for GPS
+      satellites only. A decoder sends one message for each type 30 message
+      that it receives, with no data from other message types. MSG_GROUP_DELAY
+      carries T_GD, ISC_L1CA and ISC_L2C of the same message type in broadcast
+      units; this message carries the full content of the message type. Each
+      value is the broadcast value multiplied by the scale factor of the ICD,
+      with no loss of resolution: each float field holds a broadcast value of
+      at most 24 significant bits, which a float keeps exactly. The SV clock
+      correction uses the algorithm of IS-GPS-200N 20.3.3.3.3.1 with the
+      parameters of 30.3.3.2 (Table 30-III). The group delay parameters are
+      those of IS-GPS-200N 30.3.3.3.1.1 (Table 30-IV) and IS-GPS-705J
+      20.3.3.3.1.2 (Table 20-IV), with the sign as broadcast: a single-
+      frequency user of signal x corrects the SV code phase offset t_SV by
+      subtracting T_GD and adding ISC_x (IS-GPS-200N 30.3.3.3.1.1.1, IS-
+      GPS-705J 20.3.3.3.1.2.1). The ionospheric parameters are those of the
+      single-frequency model of IS-GPS-200N 20.3.3.5.2.5, with the scale
+      factors of Table 20-X (30.3.3.3.1.2).
+    seq:
+      - id: sid
+        doc: |
+          Satellite PRN and the signal that carried the message, for example
+          GPS L2CM or GPS L5I
+        type: gnss::gnss_signal
+      - id: t_msg
+        doc: |
+          Transmission time of the start of this message, in GPS time. The
+          message TOW count times 6 s gives the start of the next message (IS-
+          GPS-200N 30.3.3, IS-GPS-705J 20.3.3), thus t_msg is the TOW count
+          times 6 s, minus 12 s on L2C (CM) and minus 6 s on L5. Message type
+          30 has no full week number, thus the week comes from the time of
+          reception; a result before the start of the week is in the previous
+          week.
+        type: gnss::gps_time_sec
+      - id: flags
+        doc: |
+          Status flags of the message
+        type: u1
+      - id: top
+        doc: |
+          CEI data sequence propagation time (IS-GPS-200N 30.3.3.2.1.2). The
+          week is the broadcast 8-bit week number WN_OP (30.3.3.3.1.3)
+          extended to a full week number: the latest week with these 8 LSBs
+          for which top is not after t_msg.
+        type: gnss::gps_time_sec
+      - id: ura_ned0
+        doc: |
+          Non-elevation-dependent accuracy index URA_NED0, -16 to 15 (IS-
+          GPS-200N 30.3.3.2.4)
+        type: s1
+      - id: ura_ned1
+        doc: |
+          Non-elevation-dependent accuracy change index URA_NED1, 0 to 7 (IS-
+          GPS-200N 30.3.3.2.4)
+        type: u1
+      - id: ura_ned2
+        doc: |
+          Non-elevation-dependent accuracy change rate index URA_NED2, 0 to 7
+          (IS-GPS-200N 30.3.3.2.4)
+        type: u1
+      - id: toc
+        doc: |
+          Clock data reference time (IS-GPS-200N 30.3.3.2.1.1). The week puts
+          toc within half a week of t_msg.
+        type: gnss::gps_time_sec
+      - id: af0
+        doc: |
+          SV clock bias correction coefficient. This field is a double because
+          the 26-bit broadcast value does not fit in a float.
+        type: f8
+      - id: af1
+        doc: |
+          SV clock drift correction coefficient
+        type: f4
+      - id: af2
+        doc: |
+          SV clock drift rate correction coefficient
+        type: f4
+      - id: tgd
+        doc: |
+          Group delay differential T_GD between L1 P(Y) and L2 P(Y)
+        type: f4
+      - id: isc_l1ca
+        doc: |
+          Inter-signal correction between L1 P(Y) and L1 C/A
+        type: f4
+      - id: isc_l2c
+        doc: |
+          Inter-signal correction between L1 P(Y) and L2C
+        type: f4
+      - id: isc_l5i5
+        doc: |
+          Inter-signal correction between L1 P(Y) and L5 I5
+        type: f4
+      - id: isc_l5q5
+        doc: |
+          Inter-signal correction between L1 P(Y) and L5 Q5
+        type: f4
+      - id: gd_valid
+        doc: |
+          Validity of the group delay fields. A bit is 1 when the decoder
+          decoded the field and the value is usable. IS-GPS-200N and IS-
+          GPS-705J define no broadcast value that marks a group delay as not
+          available, and a broadcast 0 is a valid value: block IIR-M
+          satellites, which have no L5 signal, broadcast 0 for ISC_L5I5 and
+          ISC_L5Q5. Earlier revisions of these ICDs defined the bit string
+          1000000000000 as a group delay value that is not available. A
+          decoder clears the bit of a field that holds this bit string. When a
+          bit is 0, the field is 0.
+        type: u1
+      - id: alpha0
+        doc: |
+          Ionospheric parameter alpha_0
+        type: f4
+      - id: alpha1
+        doc: |
+          Ionospheric parameter alpha_1
+        type: f4
+      - id: alpha2
+        doc: |
+          Ionospheric parameter alpha_2
+        type: f4
+      - id: alpha3
+        doc: |
+          Ionospheric parameter alpha_3
+        type: f4
+      - id: beta0
+        doc: |
+          Ionospheric parameter beta_0
+        type: f4
+      - id: beta1
+        doc: |
+          Ionospheric parameter beta_1
+        type: f4
+      - id: beta2
+        doc: |
+          Ionospheric parameter beta_2
+        type: f4
+      - id: beta3
+        doc: |
+          Ionospheric parameter beta_3
+        type: f4
+  
+  msg_bds_bcnav2_mt30:
+    doc: |
+      The decoded content of one BeiDou B-CNAV2 message of type 30, broadcast
+      on the B2a data component (BDS-SIS-ICD-B2a-1.0 Figure 6-5). A decoder
+      sends one message for each type 30 message that it receives, with no
+      data from other message types. Each value is the broadcast value
+      multiplied by the scale factor of the ICD, with no loss of resolution:
+      each float field holds a broadcast value of at most 24 significant bits,
+      which a float keeps exactly. All times are GPS time (BDT plus 14 s, with
+      GPS week numbers), as in MSG_EPHEMERIS_BDS. The clock correction uses
+      the algorithm of section 7.5.2 with the parameters of Table 7-5. The
+      clock correction includes the group delay of the B3I signal. The group
+      delay parameters (section 7.6, Table 7-6) give the B1C and B2a signals
+      relative to B3I, with the sign as broadcast: a single-frequency user
+      corrects the satellite code phase offset t_SV by subtracting TGD_B2ap on
+      the B2a pilot component, and by subtracting TGD_B2ap and ISC_B2ad on the
+      B2a data component (equations 7-4 and 7-5). A single-frequency user of
+      the B1C pilot component subtracts TGD_B1Cp (BDS-SIS-ICD-B1C-1.0 section
+      7.6.2). This sign convention is not the same as for GPS. ISC_B1Cd is not
+      in this message: only B-CNAV1 carries it. The ionospheric parameters are
+      those of the BeiDou Global Ionospheric delay correction Model (BDGIM),
+      section 7.8 (Table 7-10).
+    seq:
+      - id: sid
+        doc: |
+          Satellite PRN and the signal that carried the message, for example
+          the B2a data component
+        type: gnss::gnss_signal
+      - id: t_msg
+        doc: |
+          Transmission time of the start of this message, in GPS time. The
+          message SOW times 3 s gives the start of this message in BDT
+          (section 7.3), thus t_msg is SOW times 3 s plus 14 s. Message type
+          30 has no week number, thus the week comes from the time of
+          reception; a result after the end of the week is in the next week.
+        type: gnss::gps_time_sec
+      - id: health
+        doc: |
+          Satellite health status (section 7.14, Table 7-22)
+        type: u1
+      - id: integrity
+        doc: |
+          Satellite integrity status flags of the B2a and B1C signals (section
+          7.15, Table 7-23)
+        type: u1
+      - id: sismai
+        doc: |
+          Signal in space monitoring accuracy index SISMAI, 0 to 15 (section
+          7.17)
+        type: u1
+      - id: toc
+        doc: |
+          Clock correction parameters reference time (section 7.5.1), in GPS
+          time. The week puts toc within half a week of t_msg.
+        type: gnss::gps_time_sec
+      - id: a0
+        doc: |
+          Satellite clock time bias correction coefficient
+        type: f4
+      - id: a1
+        doc: |
+          Satellite clock time drift correction coefficient
+        type: f4
+      - id: a2
+        doc: |
+          Satellite clock time drift rate correction coefficient
+        type: f4
+      - id: iodc
+        doc: |
+          Issue of data, clock, 0 to 1023 (section 7.4.2)
+        type: u2
+      - id: tgd_b2ap
+        doc: |
+          Group delay differential between the B2a pilot component and B3I
+        type: f4
+      - id: isc_b2ad
+        doc: |
+          Group delay differential between the B2a data and pilot components
+        type: f4
+      - id: tgd_b1cp
+        doc: |
+          Group delay differential between the B1C pilot component and B3I
+        type: f4
+      - id: gd_valid
+        doc: |
+          Validity of the group delay fields. A bit is 1 when the decoder
+          decoded the field and the value is usable. BDS-SIS-ICD-B2a-1.0
+          defines no broadcast value that marks a group delay as not
+          available, and a broadcast 0 is a valid value. When a bit is 0, the
+          field is 0.
+        type: u1
+      - id: alpha1
+        doc: |
+          BDGIM parameter alpha_1
+        type: f4
+      - id: alpha2
+        doc: |
+          BDGIM parameter alpha_2
+        type: f4
+      - id: alpha3
+        doc: |
+          BDGIM parameter alpha_3
+        type: f4
+      - id: alpha4
+        doc: |
+          BDGIM parameter alpha_4
+        type: f4
+      - id: alpha5
+        doc: |
+          BDGIM parameter alpha_5. The scale factor of the ICD for this
+          parameter is negative (-2^-3).
+        type: f4
+      - id: alpha6
+        doc: |
+          BDGIM parameter alpha_6
+        type: f4
+      - id: alpha7
+        doc: |
+          BDGIM parameter alpha_7
+        type: f4
+      - id: alpha8
+        doc: |
+          BDGIM parameter alpha_8
+        type: f4
+      - id: alpha9
+        doc: |
+          BDGIM parameter alpha_9
+        type: f4
+  
   almanac_common_content:
     seq:
       - id: sid

@@ -38,6 +38,7 @@
 //   const msgBaselineECEF = Convert.toMsgBaselineECEF(json);
 //   const msgBaselineHeading = Convert.toMsgBaselineHeading(json);
 //   const msgBaselineNED = Convert.toMsgBaselineNED(json);
+//   const msgBdsBcnav2Mt30 = Convert.toMsgBdsBcnav2Mt30(json);
 //   const msgBootloaderHandshakeReq = Convert.toMsgBootloaderHandshakeReq(json);
 //   const msgBootloaderHandshakeResp = Convert.toMsgBootloaderHandshakeResp(json);
 //   const msgBootloaderJumpToApp = Convert.toMsgBootloaderJumpToApp(json);
@@ -78,6 +79,7 @@
 //   const msgFlashReadResp = Convert.toMsgFlashReadResp(json);
 //   const msgFrontEndGain = Convert.toMsgFrontEndGain(json);
 //   const msgFwd = Convert.toMsgFwd(json);
+//   const msgGPSCnavMt30 = Convert.toMsgGPSCnavMt30(json);
 //   const msgGPSTime = Convert.toMsgGPSTime(json);
 //   const msgGPSTimeGnss = Convert.toMsgGPSTimeGnss(json);
 //   const msgGloBiases = Convert.toMsgGloBiases(json);
@@ -521,6 +523,14 @@ function msgBaselineNEDToJson(value) {
     return JSON.stringify(uncast(value, r("MsgBaselineNED")), null, 2);
 }
 
+function toMsgBdsBcnav2Mt30(json) {
+    return cast(JSON.parse(json), r("MsgBdsBcnav2Mt30"));
+}
+
+function msgBdsBcnav2Mt30ToJson(value) {
+    return JSON.stringify(uncast(value, r("MsgBdsBcnav2Mt30")), null, 2);
+}
+
 function toMsgBootloaderHandshakeReq(json) {
     return cast(JSON.parse(json), m("any"));
 }
@@ -839,6 +849,14 @@ function toMsgFwd(json) {
 
 function msgFwdToJson(value) {
     return JSON.stringify(uncast(value, r("MsgFwd")), null, 2);
+}
+
+function toMsgGPSCnavMt30(json) {
+    return cast(JSON.parse(json), r("MsgGPSCnavMt30"));
+}
+
+function msgGPSCnavMt30ToJson(value) {
+    return JSON.stringify(uncast(value, r("MsgGPSCnavMt30")), null, 2);
 }
 
 function toMsgGPSTime(json) {
@@ -2347,6 +2365,31 @@ const typeMap = {
         { json: "tow", js: "tow", typ: 0 },
         { json: "v_accuracy", js: "v_accuracy", typ: 0 },
     ], "any"),
+    "MsgBdsBcnav2Mt30": o([
+        { json: "a0", js: "a0", typ: 3.14 },
+        { json: "a1", js: "a1", typ: 3.14 },
+        { json: "a2", js: "a2", typ: 3.14 },
+        { json: "alpha1", js: "alpha1", typ: 3.14 },
+        { json: "alpha2", js: "alpha2", typ: 3.14 },
+        { json: "alpha3", js: "alpha3", typ: 3.14 },
+        { json: "alpha4", js: "alpha4", typ: 3.14 },
+        { json: "alpha5", js: "alpha5", typ: 3.14 },
+        { json: "alpha6", js: "alpha6", typ: 3.14 },
+        { json: "alpha7", js: "alpha7", typ: 3.14 },
+        { json: "alpha8", js: "alpha8", typ: 3.14 },
+        { json: "alpha9", js: "alpha9", typ: 3.14 },
+        { json: "gd_valid", js: "gd_valid", typ: 0 },
+        { json: "health", js: "health", typ: 0 },
+        { json: "integrity", js: "integrity", typ: 0 },
+        { json: "iodc", js: "iodc", typ: 0 },
+        { json: "isc_b2ad", js: "isc_b2ad", typ: 3.14 },
+        { json: "sid", js: "sid", typ: r("GnssSignal") },
+        { json: "sismai", js: "sismai", typ: 0 },
+        { json: "t_msg", js: "t_msg", typ: r("GpsTimeSEC") },
+        { json: "tgd_b1cp", js: "tgd_b1cp", typ: 3.14 },
+        { json: "tgd_b2ap", js: "tgd_b2ap", typ: 3.14 },
+        { json: "toc", js: "toc", typ: r("GpsTimeSEC") },
+    ], "any"),
     "MsgBootloaderHandshakeResp": o([
         { json: "flags", js: "flags", typ: 0 },
         { json: "version", js: "version", typ: "" },
@@ -2642,6 +2685,33 @@ const typeMap = {
         { json: "fwd_payload", js: "fwd_payload", typ: a(0) },
         { json: "protocol", js: "protocol", typ: 0 },
         { json: "source", js: "source", typ: 0 },
+    ], "any"),
+    "MsgGPSCnavMt30": o([
+        { json: "af0", js: "af0", typ: 3.14 },
+        { json: "af1", js: "af1", typ: 3.14 },
+        { json: "af2", js: "af2", typ: 3.14 },
+        { json: "alpha0", js: "alpha0", typ: 3.14 },
+        { json: "alpha1", js: "alpha1", typ: 3.14 },
+        { json: "alpha2", js: "alpha2", typ: 3.14 },
+        { json: "alpha3", js: "alpha3", typ: 3.14 },
+        { json: "beta0", js: "beta0", typ: 3.14 },
+        { json: "beta1", js: "beta1", typ: 3.14 },
+        { json: "beta2", js: "beta2", typ: 3.14 },
+        { json: "beta3", js: "beta3", typ: 3.14 },
+        { json: "flags", js: "flags", typ: 0 },
+        { json: "gd_valid", js: "gd_valid", typ: 0 },
+        { json: "isc_l1ca", js: "isc_l1ca", typ: 3.14 },
+        { json: "isc_l2c", js: "isc_l2c", typ: 3.14 },
+        { json: "isc_l5i5", js: "isc_l5i5", typ: 3.14 },
+        { json: "isc_l5q5", js: "isc_l5q5", typ: 3.14 },
+        { json: "sid", js: "sid", typ: r("GnssSignal") },
+        { json: "t_msg", js: "t_msg", typ: r("GpsTimeSEC") },
+        { json: "tgd", js: "tgd", typ: 3.14 },
+        { json: "toc", js: "toc", typ: r("GpsTimeSEC") },
+        { json: "top", js: "top", typ: r("GpsTimeSEC") },
+        { json: "ura_ned0", js: "ura_ned0", typ: 0 },
+        { json: "ura_ned1", js: "ura_ned1", typ: 0 },
+        { json: "ura_ned2", js: "ura_ned2", typ: 0 },
     ], "any"),
     "MsgGPSTime": o([
         { json: "flags", js: "flags", typ: 0 },
@@ -3866,6 +3936,8 @@ module.exports = {
     "toMsgBaselineHeading": toMsgBaselineHeading,
     "msgBaselineNEDToJson": msgBaselineNEDToJson,
     "toMsgBaselineNED": toMsgBaselineNED,
+    "msgBdsBcnav2Mt30ToJson": msgBdsBcnav2Mt30ToJson,
+    "toMsgBdsBcnav2Mt30": toMsgBdsBcnav2Mt30,
     "msgBootloaderHandshakeReqToJson": msgBootloaderHandshakeReqToJson,
     "toMsgBootloaderHandshakeReq": toMsgBootloaderHandshakeReq,
     "msgBootloaderHandshakeRespToJson": msgBootloaderHandshakeRespToJson,
@@ -3946,6 +4018,8 @@ module.exports = {
     "toMsgFrontEndGain": toMsgFrontEndGain,
     "msgFwdToJson": msgFwdToJson,
     "toMsgFwd": toMsgFwd,
+    "msgGPSCnavMt30ToJson": msgGPSCnavMt30ToJson,
+    "toMsgGPSCnavMt30": toMsgGPSCnavMt30,
     "msgGPSTimeToJson": msgGPSTimeToJson,
     "toMsgGPSTime": toMsgGPSTime,
     "msgGPSTimeGnssToJson": msgGPSTimeGnssToJson,

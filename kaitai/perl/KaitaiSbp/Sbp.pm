@@ -110,6 +110,8 @@ our $MSG_IDS_MSG_GROUP_DELAY = 148;
 our $MSG_IDS_MSG_EPHEMERIS_GAL_DEP_A = 149;
 our $MSG_IDS_MSG_GNSS_CAPB = 150;
 our $MSG_IDS_MSG_SV_AZ_EL = 151;
+our $MSG_IDS_MSG_GPS_CNAV_MT30 = 152;
+our $MSG_IDS_MSG_BDS_BCNAV2_MT30 = 154;
 our $MSG_IDS_MSG_SETTINGS_WRITE = 160;
 our $MSG_IDS_MSG_SETTINGS_SAVE = 161;
 our $MSG_IDS_MSG_SETTINGS_READ_BY_INDEX_REQ = 162;
@@ -1040,6 +1042,11 @@ sub _read {
         my $io__raw_payload = IO::KaitaiStruct::Stream->new($self->{_raw_payload});
         $self->{payload} = Observation::MsgGloBiases->new($io__raw_payload, $self, $self->{_root});
     }
+    elsif ($_on == 152) {
+        $self->{_raw_payload} = $self->{_io}->read_bytes($self->length());
+        my $io__raw_payload = IO::KaitaiStruct::Stream->new($self->{_raw_payload});
+        $self->{payload} = Observation::MsgGpsCnavMt30->new($io__raw_payload, $self, $self->{_root});
+    }
     elsif ($_on == 3025) {
         $self->{_raw_payload} = $self->{_io}->read_bytes($self->length());
         my $io__raw_payload = IO::KaitaiStruct::Stream->new($self->{_raw_payload});
@@ -1554,6 +1561,11 @@ sub _read {
         $self->{_raw_payload} = $self->{_io}->read_bytes($self->length());
         my $io__raw_payload = IO::KaitaiStruct::Stream->new($self->{_raw_payload});
         $self->{payload} = Bootload::MsgNapDeviceDnaReq->new($io__raw_payload, $self, $self->{_root});
+    }
+    elsif ($_on == 154) {
+        $self->{_raw_payload} = $self->{_io}->read_bytes($self->length());
+        my $io__raw_payload = IO::KaitaiStruct::Stream->new($self->{_raw_payload});
+        $self->{payload} = Observation::MsgBdsBcnav2Mt30->new($io__raw_payload, $self, $self->{_root});
     }
     elsif ($_on == 3002) {
         $self->{_raw_payload} = $self->{_io}->read_bytes($self->length());

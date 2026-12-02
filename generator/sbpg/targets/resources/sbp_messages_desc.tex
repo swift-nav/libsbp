@@ -65,7 +65,7 @@
   ((*- endif *))
   \centering
   ((*- for bf in f.bitfields *))
-  \regfieldb{(((bf['desc'])))((* if 'vals' in bf *)) (\autoref{tab:(((m.name)))_(((f.name|nobrackets)))(((bf['range'])))})((* endif *))}{(((bf['len'])))}{(((bf['lsb'])))}
+  \regfieldb{(((bf['desc']|string|escape_tex)))((* if 'vals' in bf *)) (\autoref{tab:(((m.name)))_(((f.name|nobrackets)))(((bf['range'])))})((* endif *))}{(((bf['len'])))}{(((bf['lsb'])))}
   ((*- endfor *))
   \captionof{field}{(((f.desc|escape_tex))) (\texttt{(((f.name|removearray|escape_tex)))})}
   \label{fld:(((m.name)))_(((f.name|nobrackets)))}
@@ -87,7 +87,7 @@
       ((*- endfor *))
       \bottomrule
     \end{tabular}
-    \caption{(((bf['desc']))) values (\texttt{(((f.name|removearray|escape_tex)))[(((bf['range'])))]})}
+    \caption{(((bf['desc']|string|escape_tex))) values (\texttt{(((f.name|removearray|escape_tex)))[(((bf['range'])))]})}
     \label{tab:(((m.name)))_(((f.name|nobrackets)))(((bf['range'])))}
 
   ((*- if not loop.last *))
@@ -155,7 +155,7 @@
   ((*- endif *))
   \centering
   ((*- for bf in f.bitfields *))
-  \regfieldb{(((bf['desc'])))((* if 'vals' in bf *)) (\autoref{tab:(((m.name)))_(((f.name|nobrackets)))(((bf['range'])))})((* endif *))}{(((bf['len'])))}{(((bf['lsb'])))}
+  \regfieldb{(((bf['desc']|string|escape_tex)))((* if 'vals' in bf *)) (\autoref{tab:(((m.name)))_(((f.name|nobrackets)))(((bf['range'])))})((* endif *))}{(((bf['len'])))}{(((bf['lsb'])))}
   ((*- endfor *))
   \captionof{field}{(((f.desc|escape_tex))) (\texttt{(((f.name|removearray|escape_tex)))})}
   \label{fld:(((m.name)))_(((f.name|nobrackets)))}
@@ -177,7 +177,7 @@
       ((*- endfor *))
       \bottomrule
     \end{tabular}
-    \caption{(((bf['desc']))) values (\texttt{(((f.name|removearray|escape_tex)))[(((bf['range'])))]})}
+    \caption{(((bf['desc']|string|escape_tex))) values (\texttt{(((f.name|removearray|escape_tex)))[(((bf['range'])))]})}
     \label{tab:(((m.name)))_(((f.name|nobrackets)))(((bf['range'])))}
 
   ((*- if not loop.last *))
