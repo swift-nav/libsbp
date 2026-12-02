@@ -20,8 +20,6 @@ BEGIN {
 }
 
 use JSON::XS;
-use Digest::CRC qw(crc);
-use KaitaiSbp::Table;
 use KaitaiSbp::ParseUtils;
 
 
@@ -30,31 +28,9 @@ sub sbp2json($) {
 
     my $json = JSON::XS->new->convert_blessed;
 
-    my $stream = BufferedKaitaiStream->new($fd, &BufferedKaitaiStream::SBP_HEADER_LEN + 256 + 2); # header + max message + CRC
+    my $stream = BufferedKaitaiStream->new($fd, ParseUtils::SBP_MAX_FRAME_LEN);
 
-    while(1) {
-        $stream->fill_buffer();
-
-        my $msg = eval { Table::SbpMessage->new($stream) };
-
-        if(!defined($msg)) {
-            if($stream->is_eof()) {
-                last;
-            } else {
-                $stream->seek(1);
-                next;
-            }
-        }
-
-        my $crc_read = $msg->crc();
-        my $crc_expected = crc($stream->get_crc_bytes($msg->length()), 16, 0, 0, 0, 0x1021, 0, 0);
-        if($crc_read != $crc_expected) {
-            print STDERR "Bad CRC: $crc_read vs $crc_expected\n";
-            $stream->seek(1);
-            next;
-        }
-
-        $msg = ParseUtils::get_flattened_msg($msg);
+    while(defined(my $msg = ParseUtils::next_message($stream))) {
         print $json->encode($msg), "\n";
     }
 }

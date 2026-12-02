@@ -1,15 +1,19 @@
 # helper methods for parsing SBP input using the Kaitai Struct python bindings
 # and producing sbp2json-style output
 
-from kaitaistruct import KaitaiStream, KaitaiStructError
-from .table import SbpMessage
+from kaitaistruct import KaitaiStream, KaitaiStruct, KaitaiStructError
+from .table import SbpMessage, TABLE
 import binascii
+import struct
 import sys
 import base64
-from io import SEEK_SET, SEEK_CUR, SEEK_END
+from io import BytesIO, SEEK_SET, SEEK_CUR, SEEK_END
 
 
+SBP_PREAMBLE = 0x55
 SBP_HEADER_LEN = 6
+SBP_CRC_LEN = 2
+SBP_MAX_FRAME_LEN = SBP_HEADER_LEN + 255 + SBP_CRC_LEN
 
 
 # wrapper object which allows KaitaiStream to be used with a simple byte array
@@ -59,19 +63,23 @@ class BufferKaitaiStream(KaitaiStream):
 # which do not support seeking
 class BufferedFileKaitaiStream(BufferKaitaiStream):
     def __init__(self, fp, max_buf_size):
-        super().__init__(fp.read(max_buf_size))
+        super().__init__()
 
         self.fp = fp
         self.max_buf_size = max_buf_size
+        self.input_ended = False
+        self.fill_buffer()
 
 
-    # try to read more data so that buffer size is 'max_buf_size'
+    # discard the bytes before the current position, then read until the
+    # buffer holds 'max_buf_size' bytes or the input ends
     def fill_buffer(self):
-        pos = self._io.pos
-        space = self.max_buf_size - len(self._io.buf) + pos
-        buf = self._io.buf[pos:]
-        if space > 0:
-            buf += self.fp.read(space)
+        buf = self._io.buf[self._io.pos:]
+        while len(buf) < self.max_buf_size and not self.input_ended:
+            data = self.fp.read(self.max_buf_size - len(buf))
+            if not data:
+                self.input_ended = True
+            buf += data
 
         self.set_buffer(buf)
 
@@ -83,6 +91,19 @@ class BufferedFileKaitaiStream(BufferKaitaiStream):
 # for JSON serialisation
 def serialise(obj):
     return {k: v for k, v in obj.__dict__.items() if not k.startswith("_")}
+
+
+# SBP message with an undecoded payload: a message of a type that the table
+# does not hold, or a payload that does not decode as its message type. It
+# has the structure of sbp2json output for such a message.
+class RawMessage(KaitaiStruct):
+    def __init__(self, frame):
+        payload = frame[SBP_HEADER_LEN:-SBP_CRC_LEN]
+        super().__init__(KaitaiStream(BytesIO(payload)))
+        self.preamble = frame[0]
+        self.msg_type, self.sender, self.length = struct.unpack_from("<HHB", frame, 1)
+        self.payload = base64.standard_b64encode(payload).decode('ascii')
+        self.crc, = struct.unpack_from("<H", frame, len(frame) - SBP_CRC_LEN)
 
 
 # convert KaitaiStruct object to have similar structure to sbp2json output
@@ -98,35 +119,59 @@ def get_flattened_msg(obj):
     return obj.payload
 
 
+# return the length of the SBP frame at the start of 'buf', or None if 'buf'
+# does not start with a complete frame with a correct CRC
+def get_frame_len(buf):
+    if len(buf) < SBP_HEADER_LEN or buf[0] != SBP_PREAMBLE:
+        return None
+    payload_len = buf[SBP_HEADER_LEN - 1]
+    frame_len = SBP_HEADER_LEN + payload_len + SBP_CRC_LEN
+    if len(buf) < frame_len:
+        return None
+    crc_read, = struct.unpack_from("<H", buf, SBP_HEADER_LEN + payload_len)
+    crc_expected = binascii.crc_hqx(buf[1:SBP_HEADER_LEN + payload_len], 0)
+    if crc_read != crc_expected:
+        sys.stderr.write("Bad CRC: {} vs {}\n".format(crc_read, crc_expected))
+        return None
+    return frame_len
+
+
+# decode 'frame', the SBP frame at the start of 'stream'
+def decode_frame(stream, frame):
+    msg_type, = struct.unpack_from("<H", frame, 1)
+    if msg_type in TABLE:
+        try:
+            return get_flattened_msg(SbpMessage(stream))
+        except (KaitaiStructError, UnicodeDecodeError, EOFError):
+            pass
+    return RawMessage(frame)
+
+
 # generator to produce SBP messages from a file object
+#
+# A message is returned only for a complete frame with a correct CRC. When a
+# candidate frame fails the CRC check, or the input ends inside it, the search
+# for the next preamble resumes at the byte after its preamble. A frame of a
+# message type that the table does not hold, or with a payload that does not
+# decode, is returned as a RawMessage.
 def iter_messages(fp):
-    stream = BufferedFileKaitaiStream(fp, SBP_HEADER_LEN + 256 + 2) # header + max message + CRC
+    # fill_buffer() keeps SBP_MAX_FRAME_LEN bytes in the buffer until the
+    # input ends, so a candidate frame that runs past the end of the buffer is
+    # cut off by the end of the input
+    stream = BufferedFileKaitaiStream(fp, SBP_MAX_FRAME_LEN)
 
     while True:
-        obj = None
         stream.fill_buffer()
-        try:
-            obj = SbpMessage(stream)
-        except (KaitaiStructError, UnicodeDecodeError):
-            stream.seek(1)
-            continue
-        except EOFError:
-            # end of substream or end of file
-            pass
+        buf = stream._io.buf
+        if len(buf) == 0:
+            break
 
-        if obj is None:
-            if stream.is_eof():
-                break
-            else:
-                stream.seek(1)
-                continue
-
-        # check CRC
-        crc_read = obj.crc
-        crc_expected = binascii.crc_hqx(stream.get_crc_bytes(obj.length), 0)
-        if crc_read != crc_expected:
-            sys.stderr.write("Bad CRC: {} vs {}\n".format(crc_read, crc_expected))
+        frame_len = get_frame_len(buf)
+        if frame_len is None:
             stream.seek(1)
             continue
 
-        yield get_flattened_msg(obj)
+        frame = buf[:frame_len]
+        msg = decode_frame(stream, frame)
+        stream.seek(frame_len)
+        yield msg

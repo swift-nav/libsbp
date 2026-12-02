@@ -1,10 +1,9 @@
 # Utilities for tests cases for the python version of the Kaitai Struct SBP parser
 
 import kaitai_sbp.table as table_kaitai
-from kaitai_sbp.parse_utils import iter_messages as get_next_msg_kaitai, get_flattened_msg, BufferKaitaiStream
+from kaitai_sbp.parse_utils import iter_messages as get_next_msg_kaitai, get_flattened_msg, BufferKaitaiStream, RawMessage
 from generator.sbpg.targets.common import snake_case, snake_case_keys, decode_json
 from kaitaistruct import KaitaiStream, KaitaiStruct
-import sys
 import base64
 import sbp.msg as msg_construct
 import sbp.table as table_construct
@@ -36,10 +35,7 @@ def get_next_msg_construct(fileobj):
         payload = buf[SBP_HEADER_LEN:SBP_HEADER_LEN + payload_len]
         msg = msg_construct.SBP(msg_type, sender, payload_len, payload, crc_read)
 
-        if msg_type not in table_construct._SBP_TABLE:
-            sys.stderr.write("Skipping unknown message type: {}\n".format(msg_type))
-            continue
-
+        # a message of an unknown type stays an undecoded SBP message
         msg = table_construct.dispatch(msg)
         yield msg.to_json_dict()
 
@@ -51,7 +47,7 @@ def get_next_msg_hybrid1(fileobj):
     for msg_type, sender, payload_len, buf, crc_read in parse_file_construct(fileobj):
 
         if msg_type not in table_kaitai.TABLE:
-            sys.stderr.write("Skipping unknown message type: {}\n".format(msg_type))
+            yield RawMessage(bytes(buf))
             continue
 
         stream.set_buffer(bytes(buf))
@@ -69,7 +65,7 @@ def get_next_msg_hybrid2(fileobj):
     for msg_type, sender, payload_len, buf, crc_read in parse_file_construct(fileobj):
 
         if msg_type not in table_kaitai.TABLE:
-            sys.stderr.write("Skipping unknown message type: {}\n".format(msg_type))
+            yield RawMessage(bytes(buf))
             continue
 
         payload = buf[SBP_HEADER_LEN:SBP_HEADER_LEN + payload_len]
@@ -87,7 +83,7 @@ def get_next_msg_hybrid3(fileobj):
     for msg_type, sender, payload_len, buf, crc_read in parse_file_construct(fileobj):
 
         if msg_type not in table_kaitai.TABLE:
-            sys.stderr.write("Skipping unknown message type: {}\n".format(msg_type))
+            yield RawMessage(bytes(buf))
             continue
 
         # we can construct a kaitai object directly from the payload, but this
