@@ -13,6 +13,21 @@ build --features=external_include_paths
 # Suppress deprecation warnings from external dependencies
 build --per_file_copt="external/.*@-Wno-deprecated-declarations"
 
+# Release build configuration of the Rust tools, close to the cargo release
+# profile (fat LTO, one codegen unit) with stripped symbols. The release
+# workflow also sets --//bazel:release_version.
+common:release -c opt
+common:release --@rules_rust//rust/settings:lto=fat
+common:release --@rules_rust//rust/settings:extra_rustc_flag=-Ccodegen-units=1
+common:release --@rules_rust//rust/settings:extra_rustc_flag=-Cstrip=symbols
+
+# Linux release targets: static musl binaries. The hermetic llvm toolchain
+# cross-compiles both of them from Linux and macOS hosts.
+common:musl_x86_64 --platforms=@rules_rs//rs/platforms:x86_64-unknown-linux-musl
+common:musl_x86_64 --platform_suffix=musl_x86_64
+common:musl_aarch64 --platforms=@rules_rs//rs/platforms:aarch64-unknown-linux-musl
+common:musl_aarch64 --platform_suffix=musl_aarch64
+
 # Shared sanitizer configuration
 common:sanitize -c dbg
 common:sanitize --cxxopt=-g3
