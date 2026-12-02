@@ -46,18 +46,18 @@ JSON2JSON = {
 
 # How much faster Rust should be than other implementations
 RATIOS_SBP2JSON = {
-    "haskell": 4.02,
-    "python": 18.7,
-    "kaitai_python": 5.00,
-    "kaitai_perl": 24.05,
+    "haskell": 5.02,
+    "python": 42.3,
+    "kaitai_python": 10.6,
+    "kaitai_perl": 61.2,
 }
 
 RATIOS_JSON2SBP = {
-    "haskell": 2.05,
+    "haskell": 3.96,
 }
 
 RATIOS_JSON2JSON = {
-    "haskell": 3.12,
+    "haskell": 5.47,
 }
 
 FAILED = [False]
