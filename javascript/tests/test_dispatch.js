@@ -110,12 +110,8 @@ describe('dispatcher', function () {
     };
     dispatch(rs, dispatchee.bind(ctx));
     rs.on("close", function () {
-      // the resume logic in dispatch uses setTimeout
-      // See https://swift-nav.atlassian.net/browse/DEVINFRA-507
-      setTimeout(function () {
-        assert.equal(ctx.validMessages, 1);
-        done();
-      }, 1);
+      assert.equal(ctx.validMessages, 1);
+      done();
     });
   });
 

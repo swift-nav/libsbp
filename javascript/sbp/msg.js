@@ -184,16 +184,24 @@ module.exports = {
   },
   /**
    * Look for the beginning of a framed message in a stream, and parse it until the end. Verify
-   *  that the CRC matches the message. If the framed message is good, invoke callback. Otherwise throw message away.
+   *  that the CRC matches the message. If the framed message is good, invoke callback.
    *  Repeats until the stream has ended.
+   *
+   * A frame is good if its preamble, header, payload and CRC are complete and the CRC is correct.
+   *  If a candidate frame fails the CRC check, the search for the next preamble resumes at the
+   *  byte after its preamble, so good frames inside its declared length are found. When the
+   *  stream ends, a candidate frame that is cut off fails in the same way. Bytes outside good
+   *  frames are dropped. The callback is invoked for every good frame as soon as its bytes arrive.
    *
    * Callback will be called with valid framed messages. Will not currently be called with errors.
    *
-   * This corresponds to the logic in `framer.py`.
+   * This corresponds to the logic in `iter_messages_buffered` in `sbp2json.py`, plus the rule for
+   *  the end of the stream.
    *
    * @param {Stream} stream - A Readable stream of bytes.
    * @param {function|Array|number} [messageWhitelist]: An optional parameter that will filter
-   *   messages. Filtered messages will not be fully decoded, improving performance. Whitelist
+   *   messages. Frames that the whitelist rejects get the same checks as other frames, but are
+   *   not decoded or passed to the callback, improving performance. Whitelist
    *   can be an array of message types, a numeric mask that will be applied to the message type,
    *   or a function that takes the message type and returns a boolean.
    * @param {function} callback: a callback function invoked when a framed message is found and decoded in the stream.
@@ -215,104 +223,105 @@ module.exports = {
       throw ParameterValidationError('dispatch: messageWhitelist must be function, number, or array');
     }
 
+    // Set when the stream has ended. A candidate frame that is cut off then fails like a frame
+    // with a bad CRC.
+    var ended = false;
+
+    // Return the error for a candidate frame that runs past the end of the buffer. At the end of
+    // the stream, remove its preamble so that the search resumes at the next byte.
+    var incomplete = function (preamblePos) {
+      if (!ended) {
+        return new BufferTooShortError();
+      }
+      streamBuffer = streamBuffer.slice(preamblePos+1);
+      return new BufferCorruptError();
+    };
+
     var getFramedMessage = function () {
       var headerBuf, payloadBuf;
-      var preamble, msgType, length, crc;
+      var msgType, length, crc;
       var payloadCrc;
 
-      // Find preamble byte
-      var preamblePos;
-      for (preamblePos = 0; preamblePos < streamBuffer.length; preamblePos++) {
-        preamble = streamBuffer.readUInt8(preamblePos);
-        if (preamble == SBP_PREAMBLE) {
-          break;
-        }
-      }
-      if (preamble != SBP_PREAMBLE) {
+      // Find preamble byte. The bytes before it are not part of a frame.
+      var preamblePos = streamBuffer.indexOf(SBP_PREAMBLE);
+      if (preamblePos === -1) {
+        streamBuffer = Buffer.alloc(0);
         throw new BufferTooShortError();
       }
 
       // Get msg_type, sender, length next
       if (preamblePos+6 > streamBuffer.length) {
-        throw new BufferTooShortError();
+        throw incomplete(preamblePos);
       }
       headerBuf = streamBuffer.slice(preamblePos+1, preamblePos+6);
       msgType = streamBuffer.readUInt16LE(preamblePos+1);
       _ = streamBuffer.readUInt16LE(preamblePos+3);
       length = streamBuffer.readUInt8(preamblePos+5);
 
-      // Don't continue if message isn't whitelisted...
-      var whitelistedArray = messageWhitelist && Array.isArray(messageWhitelist) && messageWhitelist.indexOf(msgType) !== -1;
-      var whitelistedMask = messageWhitelist && typeof messageWhitelist === 'number' && (messageWhitelist & msgType);
-      var whitelistedFn = messageWhitelist && typeof messageWhitelist === 'function' && messageWhitelist(msgType);
-      if (messageWhitelist && !(whitelistedArray || whitelistedMask || whitelistedFn)) {
-        streamBuffer = streamBuffer.slice(preamblePos+6+length+2);
-        return null;
-      }
-
       // Get full payload
       // First, check payload length + CRC
       if (preamblePos+8+length > streamBuffer.length) {
-        throw new BufferTooShortError();
+        throw incomplete(preamblePos);
       }
       payloadBuf = streamBuffer.slice(preamblePos+6, preamblePos+6+length);
       payloadCrc = crc16(payloadBuf, crc16(headerBuf));
 
       // Finally, get and verify CRC
       crc = streamBuffer.readUInt16LE(preamblePos+6+length);
-
-      // Pull out full buffer
-      var fullBuffer = streamBuffer.slice(preamblePos, preamblePos+6+length+2);
-
-      // If the CRC looks correct, decode the full payload
-      if (crc === payloadCrc) {
-        // remove this chunk from the stream buffer
-        streamBuffer = streamBuffer.slice(preamblePos+6+length+2);
-
-        return [module.exports.decode(fullBuffer), fullBuffer];
-      } else {
+      if (crc !== payloadCrc) {
         // remove bad preamble from the stream buffer
         streamBuffer = streamBuffer.slice(preamblePos+1);
 
         throw new BufferCorruptError();
       }
+
+      // Pull out full buffer, and remove this chunk from the stream buffer
+      var fullBuffer = streamBuffer.slice(preamblePos, preamblePos+6+length+2);
+      streamBuffer = streamBuffer.slice(preamblePos+6+length+2);
+
+      // Don't decode the message if it isn't whitelisted
+      var whitelistedArray = messageWhitelist && Array.isArray(messageWhitelist) && messageWhitelist.indexOf(msgType) !== -1;
+      var whitelistedMask = messageWhitelist && typeof messageWhitelist === 'number' && (messageWhitelist & msgType);
+      var whitelistedFn = messageWhitelist && typeof messageWhitelist === 'function' && messageWhitelist(msgType);
+      if (messageWhitelist && !(whitelistedArray || whitelistedMask || whitelistedFn)) {
+        return null;
+      }
+
+      return [module.exports.decode(fullBuffer), fullBuffer];
     };
 
-    var processData = function (data) {
-      stream.pause();
-      try {
-        streamBuffer = Buffer.concat([streamBuffer, data]);
-        if (streamBuffer.length < 2) {
-          return;
-        }
-        var pair = getFramedMessage();
-
-        // pair may have been filtered and not fully decoded
-        if (pair === null) {
-          return;
-        }
-
-        var framedMessage = pair[0];
-        var fullBuffer = pair[1];
-
-        callback(null, framedMessage, fullBuffer);
-      } catch (e) {
-        if (!(e instanceof BufferTooShortError || e instanceof BufferCorruptError)) {
+    // Invoke the callback for every complete frame in the stream buffer, in order.
+    var processBuffer = function () {
+      while (true) {
+        var pair;
+        try {
+          pair = getFramedMessage();
+        } catch (e) {
+          if (e instanceof BufferCorruptError) {
+            continue;
+          }
+          if (e instanceof BufferTooShortError) {
+            return;
+          }
           throw e;
         }
-      } finally {
-        stream.resume();
 
-        // If there's more in the stream, try again immediately
-        if (streamBuffer.length > 0) {
-          setTimeout(function () {
-            processData(new Buffer(0));
-          }, 0);
+        // pair may have been filtered and not fully decoded
+        if (pair !== null) {
+          callback(null, pair[0], pair[1]);
         }
       }
     };
 
-    stream.on('data', processData);
+    stream.on('data', function (data) {
+      streamBuffer = Buffer.concat([streamBuffer, data]);
+      processBuffer();
+    });
+
+    stream.on('end', function () {
+      ended = true;
+      processBuffer();
+    });
   }
 };
 
