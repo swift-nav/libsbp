@@ -64,6 +64,10 @@ impl SbpMessage for Unknown {
 }
 
 impl WireFormat for Unknown {
+    /// The payload can be empty. The default, the size of the struct in memory, would reject
+    /// short payloads.
+    const MIN_LEN: usize = 0;
+
     fn len(&self) -> usize {
         self.payload.len()
     }

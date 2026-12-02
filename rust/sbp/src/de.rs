@@ -997,6 +997,24 @@ mod tests {
         assert_frames(&[0x01, 0x02, PREAMBLE, 0x03, 0x04], &[]);
     }
 
+    /// Valid frames of an unknown message type are returned like any other, whatever the length
+    /// of their payload.
+    #[test]
+    fn test_framing_unknown_type() {
+        let frames: Vec<_> = [0, 1, 31, 32, 255]
+            .into_iter()
+            .map(|len| {
+                let msg = crate::messages::unknown::Unknown {
+                    msg_id: Some(0xFEFD),
+                    sender_id: Some(0x42),
+                    payload: vec![0x07; len],
+                };
+                crate::to_vec(&msg).unwrap()
+            })
+            .collect();
+        assert_frames(&frames.concat(), &frames);
+    }
+
     /// A candidate with a wrong CRC gives one `CrcError` item from `Framer`, and the frames
     /// that follow are returned.
     #[test]
