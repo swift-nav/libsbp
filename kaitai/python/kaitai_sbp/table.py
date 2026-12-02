@@ -187,6 +187,8 @@ TABLE = {
     146: Observation.MsgGroupDelayDepA,
     147: Observation.MsgGroupDelayDepB,
     148: Observation.MsgGroupDelay,
+    152: Observation.MsgGpsCnavMt30,
+    154: Observation.MsgBdsBcnav2Mt30,
     112: Observation.MsgAlmanacGpsDep,
     114: Observation.MsgAlmanacGps,
     113: Observation.MsgAlmanacGloDep,

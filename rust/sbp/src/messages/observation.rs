@@ -29,6 +29,7 @@ pub use msg_almanac_gps::MsgAlmanacGps;
 pub use msg_almanac_gps_dep::MsgAlmanacGpsDep;
 pub use msg_base_pos_ecef::MsgBasePosEcef;
 pub use msg_base_pos_llh::MsgBasePosLlh;
+pub use msg_bds_bcnav2_mt30::MsgBdsBcnav2Mt30;
 pub use msg_ephemeris_bds::MsgEphemerisBds;
 pub use msg_ephemeris_dep_a::MsgEphemerisDepA;
 pub use msg_ephemeris_dep_b::MsgEphemerisDepB;
@@ -50,6 +51,7 @@ pub use msg_ephemeris_sbas_dep_a::MsgEphemerisSbasDepA;
 pub use msg_ephemeris_sbas_dep_b::MsgEphemerisSbasDepB;
 pub use msg_glo_biases::MsgGloBiases;
 pub use msg_gnss_capb::MsgGnssCapb;
+pub use msg_gps_cnav_mt30::MsgGpsCnavMt30;
 pub use msg_group_delay::MsgGroupDelay;
 pub use msg_group_delay_dep_a::MsgGroupDelayDepA;
 pub use msg_group_delay_dep_b::MsgGroupDelayDepB;
@@ -1428,6 +1430,725 @@ pub mod msg_base_pos_llh {
                 lat: WireFormat::parse_unchecked(buf),
                 lon: WireFormat::parse_unchecked(buf),
                 height: WireFormat::parse_unchecked(buf),
+            }
+        }
+    }
+}
+
+pub mod msg_bds_bcnav2_mt30 {
+    #![allow(unused_imports)]
+
+    use super::*;
+    use crate::messages::gnss::*;
+    use crate::messages::lib::*;
+
+    /// BDS B-CNAV2 message type 30 (clock, group delay and ionosphere)
+    ///
+    /// The decoded content of one BeiDou B-CNAV2 message of type 30, broadcast on
+    /// the B2a data component (BDS-SIS-ICD-B2a-1.0 Figure 6-5). A decoder sends
+    /// one message for each type 30 message that it receives, with no data from
+    /// other message types. Each value is the broadcast value multiplied by the
+    /// scale factor of the ICD, with no loss of resolution: each float field
+    /// holds a broadcast value of at most 24 significant bits, which a float
+    /// keeps exactly. All times are GPS time (BDT plus 14 s, with GPS week
+    /// numbers), as in MSG_EPHEMERIS_BDS. The clock correction uses the algorithm
+    /// of section 7.5.2 with the parameters of Table 7-5. The clock correction
+    /// includes the group delay of the B3I signal. The group delay parameters
+    /// (section 7.6, Table 7-6) give the B1C and B2a signals relative to B3I,
+    /// with the sign as broadcast: a single-frequency user corrects the satellite
+    /// code phase offset t_SV by subtracting TGD_B2ap on the B2a pilot component,
+    /// and by subtracting TGD_B2ap and ISC_B2ad on the B2a data component
+    /// (equations 7-4 and 7-5). A single-frequency user of the B1C pilot
+    /// component subtracts TGD_B1Cp (BDS-SIS-ICD-B1C-1.0 section 7.6.2). This
+    /// sign convention is not the same as for GPS. ISC_B1Cd is not in this
+    /// message: only B-CNAV1 carries it. The ionospheric parameters are those of
+    /// the BeiDou Global Ionospheric delay correction Model (BDGIM), section 7.8
+    /// (Table 7-10).
+    ///
+    #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+    #[allow(clippy::derive_partial_eq_without_eq)]
+    #[derive(Debug, PartialEq, Clone)]
+    pub struct MsgBdsBcnav2Mt30 {
+        /// The message sender_id
+        #[cfg_attr(feature = "serde", serde(skip_serializing, alias = "sender"))]
+        pub sender_id: Option<u16>,
+        /// Satellite PRN and the signal that carried the message, for example the
+        /// B2a data component
+        #[cfg_attr(feature = "serde", serde(rename = "sid"))]
+        pub sid: GnssSignal,
+        /// Transmission time of the start of this message, in GPS time. The message
+        /// SOW times 3 s gives the start of this message in BDT (section 7.3), thus
+        /// t_msg is SOW times 3 s plus 14 s. Message type 30 has no week number,
+        /// thus the week comes from the time of reception; a result after the end
+        /// of the week is in the next week.
+        #[cfg_attr(feature = "serde", serde(rename = "t_msg"))]
+        pub t_msg: GpsTimeSec,
+        /// Satellite health status (section 7.14, Table 7-22)
+        #[cfg_attr(feature = "serde", serde(rename = "health"))]
+        pub health: u8,
+        /// Satellite integrity status flags of the B2a and B1C signals (section
+        /// 7.15, Table 7-23)
+        #[cfg_attr(feature = "serde", serde(rename = "integrity"))]
+        pub integrity: u8,
+        /// Signal in space monitoring accuracy index SISMAI, 0 to 15 (section 7.17)
+        #[cfg_attr(feature = "serde", serde(rename = "sismai"))]
+        pub sismai: u8,
+        /// Clock correction parameters reference time (section 7.5.1), in GPS time.
+        /// The week puts toc within half a week of t_msg.
+        #[cfg_attr(feature = "serde", serde(rename = "toc"))]
+        pub toc: GpsTimeSec,
+        /// Satellite clock time bias correction coefficient
+        #[cfg_attr(feature = "serde", serde(rename = "a0"))]
+        pub a0: f32,
+        /// Satellite clock time drift correction coefficient
+        #[cfg_attr(feature = "serde", serde(rename = "a1"))]
+        pub a1: f32,
+        /// Satellite clock time drift rate correction coefficient
+        #[cfg_attr(feature = "serde", serde(rename = "a2"))]
+        pub a2: f32,
+        /// Issue of data, clock, 0 to 1023 (section 7.4.2)
+        #[cfg_attr(feature = "serde", serde(rename = "iodc"))]
+        pub iodc: u16,
+        /// Group delay differential between the B2a pilot component and B3I
+        #[cfg_attr(feature = "serde", serde(rename = "tgd_b2ap"))]
+        pub tgd_b2ap: f32,
+        /// Group delay differential between the B2a data and pilot components
+        #[cfg_attr(feature = "serde", serde(rename = "isc_b2ad"))]
+        pub isc_b2ad: f32,
+        /// Group delay differential between the B1C pilot component and B3I
+        #[cfg_attr(feature = "serde", serde(rename = "tgd_b1cp"))]
+        pub tgd_b1cp: f32,
+        /// Validity of the group delay fields. A bit is 1 when the decoder decoded
+        /// the field and the value is usable. BDS-SIS-ICD-B2a-1.0 defines no
+        /// broadcast value that marks a group delay as not available, and a
+        /// broadcast 0 is a valid value. When a bit is 0, the field is 0.
+        #[cfg_attr(feature = "serde", serde(rename = "gd_valid"))]
+        pub gd_valid: u8,
+        /// BDGIM parameter alpha_1
+        #[cfg_attr(feature = "serde", serde(rename = "alpha1"))]
+        pub alpha1: f32,
+        /// BDGIM parameter alpha_2
+        #[cfg_attr(feature = "serde", serde(rename = "alpha2"))]
+        pub alpha2: f32,
+        /// BDGIM parameter alpha_3
+        #[cfg_attr(feature = "serde", serde(rename = "alpha3"))]
+        pub alpha3: f32,
+        /// BDGIM parameter alpha_4
+        #[cfg_attr(feature = "serde", serde(rename = "alpha4"))]
+        pub alpha4: f32,
+        /// BDGIM parameter alpha_5. The scale factor of the ICD for this parameter
+        /// is negative (-2^-3).
+        #[cfg_attr(feature = "serde", serde(rename = "alpha5"))]
+        pub alpha5: f32,
+        /// BDGIM parameter alpha_6
+        #[cfg_attr(feature = "serde", serde(rename = "alpha6"))]
+        pub alpha6: f32,
+        /// BDGIM parameter alpha_7
+        #[cfg_attr(feature = "serde", serde(rename = "alpha7"))]
+        pub alpha7: f32,
+        /// BDGIM parameter alpha_8
+        #[cfg_attr(feature = "serde", serde(rename = "alpha8"))]
+        pub alpha8: f32,
+        /// BDGIM parameter alpha_9
+        #[cfg_attr(feature = "serde", serde(rename = "alpha9"))]
+        pub alpha9: f32,
+    }
+
+    impl MsgBdsBcnav2Mt30 {
+        /// Gets the [Hs][self::Hs] stored in the `health` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `Hs` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `Hs` were added.
+        pub fn hs(&self) -> Result<Hs, u8> {
+            get_bit_range!(self.health, u8, u8, 1, 0).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [Hs][Hs] of the `health` bitfield.
+        pub fn set_hs(&mut self, hs: Hs) {
+            set_bit_range!(&mut self.health, hs, u8, u8, 1, 0);
+        }
+
+        /// Gets the [AifB1C][self::AifB1C] stored in the `integrity` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `AifB1C` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `AifB1C` were added.
+        pub fn aif_b1_c(&self) -> Result<AifB1C, u8> {
+            get_bit_range!(self.integrity, u8, u8, 5, 5).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [AifB1C][AifB1C] of the `integrity` bitfield.
+        pub fn set_aif_b1_c(&mut self, aif_b1_c: AifB1C) {
+            set_bit_range!(&mut self.integrity, aif_b1_c, u8, u8, 5, 5);
+        }
+
+        /// Gets the [SifB1C][self::SifB1C] stored in the `integrity` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `SifB1C` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `SifB1C` were added.
+        pub fn sif_b1_c(&self) -> Result<SifB1C, u8> {
+            get_bit_range!(self.integrity, u8, u8, 4, 4).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [SifB1C][SifB1C] of the `integrity` bitfield.
+        pub fn set_sif_b1_c(&mut self, sif_b1_c: SifB1C) {
+            set_bit_range!(&mut self.integrity, sif_b1_c, u8, u8, 4, 4);
+        }
+
+        /// Gets the [DifB1C][self::DifB1C] stored in the `integrity` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `DifB1C` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `DifB1C` were added.
+        pub fn dif_b1_c(&self) -> Result<DifB1C, u8> {
+            get_bit_range!(self.integrity, u8, u8, 3, 3).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [DifB1C][DifB1C] of the `integrity` bitfield.
+        pub fn set_dif_b1_c(&mut self, dif_b1_c: DifB1C) {
+            set_bit_range!(&mut self.integrity, dif_b1_c, u8, u8, 3, 3);
+        }
+
+        /// Gets the [AifB2A][self::AifB2A] stored in the `integrity` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `AifB2A` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `AifB2A` were added.
+        pub fn aif_b2a(&self) -> Result<AifB2A, u8> {
+            get_bit_range!(self.integrity, u8, u8, 2, 2).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [AifB2A][AifB2A] of the `integrity` bitfield.
+        pub fn set_aif_b2a(&mut self, aif_b2a: AifB2A) {
+            set_bit_range!(&mut self.integrity, aif_b2a, u8, u8, 2, 2);
+        }
+
+        /// Gets the [SifB2A][self::SifB2A] stored in the `integrity` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `SifB2A` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `SifB2A` were added.
+        pub fn sif_b2a(&self) -> Result<SifB2A, u8> {
+            get_bit_range!(self.integrity, u8, u8, 1, 1).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [SifB2A][SifB2A] of the `integrity` bitfield.
+        pub fn set_sif_b2a(&mut self, sif_b2a: SifB2A) {
+            set_bit_range!(&mut self.integrity, sif_b2a, u8, u8, 1, 1);
+        }
+
+        /// Gets the [DifB2A][self::DifB2A] stored in the `integrity` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `DifB2A` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `DifB2A` were added.
+        pub fn dif_b2a(&self) -> Result<DifB2A, u8> {
+            get_bit_range!(self.integrity, u8, u8, 0, 0).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [DifB2A][DifB2A] of the `integrity` bitfield.
+        pub fn set_dif_b2a(&mut self, dif_b2a: DifB2A) {
+            set_bit_range!(&mut self.integrity, dif_b2a, u8, u8, 0, 0);
+        }
+
+        /// Gets the [TgdB1CpValid][self::TgdB1CpValid] stored in the `gd_valid` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `TgdB1CpValid` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `TgdB1CpValid` were added.
+        pub fn tgd_b1_cp_valid(&self) -> Result<TgdB1CpValid, u8> {
+            get_bit_range!(self.gd_valid, u8, u8, 2, 2).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [TgdB1CpValid][TgdB1CpValid] of the `gd_valid` bitfield.
+        pub fn set_tgd_b1_cp_valid(&mut self, tgd_b1_cp_valid: TgdB1CpValid) {
+            set_bit_range!(&mut self.gd_valid, tgd_b1_cp_valid, u8, u8, 2, 2);
+        }
+
+        /// Gets the [IscB2AdValid][self::IscB2AdValid] stored in the `gd_valid` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `IscB2AdValid` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `IscB2AdValid` were added.
+        pub fn isc_b2ad_valid(&self) -> Result<IscB2AdValid, u8> {
+            get_bit_range!(self.gd_valid, u8, u8, 1, 1).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [IscB2AdValid][IscB2AdValid] of the `gd_valid` bitfield.
+        pub fn set_isc_b2ad_valid(&mut self, isc_b2ad_valid: IscB2AdValid) {
+            set_bit_range!(&mut self.gd_valid, isc_b2ad_valid, u8, u8, 1, 1);
+        }
+
+        /// Gets the [TgdB2ApValid][self::TgdB2ApValid] stored in the `gd_valid` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `TgdB2ApValid` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `TgdB2ApValid` were added.
+        pub fn tgd_b2ap_valid(&self) -> Result<TgdB2ApValid, u8> {
+            get_bit_range!(self.gd_valid, u8, u8, 0, 0).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [TgdB2ApValid][TgdB2ApValid] of the `gd_valid` bitfield.
+        pub fn set_tgd_b2ap_valid(&mut self, tgd_b2ap_valid: TgdB2ApValid) {
+            set_bit_range!(&mut self.gd_valid, tgd_b2ap_valid, u8, u8, 0, 0);
+        }
+    }
+
+    impl ConcreteMessage for MsgBdsBcnav2Mt30 {
+        const MESSAGE_TYPE: u16 = 154;
+        const MESSAGE_NAME: &'static str = "MSG_BDS_BCNAV2_MT30";
+    }
+
+    impl SbpMessage for MsgBdsBcnav2Mt30 {
+        fn message_name(&self) -> &'static str {
+            <Self as ConcreteMessage>::MESSAGE_NAME
+        }
+        fn message_type(&self) -> Option<u16> {
+            Some(<Self as ConcreteMessage>::MESSAGE_TYPE)
+        }
+        fn sender_id(&self) -> Option<u16> {
+            self.sender_id
+        }
+        fn set_sender_id(&mut self, new_id: u16) {
+            self.sender_id = Some(new_id);
+        }
+        fn encoded_len(&self) -> usize {
+            WireFormat::len(self) + crate::HEADER_LEN + crate::CRC_LEN
+        }
+        fn is_valid(&self) -> bool {
+            true
+        }
+        fn into_valid_msg(self) -> Result<Self, crate::messages::invalid::Invalid> {
+            Ok(self)
+        }
+    }
+
+    impl FriendlyName for MsgBdsBcnav2Mt30 {
+        fn friendly_name() -> &'static str {
+            "BDS BCNAV2 MT30"
+        }
+    }
+
+    impl TryFrom<Sbp> for MsgBdsBcnav2Mt30 {
+        type Error = TryFromSbpError;
+        fn try_from(msg: Sbp) -> Result<Self, Self::Error> {
+            match msg {
+                Sbp::MsgBdsBcnav2Mt30(m) => Ok(m),
+                _ => Err(TryFromSbpError(msg)),
+            }
+        }
+    }
+
+    impl WireFormat for MsgBdsBcnav2Mt30 {
+        const MIN_LEN: usize = <GnssSignal as WireFormat>::MIN_LEN
+            + <GpsTimeSec as WireFormat>::MIN_LEN
+            + <u8 as WireFormat>::MIN_LEN
+            + <u8 as WireFormat>::MIN_LEN
+            + <u8 as WireFormat>::MIN_LEN
+            + <GpsTimeSec as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <u16 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <u8 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN;
+        fn len(&self) -> usize {
+            WireFormat::len(&self.sid)
+                + WireFormat::len(&self.t_msg)
+                + WireFormat::len(&self.health)
+                + WireFormat::len(&self.integrity)
+                + WireFormat::len(&self.sismai)
+                + WireFormat::len(&self.toc)
+                + WireFormat::len(&self.a0)
+                + WireFormat::len(&self.a1)
+                + WireFormat::len(&self.a2)
+                + WireFormat::len(&self.iodc)
+                + WireFormat::len(&self.tgd_b2ap)
+                + WireFormat::len(&self.isc_b2ad)
+                + WireFormat::len(&self.tgd_b1cp)
+                + WireFormat::len(&self.gd_valid)
+                + WireFormat::len(&self.alpha1)
+                + WireFormat::len(&self.alpha2)
+                + WireFormat::len(&self.alpha3)
+                + WireFormat::len(&self.alpha4)
+                + WireFormat::len(&self.alpha5)
+                + WireFormat::len(&self.alpha6)
+                + WireFormat::len(&self.alpha7)
+                + WireFormat::len(&self.alpha8)
+                + WireFormat::len(&self.alpha9)
+        }
+        fn write<B: BufMut>(&self, buf: &mut B) {
+            WireFormat::write(&self.sid, buf);
+            WireFormat::write(&self.t_msg, buf);
+            WireFormat::write(&self.health, buf);
+            WireFormat::write(&self.integrity, buf);
+            WireFormat::write(&self.sismai, buf);
+            WireFormat::write(&self.toc, buf);
+            WireFormat::write(&self.a0, buf);
+            WireFormat::write(&self.a1, buf);
+            WireFormat::write(&self.a2, buf);
+            WireFormat::write(&self.iodc, buf);
+            WireFormat::write(&self.tgd_b2ap, buf);
+            WireFormat::write(&self.isc_b2ad, buf);
+            WireFormat::write(&self.tgd_b1cp, buf);
+            WireFormat::write(&self.gd_valid, buf);
+            WireFormat::write(&self.alpha1, buf);
+            WireFormat::write(&self.alpha2, buf);
+            WireFormat::write(&self.alpha3, buf);
+            WireFormat::write(&self.alpha4, buf);
+            WireFormat::write(&self.alpha5, buf);
+            WireFormat::write(&self.alpha6, buf);
+            WireFormat::write(&self.alpha7, buf);
+            WireFormat::write(&self.alpha8, buf);
+            WireFormat::write(&self.alpha9, buf);
+        }
+        fn parse_unchecked<B: Buf>(buf: &mut B) -> Self {
+            MsgBdsBcnav2Mt30 {
+                sender_id: None,
+                sid: WireFormat::parse_unchecked(buf),
+                t_msg: WireFormat::parse_unchecked(buf),
+                health: WireFormat::parse_unchecked(buf),
+                integrity: WireFormat::parse_unchecked(buf),
+                sismai: WireFormat::parse_unchecked(buf),
+                toc: WireFormat::parse_unchecked(buf),
+                a0: WireFormat::parse_unchecked(buf),
+                a1: WireFormat::parse_unchecked(buf),
+                a2: WireFormat::parse_unchecked(buf),
+                iodc: WireFormat::parse_unchecked(buf),
+                tgd_b2ap: WireFormat::parse_unchecked(buf),
+                isc_b2ad: WireFormat::parse_unchecked(buf),
+                tgd_b1cp: WireFormat::parse_unchecked(buf),
+                gd_valid: WireFormat::parse_unchecked(buf),
+                alpha1: WireFormat::parse_unchecked(buf),
+                alpha2: WireFormat::parse_unchecked(buf),
+                alpha3: WireFormat::parse_unchecked(buf),
+                alpha4: WireFormat::parse_unchecked(buf),
+                alpha5: WireFormat::parse_unchecked(buf),
+                alpha6: WireFormat::parse_unchecked(buf),
+                alpha7: WireFormat::parse_unchecked(buf),
+                alpha8: WireFormat::parse_unchecked(buf),
+                alpha9: WireFormat::parse_unchecked(buf),
+            }
+        }
+    }
+
+    /// HS
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum Hs {
+        /// Satellite healthy
+        SatelliteHealthy = 0,
+
+        /// Satellite unhealthy or in test
+        SatelliteUnhealthyOrInTest = 1,
+    }
+
+    impl std::fmt::Display for Hs {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                Hs::SatelliteHealthy => f.write_str("Satellite healthy"),
+                Hs::SatelliteUnhealthyOrInTest => f.write_str("Satellite unhealthy or in test"),
+            }
+        }
+    }
+
+    impl TryFrom<u8> for Hs {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(Hs::SatelliteHealthy),
+                1 => Ok(Hs::SatelliteUnhealthyOrInTest),
+                i => Err(i),
+            }
+        }
+    }
+
+    /// AIF B1C
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum AifB1C {
+        /// B1C SISMAI valid
+        B1CSismaiValid = 0,
+
+        /// B1C SISMAI not valid
+        B1CSismaiNotValid = 1,
+    }
+
+    impl std::fmt::Display for AifB1C {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                AifB1C::B1CSismaiValid => f.write_str("B1C SISMAI valid"),
+                AifB1C::B1CSismaiNotValid => f.write_str("B1C SISMAI not valid"),
+            }
+        }
+    }
+
+    impl TryFrom<u8> for AifB1C {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(AifB1C::B1CSismaiValid),
+                1 => Ok(AifB1C::B1CSismaiNotValid),
+                i => Err(i),
+            }
+        }
+    }
+
+    /// SIF B1C
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum SifB1C {
+        /// B1C signal normal
+        B1CSignalNormal = 0,
+
+        /// B1C signal abnormal
+        B1CSignalAbnormal = 1,
+    }
+
+    impl std::fmt::Display for SifB1C {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                SifB1C::B1CSignalNormal => f.write_str("B1C signal normal"),
+                SifB1C::B1CSignalAbnormal => f.write_str("B1C signal abnormal"),
+            }
+        }
+    }
+
+    impl TryFrom<u8> for SifB1C {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(SifB1C::B1CSignalNormal),
+                1 => Ok(SifB1C::B1CSignalAbnormal),
+                i => Err(i),
+            }
+        }
+    }
+
+    /// DIF B1C
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum DifB1C {
+        /// B1C message error within predicted accuracy
+        B1CMessageErrorWithinPredictedAccuracy = 0,
+
+        /// B1C message error exceeds predicted accuracy
+        B1CMessageErrorExceedsPredictedAccuracy = 1,
+    }
+
+    impl std::fmt::Display for DifB1C {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                DifB1C::B1CMessageErrorWithinPredictedAccuracy => {
+                    f.write_str("B1C message error within predicted accuracy")
+                }
+                DifB1C::B1CMessageErrorExceedsPredictedAccuracy => {
+                    f.write_str("B1C message error exceeds predicted accuracy")
+                }
+            }
+        }
+    }
+
+    impl TryFrom<u8> for DifB1C {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(DifB1C::B1CMessageErrorWithinPredictedAccuracy),
+                1 => Ok(DifB1C::B1CMessageErrorExceedsPredictedAccuracy),
+                i => Err(i),
+            }
+        }
+    }
+
+    /// AIF B2a
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum AifB2A {
+        /// B2a SISMAI valid
+        B2ASismaiValid = 0,
+
+        /// B2a SISMAI not valid
+        B2ASismaiNotValid = 1,
+    }
+
+    impl std::fmt::Display for AifB2A {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                AifB2A::B2ASismaiValid => f.write_str("B2a SISMAI valid"),
+                AifB2A::B2ASismaiNotValid => f.write_str("B2a SISMAI not valid"),
+            }
+        }
+    }
+
+    impl TryFrom<u8> for AifB2A {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(AifB2A::B2ASismaiValid),
+                1 => Ok(AifB2A::B2ASismaiNotValid),
+                i => Err(i),
+            }
+        }
+    }
+
+    /// SIF B2a
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum SifB2A {
+        /// B2a signal normal
+        B2ASignalNormal = 0,
+
+        /// B2a signal abnormal
+        B2ASignalAbnormal = 1,
+    }
+
+    impl std::fmt::Display for SifB2A {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                SifB2A::B2ASignalNormal => f.write_str("B2a signal normal"),
+                SifB2A::B2ASignalAbnormal => f.write_str("B2a signal abnormal"),
+            }
+        }
+    }
+
+    impl TryFrom<u8> for SifB2A {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(SifB2A::B2ASignalNormal),
+                1 => Ok(SifB2A::B2ASignalAbnormal),
+                i => Err(i),
+            }
+        }
+    }
+
+    /// DIF B2a
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum DifB2A {
+        /// B2a message error within predicted accuracy
+        B2AMessageErrorWithinPredictedAccuracy = 0,
+
+        /// B2a message error exceeds predicted accuracy
+        B2AMessageErrorExceedsPredictedAccuracy = 1,
+    }
+
+    impl std::fmt::Display for DifB2A {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                DifB2A::B2AMessageErrorWithinPredictedAccuracy => {
+                    f.write_str("B2a message error within predicted accuracy")
+                }
+                DifB2A::B2AMessageErrorExceedsPredictedAccuracy => {
+                    f.write_str("B2a message error exceeds predicted accuracy")
+                }
+            }
+        }
+    }
+
+    impl TryFrom<u8> for DifB2A {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(DifB2A::B2AMessageErrorWithinPredictedAccuracy),
+                1 => Ok(DifB2A::B2AMessageErrorExceedsPredictedAccuracy),
+                i => Err(i),
+            }
+        }
+    }
+
+    /// TGD_B1Cp valid
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum TgdB1CpValid {
+        /// TGD_B1Cp not valid
+        TgdB1CpNotValid = 0,
+
+        /// TGD_B1Cp valid
+        TgdB1CpValid = 1,
+    }
+
+    impl std::fmt::Display for TgdB1CpValid {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                TgdB1CpValid::TgdB1CpNotValid => f.write_str("TGD_B1Cp not valid"),
+                TgdB1CpValid::TgdB1CpValid => f.write_str("TGD_B1Cp valid"),
+            }
+        }
+    }
+
+    impl TryFrom<u8> for TgdB1CpValid {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(TgdB1CpValid::TgdB1CpNotValid),
+                1 => Ok(TgdB1CpValid::TgdB1CpValid),
+                i => Err(i),
+            }
+        }
+    }
+
+    /// ISC_B2ad valid
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum IscB2AdValid {
+        /// ISC_B2ad not valid
+        IscB2AdNotValid = 0,
+
+        /// ISC_B2ad valid
+        IscB2AdValid = 1,
+    }
+
+    impl std::fmt::Display for IscB2AdValid {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                IscB2AdValid::IscB2AdNotValid => f.write_str("ISC_B2ad not valid"),
+                IscB2AdValid::IscB2AdValid => f.write_str("ISC_B2ad valid"),
+            }
+        }
+    }
+
+    impl TryFrom<u8> for IscB2AdValid {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(IscB2AdValid::IscB2AdNotValid),
+                1 => Ok(IscB2AdValid::IscB2AdValid),
+                i => Err(i),
+            }
+        }
+    }
+
+    /// TGD_B2ap valid
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum TgdB2ApValid {
+        /// TGD_B2ap not valid
+        TgdB2ApNotValid = 0,
+
+        /// TGD_B2ap valid
+        TgdB2ApValid = 1,
+    }
+
+    impl std::fmt::Display for TgdB2ApValid {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                TgdB2ApValid::TgdB2ApNotValid => f.write_str("TGD_B2ap not valid"),
+                TgdB2ApValid::TgdB2ApValid => f.write_str("TGD_B2ap valid"),
+            }
+        }
+    }
+
+    impl TryFrom<u8> for TgdB2ApValid {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(TgdB2ApValid::TgdB2ApNotValid),
+                1 => Ok(TgdB2ApValid::TgdB2ApValid),
+                i => Err(i),
             }
         }
     }
@@ -5502,6 +6223,566 @@ pub mod msg_gnss_capb {
                 sender_id: None,
                 t_nmct: WireFormat::parse_unchecked(buf),
                 gc: WireFormat::parse_unchecked(buf),
+            }
+        }
+    }
+}
+
+pub mod msg_gps_cnav_mt30 {
+    #![allow(unused_imports)]
+
+    use super::*;
+    use crate::messages::gnss::*;
+    use crate::messages::lib::*;
+
+    /// GPS CNAV message type 30 (clock, ionosphere and group delay)
+    ///
+    /// The decoded content of one GPS civil navigation (CNAV) message of type 30
+    /// (clock, ionosphere and group delay), broadcast on L2C (IS-GPS-200N Figure
+    /// 30-3) or on L5 (IS-GPS-705J Figure 20-3). This message is for GPS
+    /// satellites only. A decoder sends one message for each type 30 message that
+    /// it receives, with no data from other message types. MSG_GROUP_DELAY
+    /// carries T_GD, ISC_L1CA and ISC_L2C of the same message type in broadcast
+    /// units; this message carries the full content of the message type. Each
+    /// value is the broadcast value multiplied by the scale factor of the ICD,
+    /// with no loss of resolution: each float field holds a broadcast value of at
+    /// most 24 significant bits, which a float keeps exactly. The SV clock
+    /// correction uses the algorithm of IS-GPS-200N 20.3.3.3.3.1 with the
+    /// parameters of 30.3.3.2 (Table 30-III). The group delay parameters are
+    /// those of IS-GPS-200N 30.3.3.3.1.1 (Table 30-IV) and IS-GPS-705J
+    /// 20.3.3.3.1.2 (Table 20-IV), with the sign as broadcast: a single-frequency
+    /// user of signal x corrects the SV code phase offset t_SV by subtracting
+    /// T_GD and adding ISC_x (IS-GPS-200N 30.3.3.3.1.1.1, IS-GPS-705J
+    /// 20.3.3.3.1.2.1). The ionospheric parameters are those of the single-
+    /// frequency model of IS-GPS-200N 20.3.3.5.2.5, with the scale factors of
+    /// Table 20-X (30.3.3.3.1.2).
+    ///
+    #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+    #[allow(clippy::derive_partial_eq_without_eq)]
+    #[derive(Debug, PartialEq, Clone)]
+    pub struct MsgGpsCnavMt30 {
+        /// The message sender_id
+        #[cfg_attr(feature = "serde", serde(skip_serializing, alias = "sender"))]
+        pub sender_id: Option<u16>,
+        /// Satellite PRN and the signal that carried the message, for example GPS
+        /// L2CM or GPS L5I
+        #[cfg_attr(feature = "serde", serde(rename = "sid"))]
+        pub sid: GnssSignal,
+        /// Transmission time of the start of this message, in GPS time. The message
+        /// TOW count times 6 s gives the start of the next message (IS-GPS-200N
+        /// 30.3.3, IS-GPS-705J 20.3.3), thus t_msg is the TOW count times 6 s,
+        /// minus 12 s on L2C (CM) and minus 6 s on L5. Message type 30 has no full
+        /// week number, thus the week comes from the time of reception; a result
+        /// before the start of the week is in the previous week.
+        #[cfg_attr(feature = "serde", serde(rename = "t_msg"))]
+        pub t_msg: GpsTimeSec,
+        /// Status flags of the message
+        #[cfg_attr(feature = "serde", serde(rename = "flags"))]
+        pub flags: u8,
+        /// CEI data sequence propagation time (IS-GPS-200N 30.3.3.2.1.2). The week
+        /// is the broadcast 8-bit week number WN_OP (30.3.3.3.1.3) extended to a
+        /// full week number: the latest week with these 8 LSBs for which top is not
+        /// after t_msg.
+        #[cfg_attr(feature = "serde", serde(rename = "top"))]
+        pub top: GpsTimeSec,
+        /// Non-elevation-dependent accuracy index URA_NED0, -16 to 15 (IS-GPS-200N
+        /// 30.3.3.2.4)
+        #[cfg_attr(feature = "serde", serde(rename = "ura_ned0"))]
+        pub ura_ned0: i8,
+        /// Non-elevation-dependent accuracy change index URA_NED1, 0 to 7 (IS-
+        /// GPS-200N 30.3.3.2.4)
+        #[cfg_attr(feature = "serde", serde(rename = "ura_ned1"))]
+        pub ura_ned1: u8,
+        /// Non-elevation-dependent accuracy change rate index URA_NED2, 0 to 7 (IS-
+        /// GPS-200N 30.3.3.2.4)
+        #[cfg_attr(feature = "serde", serde(rename = "ura_ned2"))]
+        pub ura_ned2: u8,
+        /// Clock data reference time (IS-GPS-200N 30.3.3.2.1.1). The week puts toc
+        /// within half a week of t_msg.
+        #[cfg_attr(feature = "serde", serde(rename = "toc"))]
+        pub toc: GpsTimeSec,
+        /// SV clock bias correction coefficient. This field is a double because the
+        /// 26-bit broadcast value does not fit in a float.
+        #[cfg_attr(feature = "serde", serde(rename = "af0"))]
+        pub af0: f64,
+        /// SV clock drift correction coefficient
+        #[cfg_attr(feature = "serde", serde(rename = "af1"))]
+        pub af1: f32,
+        /// SV clock drift rate correction coefficient
+        #[cfg_attr(feature = "serde", serde(rename = "af2"))]
+        pub af2: f32,
+        /// Group delay differential T_GD between L1 P(Y) and L2 P(Y)
+        #[cfg_attr(feature = "serde", serde(rename = "tgd"))]
+        pub tgd: f32,
+        /// Inter-signal correction between L1 P(Y) and L1 C/A
+        #[cfg_attr(feature = "serde", serde(rename = "isc_l1ca"))]
+        pub isc_l1ca: f32,
+        /// Inter-signal correction between L1 P(Y) and L2C
+        #[cfg_attr(feature = "serde", serde(rename = "isc_l2c"))]
+        pub isc_l2c: f32,
+        /// Inter-signal correction between L1 P(Y) and L5 I5
+        #[cfg_attr(feature = "serde", serde(rename = "isc_l5i5"))]
+        pub isc_l5i5: f32,
+        /// Inter-signal correction between L1 P(Y) and L5 Q5
+        #[cfg_attr(feature = "serde", serde(rename = "isc_l5q5"))]
+        pub isc_l5q5: f32,
+        /// Validity of the group delay fields. A bit is 1 when the decoder decoded
+        /// the field and the value is usable. IS-GPS-200N and IS-GPS-705J define no
+        /// broadcast value that marks a group delay as not available, and a
+        /// broadcast 0 is a valid value: block IIR-M satellites, which have no L5
+        /// signal, broadcast 0 for ISC_L5I5 and ISC_L5Q5. Earlier revisions of
+        /// these ICDs defined the bit string 1000000000000 as a group delay value
+        /// that is not available. A decoder clears the bit of a field that holds
+        /// this bit string. When a bit is 0, the field is 0.
+        #[cfg_attr(feature = "serde", serde(rename = "gd_valid"))]
+        pub gd_valid: u8,
+        /// Ionospheric parameter alpha_0
+        #[cfg_attr(feature = "serde", serde(rename = "alpha0"))]
+        pub alpha0: f32,
+        /// Ionospheric parameter alpha_1
+        #[cfg_attr(feature = "serde", serde(rename = "alpha1"))]
+        pub alpha1: f32,
+        /// Ionospheric parameter alpha_2
+        #[cfg_attr(feature = "serde", serde(rename = "alpha2"))]
+        pub alpha2: f32,
+        /// Ionospheric parameter alpha_3
+        #[cfg_attr(feature = "serde", serde(rename = "alpha3"))]
+        pub alpha3: f32,
+        /// Ionospheric parameter beta_0
+        #[cfg_attr(feature = "serde", serde(rename = "beta0"))]
+        pub beta0: f32,
+        /// Ionospheric parameter beta_1
+        #[cfg_attr(feature = "serde", serde(rename = "beta1"))]
+        pub beta1: f32,
+        /// Ionospheric parameter beta_2
+        #[cfg_attr(feature = "serde", serde(rename = "beta2"))]
+        pub beta2: f32,
+        /// Ionospheric parameter beta_3
+        #[cfg_attr(feature = "serde", serde(rename = "beta3"))]
+        pub beta3: f32,
+    }
+
+    impl MsgGpsCnavMt30 {
+        /// Gets the [AlertFlag][self::AlertFlag] stored in the `flags` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `AlertFlag` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `AlertFlag` were added.
+        pub fn alert_flag(&self) -> Result<AlertFlag, u8> {
+            get_bit_range!(self.flags, u8, u8, 0, 0).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [AlertFlag][AlertFlag] of the `flags` bitfield.
+        pub fn set_alert_flag(&mut self, alert_flag: AlertFlag) {
+            set_bit_range!(&mut self.flags, alert_flag, u8, u8, 0, 0);
+        }
+
+        /// Gets the [IscL5Q5Valid][self::IscL5Q5Valid] stored in the `gd_valid` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `IscL5Q5Valid` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `IscL5Q5Valid` were added.
+        pub fn isc_l5_q5_valid(&self) -> Result<IscL5Q5Valid, u8> {
+            get_bit_range!(self.gd_valid, u8, u8, 4, 4).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [IscL5Q5Valid][IscL5Q5Valid] of the `gd_valid` bitfield.
+        pub fn set_isc_l5_q5_valid(&mut self, isc_l5_q5_valid: IscL5Q5Valid) {
+            set_bit_range!(&mut self.gd_valid, isc_l5_q5_valid, u8, u8, 4, 4);
+        }
+
+        /// Gets the [IscL5I5Valid][self::IscL5I5Valid] stored in the `gd_valid` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `IscL5I5Valid` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `IscL5I5Valid` were added.
+        pub fn isc_l5_i5_valid(&self) -> Result<IscL5I5Valid, u8> {
+            get_bit_range!(self.gd_valid, u8, u8, 3, 3).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [IscL5I5Valid][IscL5I5Valid] of the `gd_valid` bitfield.
+        pub fn set_isc_l5_i5_valid(&mut self, isc_l5_i5_valid: IscL5I5Valid) {
+            set_bit_range!(&mut self.gd_valid, isc_l5_i5_valid, u8, u8, 3, 3);
+        }
+
+        /// Gets the [IscL2CValid][self::IscL2CValid] stored in the `gd_valid` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `IscL2CValid` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `IscL2CValid` were added.
+        pub fn isc_l2_c_valid(&self) -> Result<IscL2CValid, u8> {
+            get_bit_range!(self.gd_valid, u8, u8, 2, 2).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [IscL2CValid][IscL2CValid] of the `gd_valid` bitfield.
+        pub fn set_isc_l2_c_valid(&mut self, isc_l2_c_valid: IscL2CValid) {
+            set_bit_range!(&mut self.gd_valid, isc_l2_c_valid, u8, u8, 2, 2);
+        }
+
+        /// Gets the [IscL1CaValid][self::IscL1CaValid] stored in the `gd_valid` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `IscL1CaValid` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `IscL1CaValid` were added.
+        pub fn isc_l1_ca_valid(&self) -> Result<IscL1CaValid, u8> {
+            get_bit_range!(self.gd_valid, u8, u8, 1, 1).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [IscL1CaValid][IscL1CaValid] of the `gd_valid` bitfield.
+        pub fn set_isc_l1_ca_valid(&mut self, isc_l1_ca_valid: IscL1CaValid) {
+            set_bit_range!(&mut self.gd_valid, isc_l1_ca_valid, u8, u8, 1, 1);
+        }
+
+        /// Gets the [TGdValid][self::TGdValid] stored in the `gd_valid` bitfield.
+        ///
+        /// Returns `Ok` if the bitrange contains a known `TGdValid` variant.
+        /// Otherwise the value of the bitrange is returned as an `Err(u8)`. This may be because of a malformed message,
+        /// or because new variants of `TGdValid` were added.
+        pub fn t_gd_valid(&self) -> Result<TGdValid, u8> {
+            get_bit_range!(self.gd_valid, u8, u8, 0, 0).try_into()
+        }
+
+        /// Set the bitrange corresponding to the [TGdValid][TGdValid] of the `gd_valid` bitfield.
+        pub fn set_t_gd_valid(&mut self, t_gd_valid: TGdValid) {
+            set_bit_range!(&mut self.gd_valid, t_gd_valid, u8, u8, 0, 0);
+        }
+    }
+
+    impl ConcreteMessage for MsgGpsCnavMt30 {
+        const MESSAGE_TYPE: u16 = 152;
+        const MESSAGE_NAME: &'static str = "MSG_GPS_CNAV_MT30";
+    }
+
+    impl SbpMessage for MsgGpsCnavMt30 {
+        fn message_name(&self) -> &'static str {
+            <Self as ConcreteMessage>::MESSAGE_NAME
+        }
+        fn message_type(&self) -> Option<u16> {
+            Some(<Self as ConcreteMessage>::MESSAGE_TYPE)
+        }
+        fn sender_id(&self) -> Option<u16> {
+            self.sender_id
+        }
+        fn set_sender_id(&mut self, new_id: u16) {
+            self.sender_id = Some(new_id);
+        }
+        fn encoded_len(&self) -> usize {
+            WireFormat::len(self) + crate::HEADER_LEN + crate::CRC_LEN
+        }
+        fn is_valid(&self) -> bool {
+            true
+        }
+        fn into_valid_msg(self) -> Result<Self, crate::messages::invalid::Invalid> {
+            Ok(self)
+        }
+    }
+
+    impl FriendlyName for MsgGpsCnavMt30 {
+        fn friendly_name() -> &'static str {
+            "GPS CNAV MT30"
+        }
+    }
+
+    impl TryFrom<Sbp> for MsgGpsCnavMt30 {
+        type Error = TryFromSbpError;
+        fn try_from(msg: Sbp) -> Result<Self, Self::Error> {
+            match msg {
+                Sbp::MsgGpsCnavMt30(m) => Ok(m),
+                _ => Err(TryFromSbpError(msg)),
+            }
+        }
+    }
+
+    impl WireFormat for MsgGpsCnavMt30 {
+        const MIN_LEN: usize = <GnssSignal as WireFormat>::MIN_LEN
+            + <GpsTimeSec as WireFormat>::MIN_LEN
+            + <u8 as WireFormat>::MIN_LEN
+            + <GpsTimeSec as WireFormat>::MIN_LEN
+            + <i8 as WireFormat>::MIN_LEN
+            + <u8 as WireFormat>::MIN_LEN
+            + <u8 as WireFormat>::MIN_LEN
+            + <GpsTimeSec as WireFormat>::MIN_LEN
+            + <f64 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <u8 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN
+            + <f32 as WireFormat>::MIN_LEN;
+        fn len(&self) -> usize {
+            WireFormat::len(&self.sid)
+                + WireFormat::len(&self.t_msg)
+                + WireFormat::len(&self.flags)
+                + WireFormat::len(&self.top)
+                + WireFormat::len(&self.ura_ned0)
+                + WireFormat::len(&self.ura_ned1)
+                + WireFormat::len(&self.ura_ned2)
+                + WireFormat::len(&self.toc)
+                + WireFormat::len(&self.af0)
+                + WireFormat::len(&self.af1)
+                + WireFormat::len(&self.af2)
+                + WireFormat::len(&self.tgd)
+                + WireFormat::len(&self.isc_l1ca)
+                + WireFormat::len(&self.isc_l2c)
+                + WireFormat::len(&self.isc_l5i5)
+                + WireFormat::len(&self.isc_l5q5)
+                + WireFormat::len(&self.gd_valid)
+                + WireFormat::len(&self.alpha0)
+                + WireFormat::len(&self.alpha1)
+                + WireFormat::len(&self.alpha2)
+                + WireFormat::len(&self.alpha3)
+                + WireFormat::len(&self.beta0)
+                + WireFormat::len(&self.beta1)
+                + WireFormat::len(&self.beta2)
+                + WireFormat::len(&self.beta3)
+        }
+        fn write<B: BufMut>(&self, buf: &mut B) {
+            WireFormat::write(&self.sid, buf);
+            WireFormat::write(&self.t_msg, buf);
+            WireFormat::write(&self.flags, buf);
+            WireFormat::write(&self.top, buf);
+            WireFormat::write(&self.ura_ned0, buf);
+            WireFormat::write(&self.ura_ned1, buf);
+            WireFormat::write(&self.ura_ned2, buf);
+            WireFormat::write(&self.toc, buf);
+            WireFormat::write(&self.af0, buf);
+            WireFormat::write(&self.af1, buf);
+            WireFormat::write(&self.af2, buf);
+            WireFormat::write(&self.tgd, buf);
+            WireFormat::write(&self.isc_l1ca, buf);
+            WireFormat::write(&self.isc_l2c, buf);
+            WireFormat::write(&self.isc_l5i5, buf);
+            WireFormat::write(&self.isc_l5q5, buf);
+            WireFormat::write(&self.gd_valid, buf);
+            WireFormat::write(&self.alpha0, buf);
+            WireFormat::write(&self.alpha1, buf);
+            WireFormat::write(&self.alpha2, buf);
+            WireFormat::write(&self.alpha3, buf);
+            WireFormat::write(&self.beta0, buf);
+            WireFormat::write(&self.beta1, buf);
+            WireFormat::write(&self.beta2, buf);
+            WireFormat::write(&self.beta3, buf);
+        }
+        fn parse_unchecked<B: Buf>(buf: &mut B) -> Self {
+            MsgGpsCnavMt30 {
+                sender_id: None,
+                sid: WireFormat::parse_unchecked(buf),
+                t_msg: WireFormat::parse_unchecked(buf),
+                flags: WireFormat::parse_unchecked(buf),
+                top: WireFormat::parse_unchecked(buf),
+                ura_ned0: WireFormat::parse_unchecked(buf),
+                ura_ned1: WireFormat::parse_unchecked(buf),
+                ura_ned2: WireFormat::parse_unchecked(buf),
+                toc: WireFormat::parse_unchecked(buf),
+                af0: WireFormat::parse_unchecked(buf),
+                af1: WireFormat::parse_unchecked(buf),
+                af2: WireFormat::parse_unchecked(buf),
+                tgd: WireFormat::parse_unchecked(buf),
+                isc_l1ca: WireFormat::parse_unchecked(buf),
+                isc_l2c: WireFormat::parse_unchecked(buf),
+                isc_l5i5: WireFormat::parse_unchecked(buf),
+                isc_l5q5: WireFormat::parse_unchecked(buf),
+                gd_valid: WireFormat::parse_unchecked(buf),
+                alpha0: WireFormat::parse_unchecked(buf),
+                alpha1: WireFormat::parse_unchecked(buf),
+                alpha2: WireFormat::parse_unchecked(buf),
+                alpha3: WireFormat::parse_unchecked(buf),
+                beta0: WireFormat::parse_unchecked(buf),
+                beta1: WireFormat::parse_unchecked(buf),
+                beta2: WireFormat::parse_unchecked(buf),
+                beta3: WireFormat::parse_unchecked(buf),
+            }
+        }
+    }
+
+    /// Alert flag
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum AlertFlag {
+        /// Not raised
+        NotRaised = 0,
+
+        /// Raised, URA may be worse than indicated
+        RaisedUraMayBeWorseThanIndicated = 1,
+    }
+
+    impl std::fmt::Display for AlertFlag {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                AlertFlag::NotRaised => f.write_str("Not raised"),
+                AlertFlag::RaisedUraMayBeWorseThanIndicated => {
+                    f.write_str("Raised, URA may be worse than indicated")
+                }
+            }
+        }
+    }
+
+    impl TryFrom<u8> for AlertFlag {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(AlertFlag::NotRaised),
+                1 => Ok(AlertFlag::RaisedUraMayBeWorseThanIndicated),
+                i => Err(i),
+            }
+        }
+    }
+
+    /// ISC_L5Q5 valid
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum IscL5Q5Valid {
+        /// ISC_L5Q5 not valid
+        IscL5Q5NotValid = 0,
+
+        /// ISC_L5Q5 valid
+        IscL5Q5Valid = 1,
+    }
+
+    impl std::fmt::Display for IscL5Q5Valid {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                IscL5Q5Valid::IscL5Q5NotValid => f.write_str("ISC_L5Q5 not valid"),
+                IscL5Q5Valid::IscL5Q5Valid => f.write_str("ISC_L5Q5 valid"),
+            }
+        }
+    }
+
+    impl TryFrom<u8> for IscL5Q5Valid {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(IscL5Q5Valid::IscL5Q5NotValid),
+                1 => Ok(IscL5Q5Valid::IscL5Q5Valid),
+                i => Err(i),
+            }
+        }
+    }
+
+    /// ISC_L5I5 valid
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum IscL5I5Valid {
+        /// ISC_L5I5 not valid
+        IscL5I5NotValid = 0,
+
+        /// ISC_L5I5 valid
+        IscL5I5Valid = 1,
+    }
+
+    impl std::fmt::Display for IscL5I5Valid {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                IscL5I5Valid::IscL5I5NotValid => f.write_str("ISC_L5I5 not valid"),
+                IscL5I5Valid::IscL5I5Valid => f.write_str("ISC_L5I5 valid"),
+            }
+        }
+    }
+
+    impl TryFrom<u8> for IscL5I5Valid {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(IscL5I5Valid::IscL5I5NotValid),
+                1 => Ok(IscL5I5Valid::IscL5I5Valid),
+                i => Err(i),
+            }
+        }
+    }
+
+    /// ISC_L2C valid
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum IscL2CValid {
+        /// ISC_L2C not valid
+        IscL2CNotValid = 0,
+
+        /// ISC_L2C valid
+        IscL2CValid = 1,
+    }
+
+    impl std::fmt::Display for IscL2CValid {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                IscL2CValid::IscL2CNotValid => f.write_str("ISC_L2C not valid"),
+                IscL2CValid::IscL2CValid => f.write_str("ISC_L2C valid"),
+            }
+        }
+    }
+
+    impl TryFrom<u8> for IscL2CValid {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(IscL2CValid::IscL2CNotValid),
+                1 => Ok(IscL2CValid::IscL2CValid),
+                i => Err(i),
+            }
+        }
+    }
+
+    /// ISC_L1CA valid
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum IscL1CaValid {
+        /// ISC_L1CA not valid
+        IscL1CaNotValid = 0,
+
+        /// ISC_L1CA valid
+        IscL1CaValid = 1,
+    }
+
+    impl std::fmt::Display for IscL1CaValid {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                IscL1CaValid::IscL1CaNotValid => f.write_str("ISC_L1CA not valid"),
+                IscL1CaValid::IscL1CaValid => f.write_str("ISC_L1CA valid"),
+            }
+        }
+    }
+
+    impl TryFrom<u8> for IscL1CaValid {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(IscL1CaValid::IscL1CaNotValid),
+                1 => Ok(IscL1CaValid::IscL1CaValid),
+                i => Err(i),
+            }
+        }
+    }
+
+    /// T_GD valid
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub enum TGdValid {
+        /// T_GD not valid
+        TGdNotValid = 0,
+
+        /// T_GD valid
+        TGdValid = 1,
+    }
+
+    impl std::fmt::Display for TGdValid {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                TGdValid::TGdNotValid => f.write_str("T_GD not valid"),
+                TGdValid::TGdValid => f.write_str("T_GD valid"),
+            }
+        }
+    }
+
+    impl TryFrom<u8> for TGdValid {
+        type Error = u8;
+        fn try_from(i: u8) -> Result<Self, u8> {
+            match i {
+                0 => Ok(TGdValid::TGdNotValid),
+                1 => Ok(TGdValid::TGdValid),
+                i => Err(i),
             }
         }
     }

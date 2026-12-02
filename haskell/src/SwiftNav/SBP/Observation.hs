@@ -2713,6 +2713,304 @@ $(makeSBP 'msgGroupDelay ''MsgGroupDelay)
 $(makeJSON "_msgGroupDelay_" ''MsgGroupDelay)
 $(makeLenses ''MsgGroupDelay)
 
+msgGpsCnavMt30 :: Word16
+msgGpsCnavMt30 = 0x0098
+
+-- | SBP class for message MSG_GPS_CNAV_MT30 (0x0098).
+--
+-- The decoded content of one GPS civil navigation (CNAV) message of type 30
+-- (clock, ionosphere and group delay), broadcast on L2C (IS-GPS-200N Figure
+-- 30-3) or on L5 (IS-GPS-705J Figure 20-3). This message is for GPS
+-- satellites only. A decoder sends one message for each type 30 message that
+-- it receives, with no data from other message types. MSG_GROUP_DELAY carries
+-- T_GD, ISC_L1CA and ISC_L2C of the same message type in broadcast units;
+-- this message carries the full content of the message type. Each value is
+-- the broadcast value multiplied by the scale factor of the ICD, with no loss
+-- of resolution: each float field holds a broadcast value of at most 24
+-- significant bits, which a float keeps exactly. The SV clock correction uses
+-- the algorithm of IS-GPS-200N 20.3.3.3.3.1 with the parameters of 30.3.3.2
+-- (Table 30-III). The group delay parameters are those of IS-GPS-200N
+-- 30.3.3.3.1.1 (Table 30-IV) and IS-GPS-705J 20.3.3.3.1.2 (Table 20-IV), with
+-- the sign as broadcast: a single-frequency user of signal x corrects the SV
+-- code phase offset t_SV by subtracting T_GD and adding ISC_x (IS-GPS-200N
+-- 30.3.3.3.1.1.1, IS-GPS-705J 20.3.3.3.1.2.1). The ionospheric parameters are
+-- those of the single-frequency model of IS-GPS-200N 20.3.3.5.2.5, with the
+-- scale factors of Table 20-X (30.3.3.3.1.2).
+data MsgGpsCnavMt30 = MsgGpsCnavMt30
+  { _msgGpsCnavMt30_sid    :: !GnssSignal
+    -- ^ Satellite PRN and the signal that carried the message, for example GPS
+    -- L2CM or GPS L5I
+  , _msgGpsCnavMt30_t_msg  :: !GpsTimeSec
+    -- ^ Transmission time of the start of this message, in GPS time. The
+    -- message TOW count times 6 s gives the start of the next message (IS-
+    -- GPS-200N 30.3.3, IS-GPS-705J 20.3.3), thus t_msg is the TOW count times
+    -- 6 s, minus 12 s on L2C (CM) and minus 6 s on L5. Message type 30 has no
+    -- full week number, thus the week comes from the time of reception; a
+    -- result before the start of the week is in the previous week.
+  , _msgGpsCnavMt30_flags  :: !Word8
+    -- ^ Status flags of the message
+  , _msgGpsCnavMt30_top    :: !GpsTimeSec
+    -- ^ CEI data sequence propagation time (IS-GPS-200N 30.3.3.2.1.2). The week
+    -- is the broadcast 8-bit week number WN_OP (30.3.3.3.1.3) extended to a
+    -- full week number: the latest week with these 8 LSBs for which top is
+    -- not after t_msg.
+  , _msgGpsCnavMt30_ura_ned0 :: !Int8
+    -- ^ Non-elevation-dependent accuracy index URA_NED0, -16 to 15 (IS-GPS-200N
+    -- 30.3.3.2.4)
+  , _msgGpsCnavMt30_ura_ned1 :: !Word8
+    -- ^ Non-elevation-dependent accuracy change index URA_NED1, 0 to 7 (IS-
+    -- GPS-200N 30.3.3.2.4)
+  , _msgGpsCnavMt30_ura_ned2 :: !Word8
+    -- ^ Non-elevation-dependent accuracy change rate index URA_NED2, 0 to 7
+    -- (IS-GPS-200N 30.3.3.2.4)
+  , _msgGpsCnavMt30_toc    :: !GpsTimeSec
+    -- ^ Clock data reference time (IS-GPS-200N 30.3.3.2.1.1). The week puts toc
+    -- within half a week of t_msg.
+  , _msgGpsCnavMt30_af0    :: !Double
+    -- ^ SV clock bias correction coefficient. This field is a double because
+    -- the 26-bit broadcast value does not fit in a float.
+  , _msgGpsCnavMt30_af1    :: !Float
+    -- ^ SV clock drift correction coefficient
+  , _msgGpsCnavMt30_af2    :: !Float
+    -- ^ SV clock drift rate correction coefficient
+  , _msgGpsCnavMt30_tgd    :: !Float
+    -- ^ Group delay differential T_GD between L1 P(Y) and L2 P(Y)
+  , _msgGpsCnavMt30_isc_l1ca :: !Float
+    -- ^ Inter-signal correction between L1 P(Y) and L1 C/A
+  , _msgGpsCnavMt30_isc_l2c :: !Float
+    -- ^ Inter-signal correction between L1 P(Y) and L2C
+  , _msgGpsCnavMt30_isc_l5i5 :: !Float
+    -- ^ Inter-signal correction between L1 P(Y) and L5 I5
+  , _msgGpsCnavMt30_isc_l5q5 :: !Float
+    -- ^ Inter-signal correction between L1 P(Y) and L5 Q5
+  , _msgGpsCnavMt30_gd_valid :: !Word8
+    -- ^ Validity of the group delay fields. A bit is 1 when the decoder decoded
+    -- the field and the value is usable. IS-GPS-200N and IS-GPS-705J define
+    -- no broadcast value that marks a group delay as not available, and a
+    -- broadcast 0 is a valid value: block IIR-M satellites, which have no L5
+    -- signal, broadcast 0 for ISC_L5I5 and ISC_L5Q5. Earlier revisions of
+    -- these ICDs defined the bit string 1000000000000 as a group delay value
+    -- that is not available. A decoder clears the bit of a field that holds
+    -- this bit string. When a bit is 0, the field is 0.
+  , _msgGpsCnavMt30_alpha0 :: !Float
+    -- ^ Ionospheric parameter alpha_0
+  , _msgGpsCnavMt30_alpha1 :: !Float
+    -- ^ Ionospheric parameter alpha_1
+  , _msgGpsCnavMt30_alpha2 :: !Float
+    -- ^ Ionospheric parameter alpha_2
+  , _msgGpsCnavMt30_alpha3 :: !Float
+    -- ^ Ionospheric parameter alpha_3
+  , _msgGpsCnavMt30_beta0  :: !Float
+    -- ^ Ionospheric parameter beta_0
+  , _msgGpsCnavMt30_beta1  :: !Float
+    -- ^ Ionospheric parameter beta_1
+  , _msgGpsCnavMt30_beta2  :: !Float
+    -- ^ Ionospheric parameter beta_2
+  , _msgGpsCnavMt30_beta3  :: !Float
+    -- ^ Ionospheric parameter beta_3
+  } deriving ( Show, Read, Eq )
+
+instance Binary MsgGpsCnavMt30 where
+  get = do
+    _msgGpsCnavMt30_sid <- get
+    _msgGpsCnavMt30_t_msg <- get
+    _msgGpsCnavMt30_flags <- getWord8
+    _msgGpsCnavMt30_top <- get
+    _msgGpsCnavMt30_ura_ned0 <- (fromIntegral <$> getWord8)
+    _msgGpsCnavMt30_ura_ned1 <- getWord8
+    _msgGpsCnavMt30_ura_ned2 <- getWord8
+    _msgGpsCnavMt30_toc <- get
+    _msgGpsCnavMt30_af0 <- getFloat64le
+    _msgGpsCnavMt30_af1 <- getFloat32le
+    _msgGpsCnavMt30_af2 <- getFloat32le
+    _msgGpsCnavMt30_tgd <- getFloat32le
+    _msgGpsCnavMt30_isc_l1ca <- getFloat32le
+    _msgGpsCnavMt30_isc_l2c <- getFloat32le
+    _msgGpsCnavMt30_isc_l5i5 <- getFloat32le
+    _msgGpsCnavMt30_isc_l5q5 <- getFloat32le
+    _msgGpsCnavMt30_gd_valid <- getWord8
+    _msgGpsCnavMt30_alpha0 <- getFloat32le
+    _msgGpsCnavMt30_alpha1 <- getFloat32le
+    _msgGpsCnavMt30_alpha2 <- getFloat32le
+    _msgGpsCnavMt30_alpha3 <- getFloat32le
+    _msgGpsCnavMt30_beta0 <- getFloat32le
+    _msgGpsCnavMt30_beta1 <- getFloat32le
+    _msgGpsCnavMt30_beta2 <- getFloat32le
+    _msgGpsCnavMt30_beta3 <- getFloat32le
+    pure MsgGpsCnavMt30 {..}
+
+  put MsgGpsCnavMt30 {..} = do
+    put _msgGpsCnavMt30_sid
+    put _msgGpsCnavMt30_t_msg
+    putWord8 _msgGpsCnavMt30_flags
+    put _msgGpsCnavMt30_top
+    (putWord8 . fromIntegral) _msgGpsCnavMt30_ura_ned0
+    putWord8 _msgGpsCnavMt30_ura_ned1
+    putWord8 _msgGpsCnavMt30_ura_ned2
+    put _msgGpsCnavMt30_toc
+    putFloat64le _msgGpsCnavMt30_af0
+    putFloat32le _msgGpsCnavMt30_af1
+    putFloat32le _msgGpsCnavMt30_af2
+    putFloat32le _msgGpsCnavMt30_tgd
+    putFloat32le _msgGpsCnavMt30_isc_l1ca
+    putFloat32le _msgGpsCnavMt30_isc_l2c
+    putFloat32le _msgGpsCnavMt30_isc_l5i5
+    putFloat32le _msgGpsCnavMt30_isc_l5q5
+    putWord8 _msgGpsCnavMt30_gd_valid
+    putFloat32le _msgGpsCnavMt30_alpha0
+    putFloat32le _msgGpsCnavMt30_alpha1
+    putFloat32le _msgGpsCnavMt30_alpha2
+    putFloat32le _msgGpsCnavMt30_alpha3
+    putFloat32le _msgGpsCnavMt30_beta0
+    putFloat32le _msgGpsCnavMt30_beta1
+    putFloat32le _msgGpsCnavMt30_beta2
+    putFloat32le _msgGpsCnavMt30_beta3
+
+$(makeSBP 'msgGpsCnavMt30 ''MsgGpsCnavMt30)
+$(makeJSON "_msgGpsCnavMt30_" ''MsgGpsCnavMt30)
+$(makeLenses ''MsgGpsCnavMt30)
+
+msgBdsBcnav2Mt30 :: Word16
+msgBdsBcnav2Mt30 = 0x009A
+
+-- | SBP class for message MSG_BDS_BCNAV2_MT30 (0x009A).
+--
+-- The decoded content of one BeiDou B-CNAV2 message of type 30, broadcast on
+-- the B2a data component (BDS-SIS-ICD-B2a-1.0 Figure 6-5). A decoder sends
+-- one message for each type 30 message that it receives, with no data from
+-- other message types. Each value is the broadcast value multiplied by the
+-- scale factor of the ICD, with no loss of resolution: each float field holds
+-- a broadcast value of at most 24 significant bits, which a float keeps
+-- exactly. All times are GPS time (BDT plus 14 s, with GPS week numbers), as
+-- in MSG_EPHEMERIS_BDS. The clock correction uses the algorithm of section
+-- 7.5.2 with the parameters of Table 7-5. The clock correction includes the
+-- group delay of the B3I signal. The group delay parameters (section 7.6,
+-- Table 7-6) give the B1C and B2a signals relative to B3I, with the sign as
+-- broadcast: a single-frequency user corrects the satellite code phase offset
+-- t_SV by subtracting TGD_B2ap on the B2a pilot component, and by subtracting
+-- TGD_B2ap and ISC_B2ad on the B2a data component (equations 7-4 and 7-5). A
+-- single-frequency user of the B1C pilot component subtracts TGD_B1Cp (BDS-
+-- SIS-ICD-B1C-1.0 section 7.6.2). This sign convention is not the same as for
+-- GPS. ISC_B1Cd is not in this message: only B-CNAV1 carries it. The
+-- ionospheric parameters are those of the BeiDou Global Ionospheric delay
+-- correction Model (BDGIM), section 7.8 (Table 7-10).
+data MsgBdsBcnav2Mt30 = MsgBdsBcnav2Mt30
+  { _msgBdsBcnav2Mt30_sid     :: !GnssSignal
+    -- ^ Satellite PRN and the signal that carried the message, for example the
+    -- B2a data component
+  , _msgBdsBcnav2Mt30_t_msg   :: !GpsTimeSec
+    -- ^ Transmission time of the start of this message, in GPS time. The
+    -- message SOW times 3 s gives the start of this message in BDT (section
+    -- 7.3), thus t_msg is SOW times 3 s plus 14 s. Message type 30 has no
+    -- week number, thus the week comes from the time of reception; a result
+    -- after the end of the week is in the next week.
+  , _msgBdsBcnav2Mt30_health  :: !Word8
+    -- ^ Satellite health status (section 7.14, Table 7-22)
+  , _msgBdsBcnav2Mt30_integrity :: !Word8
+    -- ^ Satellite integrity status flags of the B2a and B1C signals (section
+    -- 7.15, Table 7-23)
+  , _msgBdsBcnav2Mt30_sismai  :: !Word8
+    -- ^ Signal in space monitoring accuracy index SISMAI, 0 to 15 (section
+    -- 7.17)
+  , _msgBdsBcnav2Mt30_toc     :: !GpsTimeSec
+    -- ^ Clock correction parameters reference time (section 7.5.1), in GPS
+    -- time. The week puts toc within half a week of t_msg.
+  , _msgBdsBcnav2Mt30_a0      :: !Float
+    -- ^ Satellite clock time bias correction coefficient
+  , _msgBdsBcnav2Mt30_a1      :: !Float
+    -- ^ Satellite clock time drift correction coefficient
+  , _msgBdsBcnav2Mt30_a2      :: !Float
+    -- ^ Satellite clock time drift rate correction coefficient
+  , _msgBdsBcnav2Mt30_iodc    :: !Word16
+    -- ^ Issue of data, clock, 0 to 1023 (section 7.4.2)
+  , _msgBdsBcnav2Mt30_tgd_b2ap :: !Float
+    -- ^ Group delay differential between the B2a pilot component and B3I
+  , _msgBdsBcnav2Mt30_isc_b2ad :: !Float
+    -- ^ Group delay differential between the B2a data and pilot components
+  , _msgBdsBcnav2Mt30_tgd_b1cp :: !Float
+    -- ^ Group delay differential between the B1C pilot component and B3I
+  , _msgBdsBcnav2Mt30_gd_valid :: !Word8
+    -- ^ Validity of the group delay fields. A bit is 1 when the decoder decoded
+    -- the field and the value is usable. BDS-SIS-ICD-B2a-1.0 defines no
+    -- broadcast value that marks a group delay as not available, and a
+    -- broadcast 0 is a valid value. When a bit is 0, the field is 0.
+  , _msgBdsBcnav2Mt30_alpha1  :: !Float
+    -- ^ BDGIM parameter alpha_1
+  , _msgBdsBcnav2Mt30_alpha2  :: !Float
+    -- ^ BDGIM parameter alpha_2
+  , _msgBdsBcnav2Mt30_alpha3  :: !Float
+    -- ^ BDGIM parameter alpha_3
+  , _msgBdsBcnav2Mt30_alpha4  :: !Float
+    -- ^ BDGIM parameter alpha_4
+  , _msgBdsBcnav2Mt30_alpha5  :: !Float
+    -- ^ BDGIM parameter alpha_5. The scale factor of the ICD for this parameter
+    -- is negative (-2^-3).
+  , _msgBdsBcnav2Mt30_alpha6  :: !Float
+    -- ^ BDGIM parameter alpha_6
+  , _msgBdsBcnav2Mt30_alpha7  :: !Float
+    -- ^ BDGIM parameter alpha_7
+  , _msgBdsBcnav2Mt30_alpha8  :: !Float
+    -- ^ BDGIM parameter alpha_8
+  , _msgBdsBcnav2Mt30_alpha9  :: !Float
+    -- ^ BDGIM parameter alpha_9
+  } deriving ( Show, Read, Eq )
+
+instance Binary MsgBdsBcnav2Mt30 where
+  get = do
+    _msgBdsBcnav2Mt30_sid <- get
+    _msgBdsBcnav2Mt30_t_msg <- get
+    _msgBdsBcnav2Mt30_health <- getWord8
+    _msgBdsBcnav2Mt30_integrity <- getWord8
+    _msgBdsBcnav2Mt30_sismai <- getWord8
+    _msgBdsBcnav2Mt30_toc <- get
+    _msgBdsBcnav2Mt30_a0 <- getFloat32le
+    _msgBdsBcnav2Mt30_a1 <- getFloat32le
+    _msgBdsBcnav2Mt30_a2 <- getFloat32le
+    _msgBdsBcnav2Mt30_iodc <- getWord16le
+    _msgBdsBcnav2Mt30_tgd_b2ap <- getFloat32le
+    _msgBdsBcnav2Mt30_isc_b2ad <- getFloat32le
+    _msgBdsBcnav2Mt30_tgd_b1cp <- getFloat32le
+    _msgBdsBcnav2Mt30_gd_valid <- getWord8
+    _msgBdsBcnav2Mt30_alpha1 <- getFloat32le
+    _msgBdsBcnav2Mt30_alpha2 <- getFloat32le
+    _msgBdsBcnav2Mt30_alpha3 <- getFloat32le
+    _msgBdsBcnav2Mt30_alpha4 <- getFloat32le
+    _msgBdsBcnav2Mt30_alpha5 <- getFloat32le
+    _msgBdsBcnav2Mt30_alpha6 <- getFloat32le
+    _msgBdsBcnav2Mt30_alpha7 <- getFloat32le
+    _msgBdsBcnav2Mt30_alpha8 <- getFloat32le
+    _msgBdsBcnav2Mt30_alpha9 <- getFloat32le
+    pure MsgBdsBcnav2Mt30 {..}
+
+  put MsgBdsBcnav2Mt30 {..} = do
+    put _msgBdsBcnav2Mt30_sid
+    put _msgBdsBcnav2Mt30_t_msg
+    putWord8 _msgBdsBcnav2Mt30_health
+    putWord8 _msgBdsBcnav2Mt30_integrity
+    putWord8 _msgBdsBcnav2Mt30_sismai
+    put _msgBdsBcnav2Mt30_toc
+    putFloat32le _msgBdsBcnav2Mt30_a0
+    putFloat32le _msgBdsBcnav2Mt30_a1
+    putFloat32le _msgBdsBcnav2Mt30_a2
+    putWord16le _msgBdsBcnav2Mt30_iodc
+    putFloat32le _msgBdsBcnav2Mt30_tgd_b2ap
+    putFloat32le _msgBdsBcnav2Mt30_isc_b2ad
+    putFloat32le _msgBdsBcnav2Mt30_tgd_b1cp
+    putWord8 _msgBdsBcnav2Mt30_gd_valid
+    putFloat32le _msgBdsBcnav2Mt30_alpha1
+    putFloat32le _msgBdsBcnav2Mt30_alpha2
+    putFloat32le _msgBdsBcnav2Mt30_alpha3
+    putFloat32le _msgBdsBcnav2Mt30_alpha4
+    putFloat32le _msgBdsBcnav2Mt30_alpha5
+    putFloat32le _msgBdsBcnav2Mt30_alpha6
+    putFloat32le _msgBdsBcnav2Mt30_alpha7
+    putFloat32le _msgBdsBcnav2Mt30_alpha8
+    putFloat32le _msgBdsBcnav2Mt30_alpha9
+
+$(makeSBP 'msgBdsBcnav2Mt30 ''MsgBdsBcnav2Mt30)
+$(makeJSON "_msgBdsBcnav2Mt30_" ''MsgBdsBcnav2Mt30)
+$(makeLenses ''MsgBdsBcnav2Mt30)
+
 data AlmanacCommonContent = AlmanacCommonContent
   { _almanacCommonContent_sid        :: !GnssSignal
     -- ^ GNSS signal identifier

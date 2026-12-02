@@ -2605,6 +2605,176 @@ sub iodc {
 }
 
 ########################################################################
+package Observation::MsgBdsBcnav2Mt30;
+
+our @ISA = 'IO::KaitaiStruct::Struct';
+
+sub from_file {
+    my ($class, $filename) = @_;
+    my $fd;
+
+    open($fd, '<', $filename) or return undef;
+    binmode($fd);
+    return new($class, IO::KaitaiStruct::Stream->new($fd));
+}
+
+sub new {
+    my ($class, $_io, $_parent, $_root) = @_;
+    my $self = IO::KaitaiStruct::Struct->new($_io);
+
+    bless $self, $class;
+    $self->{_parent} = $_parent;
+    $self->{_root} = $_root || $self;;
+
+    $self->_read();
+
+    return $self;
+}
+
+sub _read {
+    my ($self) = @_;
+
+    $self->{sid} = Gnss::GnssSignal->new($self->{_io}, $self, $self->{_root});
+    $self->{t_msg} = Gnss::GpsTimeSec->new($self->{_io}, $self, $self->{_root});
+    $self->{health} = $self->{_io}->read_u1();
+    $self->{integrity} = $self->{_io}->read_u1();
+    $self->{sismai} = $self->{_io}->read_u1();
+    $self->{toc} = Gnss::GpsTimeSec->new($self->{_io}, $self, $self->{_root});
+    $self->{a0} = $self->{_io}->read_f4le();
+    $self->{a1} = $self->{_io}->read_f4le();
+    $self->{a2} = $self->{_io}->read_f4le();
+    $self->{iodc} = $self->{_io}->read_u2le();
+    $self->{tgd_b2ap} = $self->{_io}->read_f4le();
+    $self->{isc_b2ad} = $self->{_io}->read_f4le();
+    $self->{tgd_b1cp} = $self->{_io}->read_f4le();
+    $self->{gd_valid} = $self->{_io}->read_u1();
+    $self->{alpha1} = $self->{_io}->read_f4le();
+    $self->{alpha2} = $self->{_io}->read_f4le();
+    $self->{alpha3} = $self->{_io}->read_f4le();
+    $self->{alpha4} = $self->{_io}->read_f4le();
+    $self->{alpha5} = $self->{_io}->read_f4le();
+    $self->{alpha6} = $self->{_io}->read_f4le();
+    $self->{alpha7} = $self->{_io}->read_f4le();
+    $self->{alpha8} = $self->{_io}->read_f4le();
+    $self->{alpha9} = $self->{_io}->read_f4le();
+}
+
+sub sid {
+    my ($self) = @_;
+    return $self->{sid};
+}
+
+sub t_msg {
+    my ($self) = @_;
+    return $self->{t_msg};
+}
+
+sub health {
+    my ($self) = @_;
+    return $self->{health};
+}
+
+sub integrity {
+    my ($self) = @_;
+    return $self->{integrity};
+}
+
+sub sismai {
+    my ($self) = @_;
+    return $self->{sismai};
+}
+
+sub toc {
+    my ($self) = @_;
+    return $self->{toc};
+}
+
+sub a0 {
+    my ($self) = @_;
+    return $self->{a0};
+}
+
+sub a1 {
+    my ($self) = @_;
+    return $self->{a1};
+}
+
+sub a2 {
+    my ($self) = @_;
+    return $self->{a2};
+}
+
+sub iodc {
+    my ($self) = @_;
+    return $self->{iodc};
+}
+
+sub tgd_b2ap {
+    my ($self) = @_;
+    return $self->{tgd_b2ap};
+}
+
+sub isc_b2ad {
+    my ($self) = @_;
+    return $self->{isc_b2ad};
+}
+
+sub tgd_b1cp {
+    my ($self) = @_;
+    return $self->{tgd_b1cp};
+}
+
+sub gd_valid {
+    my ($self) = @_;
+    return $self->{gd_valid};
+}
+
+sub alpha1 {
+    my ($self) = @_;
+    return $self->{alpha1};
+}
+
+sub alpha2 {
+    my ($self) = @_;
+    return $self->{alpha2};
+}
+
+sub alpha3 {
+    my ($self) = @_;
+    return $self->{alpha3};
+}
+
+sub alpha4 {
+    my ($self) = @_;
+    return $self->{alpha4};
+}
+
+sub alpha5 {
+    my ($self) = @_;
+    return $self->{alpha5};
+}
+
+sub alpha6 {
+    my ($self) = @_;
+    return $self->{alpha6};
+}
+
+sub alpha7 {
+    my ($self) = @_;
+    return $self->{alpha7};
+}
+
+sub alpha8 {
+    my ($self) = @_;
+    return $self->{alpha8};
+}
+
+sub alpha9 {
+    my ($self) = @_;
+    return $self->{alpha9};
+}
+
+########################################################################
 package Observation::MsgEphemerisGpsDepF;
 
 our @ISA = 'IO::KaitaiStruct::Struct';
@@ -3471,6 +3641,188 @@ sub header {
 sub obs {
     my ($self) = @_;
     return $self->{obs};
+}
+
+########################################################################
+package Observation::MsgGpsCnavMt30;
+
+our @ISA = 'IO::KaitaiStruct::Struct';
+
+sub from_file {
+    my ($class, $filename) = @_;
+    my $fd;
+
+    open($fd, '<', $filename) or return undef;
+    binmode($fd);
+    return new($class, IO::KaitaiStruct::Stream->new($fd));
+}
+
+sub new {
+    my ($class, $_io, $_parent, $_root) = @_;
+    my $self = IO::KaitaiStruct::Struct->new($_io);
+
+    bless $self, $class;
+    $self->{_parent} = $_parent;
+    $self->{_root} = $_root || $self;;
+
+    $self->_read();
+
+    return $self;
+}
+
+sub _read {
+    my ($self) = @_;
+
+    $self->{sid} = Gnss::GnssSignal->new($self->{_io}, $self, $self->{_root});
+    $self->{t_msg} = Gnss::GpsTimeSec->new($self->{_io}, $self, $self->{_root});
+    $self->{flags} = $self->{_io}->read_u1();
+    $self->{top} = Gnss::GpsTimeSec->new($self->{_io}, $self, $self->{_root});
+    $self->{ura_ned0} = $self->{_io}->read_s1();
+    $self->{ura_ned1} = $self->{_io}->read_u1();
+    $self->{ura_ned2} = $self->{_io}->read_u1();
+    $self->{toc} = Gnss::GpsTimeSec->new($self->{_io}, $self, $self->{_root});
+    $self->{af0} = $self->{_io}->read_f8le();
+    $self->{af1} = $self->{_io}->read_f4le();
+    $self->{af2} = $self->{_io}->read_f4le();
+    $self->{tgd} = $self->{_io}->read_f4le();
+    $self->{isc_l1ca} = $self->{_io}->read_f4le();
+    $self->{isc_l2c} = $self->{_io}->read_f4le();
+    $self->{isc_l5i5} = $self->{_io}->read_f4le();
+    $self->{isc_l5q5} = $self->{_io}->read_f4le();
+    $self->{gd_valid} = $self->{_io}->read_u1();
+    $self->{alpha0} = $self->{_io}->read_f4le();
+    $self->{alpha1} = $self->{_io}->read_f4le();
+    $self->{alpha2} = $self->{_io}->read_f4le();
+    $self->{alpha3} = $self->{_io}->read_f4le();
+    $self->{beta0} = $self->{_io}->read_f4le();
+    $self->{beta1} = $self->{_io}->read_f4le();
+    $self->{beta2} = $self->{_io}->read_f4le();
+    $self->{beta3} = $self->{_io}->read_f4le();
+}
+
+sub sid {
+    my ($self) = @_;
+    return $self->{sid};
+}
+
+sub t_msg {
+    my ($self) = @_;
+    return $self->{t_msg};
+}
+
+sub flags {
+    my ($self) = @_;
+    return $self->{flags};
+}
+
+sub top {
+    my ($self) = @_;
+    return $self->{top};
+}
+
+sub ura_ned0 {
+    my ($self) = @_;
+    return $self->{ura_ned0};
+}
+
+sub ura_ned1 {
+    my ($self) = @_;
+    return $self->{ura_ned1};
+}
+
+sub ura_ned2 {
+    my ($self) = @_;
+    return $self->{ura_ned2};
+}
+
+sub toc {
+    my ($self) = @_;
+    return $self->{toc};
+}
+
+sub af0 {
+    my ($self) = @_;
+    return $self->{af0};
+}
+
+sub af1 {
+    my ($self) = @_;
+    return $self->{af1};
+}
+
+sub af2 {
+    my ($self) = @_;
+    return $self->{af2};
+}
+
+sub tgd {
+    my ($self) = @_;
+    return $self->{tgd};
+}
+
+sub isc_l1ca {
+    my ($self) = @_;
+    return $self->{isc_l1ca};
+}
+
+sub isc_l2c {
+    my ($self) = @_;
+    return $self->{isc_l2c};
+}
+
+sub isc_l5i5 {
+    my ($self) = @_;
+    return $self->{isc_l5i5};
+}
+
+sub isc_l5q5 {
+    my ($self) = @_;
+    return $self->{isc_l5q5};
+}
+
+sub gd_valid {
+    my ($self) = @_;
+    return $self->{gd_valid};
+}
+
+sub alpha0 {
+    my ($self) = @_;
+    return $self->{alpha0};
+}
+
+sub alpha1 {
+    my ($self) = @_;
+    return $self->{alpha1};
+}
+
+sub alpha2 {
+    my ($self) = @_;
+    return $self->{alpha2};
+}
+
+sub alpha3 {
+    my ($self) = @_;
+    return $self->{alpha3};
+}
+
+sub beta0 {
+    my ($self) = @_;
+    return $self->{beta0};
+}
+
+sub beta1 {
+    my ($self) = @_;
+    return $self->{beta1};
+}
+
+sub beta2 {
+    my ($self) = @_;
+    return $self->{beta2};
+}
+
+sub beta3 {
+    my ($self) = @_;
+    return $self->{beta3};
 }
 
 ########################################################################

@@ -74,6 +74,7 @@ typedef enum {
   SbpMsgBaselineHeading = 0x020F,
   SbpMsgBaselineNedDepA = 0x0203,
   SbpMsgBaselineNed = 0x020C,
+  SbpMsgBdsBcnav2Mt30 = 0x009A,
   SbpMsgBootloaderHandshakeDepA = 0x00B0,
   SbpMsgBootloaderHandshakeReq = 0x00B3,
   SbpMsgBootloaderHandshakeResp = 0x00B4,
@@ -138,6 +139,7 @@ typedef enum {
   SbpMsgGloBiases = 0x0075,
   SbpMsgGnssCapb = 0x0096,
   SbpMsgGnssTimeOffset = 0xFF07,
+  SbpMsgGpsCnavMt30 = 0x0098,
   SbpMsgGpsTimeDepA = 0x0100,
   SbpMsgGpsTimeGnss = 0x0104,
   SbpMsgGpsTime = 0x0102,
@@ -345,6 +347,8 @@ static inline const char *sbp_msg_type_to_string(sbp_msg_type_t msg_type) {
       return "MSG_BASELINE_NED_DEP_A";
     case SbpMsgBaselineNed:
       return "MSG_BASELINE_NED";
+    case SbpMsgBdsBcnav2Mt30:
+      return "MSG_BDS_BCNAV2_MT30";
     case SbpMsgBootloaderHandshakeDepA:
       return "MSG_BOOTLOADER_HANDSHAKE_DEP_A";
     case SbpMsgBootloaderHandshakeReq:
@@ -473,6 +477,8 @@ static inline const char *sbp_msg_type_to_string(sbp_msg_type_t msg_type) {
       return "MSG_GNSS_CAPB";
     case SbpMsgGnssTimeOffset:
       return "MSG_GNSS_TIME_OFFSET";
+    case SbpMsgGpsCnavMt30:
+      return "MSG_GPS_CNAV_MT30";
     case SbpMsgGpsTimeDepA:
       return "MSG_GPS_TIME_DEP_A";
     case SbpMsgGpsTimeGnss:

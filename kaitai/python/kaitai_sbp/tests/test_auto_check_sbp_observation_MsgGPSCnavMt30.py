@@ -1,0 +1,229 @@
+# Copyright (C) 2015-2023 Swift Navigation Inc.
+# Contact: https://support.swiftnav.com
+#
+# This source is subject to the license found in the file 'LICENSE' which must
+# be distributed together with this source. All other rights reserved.
+#
+# THIS CODE AND INFORMATION IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+# EITHER EXPRESSED OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE IMPLIED
+# WARRANTIES OF MERCHANTABILITY AND/OR FITNESS FOR A PARTICULAR PURPOSE.
+#
+# Test cases automatically generated from spec/tests/yaml/swiftnav/sbp/observation/test_MsgGPSCnavMt30.yaml
+# with generate.py.  Do not modify by hand!
+
+import kaitai_sbp.sbp as sbp
+from kaitai_sbp.parse_utils import get_flattened_msg
+from kaitai_sbp.tests.utils import dictify
+from kaitaistruct import KaitaiStream
+import io
+import base64
+
+def test_auto_check_sbp_observation_msg_gps_cnav_mt30_1():
+    buf = base64.standard_b64decode("VZgAgPBdGQnmZwMAjgkAsD0DAI4J/QEC8HUDAI4JAAAAsGtiQD8AIMWsAAAAAACAR7IAAFgwAAADsgAAG7IAgBSyHwAAQDIAAAAyAACAswAAALQAALBHAACARgAAQMgAAIDHwR4=")
+
+    stream = KaitaiStream(io.BytesIO(buf))
+    msg = get_flattened_msg(sbp.Sbp.SbpMessage(stream))
+    
+    assert msg.crc == 0x1EC1
+    
+    assert msg.length == 93
+    
+    assert msg.msg_type == 0x98
+    
+    assert msg.payload == "GQnmZwMAjgkAsD0DAI4J/QEC8HUDAI4JAAAAsGtiQD8AIMWsAAAAAACAR7IAAFgwAAADsgAAG7IAgBSyHwAAQDIAAAAyAACAswAAALQAALBHAACARgAAQMgAAIDH"
+    
+    assert msg.preamble == 0x55
+    
+    assert msg.sender == 0xF080
+    
+    assert dictify(msg.af0) == 0.0005000139062758535
+    
+    assert dictify(msg.af1) == -5.60262947146839e-12
+    
+    assert dictify(msg.af2) == 0.0
+    
+    assert dictify(msg.alpha0) == 1.1175870895385742e-08
+    
+    assert dictify(msg.alpha1) == 7.450580596923828e-09
+    
+    assert dictify(msg.alpha2) == -5.960464477539063e-08
+    
+    assert dictify(msg.alpha3) == -1.1920928955078125e-07
+    
+    assert dictify(msg.beta0) == 90112.0
+    
+    assert dictify(msg.beta1) == 16384.0
+    
+    assert dictify(msg.beta2) == -196608.0
+    
+    assert dictify(msg.beta3) == -65536.0
+    
+    assert dictify(msg.flags) == 0
+    
+    assert dictify(msg.gd_valid) == 31
+    
+    assert dictify(msg.isc_l1ca) == 7.8580342233181e-10
+    
+    assert dictify(msg.isc_l2c) == -7.62520357966423e-09
+    
+    assert dictify(msg.isc_l5i5) == -9.022187441587448e-09
+    
+    assert dictify(msg.isc_l5q5) == -8.64383764564991e-09
+    
+    assert dictify(msg.sid) == {'code': 9, 'sat': 25}
+    
+    assert dictify(msg.t_msg) == {'tow': 223206, 'wn': 2446}
+    
+    assert dictify(msg.tgd) == -1.1612428352236748e-08
+    
+    assert dictify(msg.toc) == {'tow': 226800, 'wn': 2446}
+    
+    assert dictify(msg.top) == {'tow': 212400, 'wn': 2446}
+    
+    assert dictify(msg.ura_ned0) == -3
+    
+    assert dictify(msg.ura_ned1) == 1
+    
+    assert dictify(msg.ura_ned2) == 2
+
+    assert dictify(msg) == {'preamble': 85, 'msg_type': 152, 'sender': 61568, 'length': 93, 'payload': 'GQnmZwMAjgkAsD0DAI4J/QEC8HUDAI4JAAAAsGtiQD8AIMWsAAAAAACAR7IAAFgwAAADsgAAG7IAgBSyHwAAQDIAAAAyAACAswAAALQAALBHAACARgAAQMgAAIDH', 'crc': 7873, 'sid': {'sat': 25, 'code': 9}, 't_msg': {'tow': 223206, 'wn': 2446}, 'flags': 0, 'top': {'tow': 212400, 'wn': 2446}, 'ura_ned0': -3, 'ura_ned1': 1, 'ura_ned2': 2, 'toc': {'tow': 226800, 'wn': 2446}, 'af0': 0.0005000139062758535, 'af1': -5.60262947146839e-12, 'af2': 0.0, 'tgd': -1.1612428352236748e-08, 'isc_l1ca': 7.8580342233181e-10, 'isc_l2c': -7.62520357966423e-09, 'isc_l5i5': -9.022187441587448e-09, 'isc_l5q5': -8.64383764564991e-09, 'gd_valid': 31, 'alpha0': 1.1175870895385742e-08, 'alpha1': 7.450580596923828e-09, 'alpha2': -5.960464477539063e-08, 'alpha3': -1.1920928955078125e-07, 'beta0': 90112.0, 'beta1': 16384.0, 'beta2': -196608.0, 'beta3': -65536.0}
+
+def test_auto_check_sbp_observation_msg_gps_cnav_mt30_2():
+    buf = base64.standard_b64decode("VZgAgPBdBQHsZwMAjgkAsD0DAI4J/gAD8HUDAI4JAAAAwF/YIL8AQF8sAAAAAAAAg7EAABCwAADNsQAAAAAAAAAAHwAAQDIAAAAyAACAswAAALQAALBHAACARgAAQMgAAIDH9W0=")
+
+    stream = KaitaiStream(io.BytesIO(buf))
+    msg = get_flattened_msg(sbp.Sbp.SbpMessage(stream))
+    
+    assert msg.crc == 0x6DF5
+    
+    assert msg.length == 93
+    
+    assert msg.msg_type == 0x98
+    
+    assert msg.payload == "BQHsZwMAjgkAsD0DAI4J/gAD8HUDAI4JAAAAwF/YIL8AQF8sAAAAAAAAg7EAABCwAADNsQAAAAAAAAAAHwAAQDIAAAAyAACAswAAALQAALBHAACARgAAQMgAAIDH"
+    
+    assert msg.preamble == 0x55
+    
+    assert msg.sender == 0xF080
+    
+    assert dictify(msg.af0) == -0.00012851876090280712
+    
+    assert dictify(msg.af1) == 3.1725733151688473e-12
+    
+    assert dictify(msg.af2) == 0.0
+    
+    assert dictify(msg.alpha0) == 1.1175870895385742e-08
+    
+    assert dictify(msg.alpha1) == 7.450580596923828e-09
+    
+    assert dictify(msg.alpha2) == -5.960464477539063e-08
+    
+    assert dictify(msg.alpha3) == -1.1920928955078125e-07
+    
+    assert dictify(msg.beta0) == 90112.0
+    
+    assert dictify(msg.beta1) == 16384.0
+    
+    assert dictify(msg.beta2) == -196608.0
+    
+    assert dictify(msg.beta3) == -65536.0
+    
+    assert dictify(msg.flags) == 0
+    
+    assert dictify(msg.gd_valid) == 31
+    
+    assert dictify(msg.isc_l1ca) == -5.238689482212067e-10
+    
+    assert dictify(msg.isc_l2c) == -5.966285243630409e-09
+    
+    assert dictify(msg.isc_l5i5) == 0.0
+    
+    assert dictify(msg.isc_l5q5) == 0.0
+    
+    assert dictify(msg.sid) == {'code': 1, 'sat': 5}
+    
+    assert dictify(msg.t_msg) == {'tow': 223212, 'wn': 2446}
+    
+    assert dictify(msg.tgd) == -3.812601789832115e-09
+    
+    assert dictify(msg.toc) == {'tow': 226800, 'wn': 2446}
+    
+    assert dictify(msg.top) == {'tow': 212400, 'wn': 2446}
+    
+    assert dictify(msg.ura_ned0) == -2
+    
+    assert dictify(msg.ura_ned1) == 0
+    
+    assert dictify(msg.ura_ned2) == 3
+
+    assert dictify(msg) == {'preamble': 85, 'msg_type': 152, 'sender': 61568, 'length': 93, 'payload': 'BQHsZwMAjgkAsD0DAI4J/gAD8HUDAI4JAAAAwF/YIL8AQF8sAAAAAAAAg7EAABCwAADNsQAAAAAAAAAAHwAAQDIAAAAyAACAswAAALQAALBHAACARgAAQMgAAIDH', 'crc': 28149, 'sid': {'sat': 5, 'code': 1}, 't_msg': {'tow': 223212, 'wn': 2446}, 'flags': 0, 'top': {'tow': 212400, 'wn': 2446}, 'ura_ned0': -2, 'ura_ned1': 0, 'ura_ned2': 3, 'toc': {'tow': 226800, 'wn': 2446}, 'af0': -0.00012851876090280712, 'af1': 3.1725733151688473e-12, 'af2': 0.0, 'tgd': -3.812601789832115e-09, 'isc_l1ca': -5.238689482212067e-10, 'isc_l2c': -5.966285243630409e-09, 'isc_l5i5': 0.0, 'isc_l5q5': 0.0, 'gd_valid': 31, 'alpha0': 1.1175870895385742e-08, 'alpha1': 7.450580596923828e-09, 'alpha2': -5.960464477539063e-08, 'alpha3': -1.1920928955078125e-07, 'beta0': 90112.0, 'beta1': 16384.0, 'beta2': -196608.0, 'beta3': -65536.0}
+
+def test_auto_check_sbp_observation_msg_gps_cnav_mt30_3():
+    buf = base64.standard_b64decode("VZgAgPBdDAH4ZwMAjgkAsD0DAI4J/AIB8HUDAI4JAAAAgFfMED8AAEmrAAAAAACADzIAAAAAAACeMQAAj7EAAJexHQAAQDIAAAAyAACAswAAALQAALBHAACARgAAQMgAAIDHsMQ=")
+
+    stream = KaitaiStream(io.BytesIO(buf))
+    msg = get_flattened_msg(sbp.Sbp.SbpMessage(stream))
+    
+    assert msg.crc == 0xC4B0
+    
+    assert msg.length == 93
+    
+    assert msg.msg_type == 0x98
+    
+    assert msg.payload == "DAH4ZwMAjgkAsD0DAI4J/AIB8HUDAI4JAAAAgFfMED8AAEmrAAAAAACADzIAAAAAAACeMQAAj7EAAJexHQAAQDIAAAAyAACAswAAALQAALBHAACARgAAQMgAAIDH"
+    
+    assert msg.preamble == 0x55
+    
+    assert msg.sender == 0xF080
+    
+    assert dictify(msg.af0) == 6.408008630387485e-05
+    
+    assert dictify(msg.af1) == -7.140954494389007e-13
+    
+    assert dictify(msg.af2) == 0.0
+    
+    assert dictify(msg.alpha0) == 1.1175870895385742e-08
+    
+    assert dictify(msg.alpha1) == 7.450580596923828e-09
+    
+    assert dictify(msg.alpha2) == -5.960464477539063e-08
+    
+    assert dictify(msg.alpha3) == -1.1920928955078125e-07
+    
+    assert dictify(msg.beta0) == 90112.0
+    
+    assert dictify(msg.beta1) == 16384.0
+    
+    assert dictify(msg.beta2) == -196608.0
+    
+    assert dictify(msg.beta3) == -65536.0
+    
+    assert dictify(msg.flags) == 0
+    
+    assert dictify(msg.gd_valid) == 29
+    
+    assert dictify(msg.isc_l1ca) == 0.0
+    
+    assert dictify(msg.isc_l2c) == 4.598405212163925e-09
+    
+    assert dictify(msg.isc_l5i5) == -4.16184775531292e-09
+    
+    assert dictify(msg.isc_l5q5) == -4.394678398966789e-09
+    
+    assert dictify(msg.sid) == {'code': 1, 'sat': 12}
+    
+    assert dictify(msg.t_msg) == {'tow': 223224, 'wn': 2446}
+    
+    assert dictify(msg.tgd) == 8.352799341082573e-09
+    
+    assert dictify(msg.toc) == {'tow': 226800, 'wn': 2446}
+    
+    assert dictify(msg.top) == {'tow': 212400, 'wn': 2446}
+    
+    assert dictify(msg.ura_ned0) == -4
+    
+    assert dictify(msg.ura_ned1) == 2
+    
+    assert dictify(msg.ura_ned2) == 1
+
+    assert dictify(msg) == {'preamble': 85, 'msg_type': 152, 'sender': 61568, 'length': 93, 'payload': 'DAH4ZwMAjgkAsD0DAI4J/AIB8HUDAI4JAAAAgFfMED8AAEmrAAAAAACADzIAAAAAAACeMQAAj7EAAJexHQAAQDIAAAAyAACAswAAALQAALBHAACARgAAQMgAAIDH', 'crc': 50352, 'sid': {'sat': 12, 'code': 1}, 't_msg': {'tow': 223224, 'wn': 2446}, 'flags': 0, 'top': {'tow': 212400, 'wn': 2446}, 'ura_ned0': -4, 'ura_ned1': 2, 'ura_ned2': 1, 'toc': {'tow': 226800, 'wn': 2446}, 'af0': 6.408008630387485e-05, 'af1': -7.140954494389007e-13, 'af2': 0.0, 'tgd': 8.352799341082573e-09, 'isc_l1ca': 0.0, 'isc_l2c': 4.598405212163925e-09, 'isc_l5i5': -4.16184775531292e-09, 'isc_l5q5': -4.394678398966789e-09, 'gd_valid': 29, 'alpha0': 1.1175870895385742e-08, 'alpha1': 7.450580596923828e-09, 'alpha2': -5.960464477539063e-08, 'alpha3': -1.1920928955078125e-07, 'beta0': 90112.0, 'beta1': 16384.0, 'beta2': -196608.0, 'beta3': -65536.0}

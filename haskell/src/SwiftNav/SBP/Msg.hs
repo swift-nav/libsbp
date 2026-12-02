@@ -84,6 +84,7 @@ data SBPMsg =
    | SBPMsgBaselineHeadingDepA MsgBaselineHeadingDepA Msg
    | SBPMsgBaselineNed MsgBaselineNed Msg
    | SBPMsgBaselineNedDepA MsgBaselineNedDepA Msg
+   | SBPMsgBdsBcnav2Mt30 MsgBdsBcnav2Mt30 Msg
    | SBPMsgBootloaderHandshakeDepA MsgBootloaderHandshakeDepA Msg
    | SBPMsgBootloaderHandshakeReq MsgBootloaderHandshakeReq Msg
    | SBPMsgBootloaderHandshakeResp MsgBootloaderHandshakeResp Msg
@@ -148,6 +149,7 @@ data SBPMsg =
    | SBPMsgGloBiases MsgGloBiases Msg
    | SBPMsgGnssCapb MsgGnssCapb Msg
    | SBPMsgGnssTimeOffset MsgGnssTimeOffset Msg
+   | SBPMsgGpsCnavMt30 MsgGpsCnavMt30 Msg
    | SBPMsgGpsTime MsgGpsTime Msg
    | SBPMsgGpsTimeDepA MsgGpsTimeDepA Msg
    | SBPMsgGpsTimeGnss MsgGpsTimeGnss Msg
@@ -343,6 +345,7 @@ instance Binary SBPMsg where
           | _msgSBPType == msgBaselineHeadingDepA = SBPMsgBaselineHeadingDepA (decode (fromStrict (unBytes _msgSBPPayload))) m
           | _msgSBPType == msgBaselineNed = SBPMsgBaselineNed (decode (fromStrict (unBytes _msgSBPPayload))) m
           | _msgSBPType == msgBaselineNedDepA = SBPMsgBaselineNedDepA (decode (fromStrict (unBytes _msgSBPPayload))) m
+          | _msgSBPType == msgBdsBcnav2Mt30 = SBPMsgBdsBcnav2Mt30 (decode (fromStrict (unBytes _msgSBPPayload))) m
           | _msgSBPType == msgBootloaderHandshakeDepA = SBPMsgBootloaderHandshakeDepA (decode (fromStrict (unBytes _msgSBPPayload))) m
           | _msgSBPType == msgBootloaderHandshakeReq = SBPMsgBootloaderHandshakeReq (decode (fromStrict (unBytes _msgSBPPayload))) m
           | _msgSBPType == msgBootloaderHandshakeResp = SBPMsgBootloaderHandshakeResp (decode (fromStrict (unBytes _msgSBPPayload))) m
@@ -407,6 +410,7 @@ instance Binary SBPMsg where
           | _msgSBPType == msgGloBiases = SBPMsgGloBiases (decode (fromStrict (unBytes _msgSBPPayload))) m
           | _msgSBPType == msgGnssCapb = SBPMsgGnssCapb (decode (fromStrict (unBytes _msgSBPPayload))) m
           | _msgSBPType == msgGnssTimeOffset = SBPMsgGnssTimeOffset (decode (fromStrict (unBytes _msgSBPPayload))) m
+          | _msgSBPType == msgGpsCnavMt30 = SBPMsgGpsCnavMt30 (decode (fromStrict (unBytes _msgSBPPayload))) m
           | _msgSBPType == msgGpsTime = SBPMsgGpsTime (decode (fromStrict (unBytes _msgSBPPayload))) m
           | _msgSBPType == msgGpsTimeDepA = SBPMsgGpsTimeDepA (decode (fromStrict (unBytes _msgSBPPayload))) m
           | _msgSBPType == msgGpsTimeGnss = SBPMsgGpsTimeGnss (decode (fromStrict (unBytes _msgSBPPayload))) m
@@ -590,6 +594,7 @@ instance Binary SBPMsg where
       encoder (SBPMsgBaselineHeadingDepA _ m) = put m
       encoder (SBPMsgBaselineNed _ m) = put m
       encoder (SBPMsgBaselineNedDepA _ m) = put m
+      encoder (SBPMsgBdsBcnav2Mt30 _ m) = put m
       encoder (SBPMsgBootloaderHandshakeDepA _ m) = put m
       encoder (SBPMsgBootloaderHandshakeReq _ m) = put m
       encoder (SBPMsgBootloaderHandshakeResp _ m) = put m
@@ -654,6 +659,7 @@ instance Binary SBPMsg where
       encoder (SBPMsgGloBiases _ m) = put m
       encoder (SBPMsgGnssCapb _ m) = put m
       encoder (SBPMsgGnssTimeOffset _ m) = put m
+      encoder (SBPMsgGpsCnavMt30 _ m) = put m
       encoder (SBPMsgGpsTime _ m) = put m
       encoder (SBPMsgGpsTimeDepA _ m) = put m
       encoder (SBPMsgGpsTimeGnss _ m) = put m
@@ -861,6 +867,7 @@ instance FromJSON SBPMsg where
         | msgType == msgBaselineHeadingDepA = SBPMsgBaselineHeadingDepA <$> pure (decode (fromStrict (unBytes payload))) <*> parseJSON obj
         | msgType == msgBaselineNed = SBPMsgBaselineNed <$> pure (decode (fromStrict (unBytes payload))) <*> parseJSON obj
         | msgType == msgBaselineNedDepA = SBPMsgBaselineNedDepA <$> pure (decode (fromStrict (unBytes payload))) <*> parseJSON obj
+        | msgType == msgBdsBcnav2Mt30 = SBPMsgBdsBcnav2Mt30 <$> pure (decode (fromStrict (unBytes payload))) <*> parseJSON obj
         | msgType == msgBootloaderHandshakeDepA = SBPMsgBootloaderHandshakeDepA <$> pure (decode (fromStrict (unBytes payload))) <*> parseJSON obj
         | msgType == msgBootloaderHandshakeReq = SBPMsgBootloaderHandshakeReq <$> pure (decode (fromStrict (unBytes payload))) <*> parseJSON obj
         | msgType == msgBootloaderHandshakeResp = SBPMsgBootloaderHandshakeResp <$> pure (decode (fromStrict (unBytes payload))) <*> parseJSON obj
@@ -925,6 +932,7 @@ instance FromJSON SBPMsg where
         | msgType == msgGloBiases = SBPMsgGloBiases <$> pure (decode (fromStrict (unBytes payload))) <*> parseJSON obj
         | msgType == msgGnssCapb = SBPMsgGnssCapb <$> pure (decode (fromStrict (unBytes payload))) <*> parseJSON obj
         | msgType == msgGnssTimeOffset = SBPMsgGnssTimeOffset <$> pure (decode (fromStrict (unBytes payload))) <*> parseJSON obj
+        | msgType == msgGpsCnavMt30 = SBPMsgGpsCnavMt30 <$> pure (decode (fromStrict (unBytes payload))) <*> parseJSON obj
         | msgType == msgGpsTime = SBPMsgGpsTime <$> pure (decode (fromStrict (unBytes payload))) <*> parseJSON obj
         | msgType == msgGpsTimeDepA = SBPMsgGpsTimeDepA <$> pure (decode (fromStrict (unBytes payload))) <*> parseJSON obj
         | msgType == msgGpsTimeGnss = SBPMsgGpsTimeGnss <$> pure (decode (fromStrict (unBytes payload))) <*> parseJSON obj
@@ -1113,6 +1121,7 @@ instance ToJSON SBPMsg where
   toJSON (SBPMsgBaselineHeadingDepA n m) = toJSON n <<>> toJSON m
   toJSON (SBPMsgBaselineNed n m) = toJSON n <<>> toJSON m
   toJSON (SBPMsgBaselineNedDepA n m) = toJSON n <<>> toJSON m
+  toJSON (SBPMsgBdsBcnav2Mt30 n m) = toJSON n <<>> toJSON m
   toJSON (SBPMsgBootloaderHandshakeDepA n m) = toJSON n <<>> toJSON m
   toJSON (SBPMsgBootloaderHandshakeReq _ m) = toJSON m
   toJSON (SBPMsgBootloaderHandshakeResp n m) = toJSON n <<>> toJSON m
@@ -1177,6 +1186,7 @@ instance ToJSON SBPMsg where
   toJSON (SBPMsgGloBiases n m) = toJSON n <<>> toJSON m
   toJSON (SBPMsgGnssCapb n m) = toJSON n <<>> toJSON m
   toJSON (SBPMsgGnssTimeOffset n m) = toJSON n <<>> toJSON m
+  toJSON (SBPMsgGpsCnavMt30 n m) = toJSON n <<>> toJSON m
   toJSON (SBPMsgGpsTime n m) = toJSON n <<>> toJSON m
   toJSON (SBPMsgGpsTimeDepA n m) = toJSON n <<>> toJSON m
   toJSON (SBPMsgGpsTimeGnss n m) = toJSON n <<>> toJSON m
@@ -1359,6 +1369,7 @@ instance HasMsg SBPMsg where
   msg f (SBPMsgBaselineHeadingDepA n m) = SBPMsgBaselineHeadingDepA n <$> f m
   msg f (SBPMsgBaselineNed n m) = SBPMsgBaselineNed n <$> f m
   msg f (SBPMsgBaselineNedDepA n m) = SBPMsgBaselineNedDepA n <$> f m
+  msg f (SBPMsgBdsBcnav2Mt30 n m) = SBPMsgBdsBcnav2Mt30 n <$> f m
   msg f (SBPMsgBootloaderHandshakeDepA n m) = SBPMsgBootloaderHandshakeDepA n <$> f m
   msg f (SBPMsgBootloaderHandshakeReq n m) = SBPMsgBootloaderHandshakeReq n <$> f m
   msg f (SBPMsgBootloaderHandshakeResp n m) = SBPMsgBootloaderHandshakeResp n <$> f m
@@ -1423,6 +1434,7 @@ instance HasMsg SBPMsg where
   msg f (SBPMsgGloBiases n m) = SBPMsgGloBiases n <$> f m
   msg f (SBPMsgGnssCapb n m) = SBPMsgGnssCapb n <$> f m
   msg f (SBPMsgGnssTimeOffset n m) = SBPMsgGnssTimeOffset n <$> f m
+  msg f (SBPMsgGpsCnavMt30 n m) = SBPMsgGpsCnavMt30 n <$> f m
   msg f (SBPMsgGpsTime n m) = SBPMsgGpsTime n <$> f m
   msg f (SBPMsgGpsTimeDepA n m) = SBPMsgGpsTimeDepA n <$> f m
   msg f (SBPMsgGpsTimeGnss n m) = SBPMsgGpsTimeGnss n <$> f m

@@ -31,6 +31,7 @@
 #include <libsbp/observation/MSG_ALMANAC_GPS_DEP.h>
 #include <libsbp/observation/MSG_BASE_POS_ECEF.h>
 #include <libsbp/observation/MSG_BASE_POS_LLH.h>
+#include <libsbp/observation/MSG_BDS_BCNAV2_MT30.h>
 #include <libsbp/observation/MSG_EPHEMERIS_BDS.h>
 #include <libsbp/observation/MSG_EPHEMERIS_DEP_A.h>
 #include <libsbp/observation/MSG_EPHEMERIS_DEP_B.h>
@@ -52,6 +53,7 @@
 #include <libsbp/observation/MSG_EPHEMERIS_SBAS_DEP_B.h>
 #include <libsbp/observation/MSG_GLO_BIASES.h>
 #include <libsbp/observation/MSG_GNSS_CAPB.h>
+#include <libsbp/observation/MSG_GPS_CNAV_MT30.h>
 #include <libsbp/observation/MSG_GROUP_DELAY.h>
 #include <libsbp/observation/MSG_GROUP_DELAY_DEP_A.h>
 #include <libsbp/observation/MSG_GROUP_DELAY_DEP_B.h>
