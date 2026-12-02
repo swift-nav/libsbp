@@ -44,20 +44,40 @@ JSON2JSON = {
     "haskell": ("haskell-sbp2json", "./haskell/json2json"),
 }
 
-# How much faster Rust should be than other implementations
-RATIOS_SBP2JSON = {
-    "haskell": 5.02,
-    "python": 42.3,
-    "kaitai_python": 10.6,
-    "kaitai_perl": 61.2,
-}
-
-RATIOS_JSON2SBP = {
-    "haskell": 3.96,
-}
-
-RATIOS_JSON2JSON = {
-    "haskell": 5.47,
+# How much faster Rust should be than other implementations, per CPU model of
+# the GitHub runners. The ratios differ between these CPU models by more than
+# SLUSH_PERCENTAGE (sbp2json Haskell: 3.32 to 5.38). Each set is from one CI run.
+EXPECTED_RATIOS = {
+    "AMD EPYC 7763 64-Core Processor": {
+        "sbp2json": {
+            "haskell": 5.38,
+            "python": 50.5,
+            "kaitai_python": 12.0,
+            "kaitai_perl": 65.2,
+        },
+        "json2sbp": {"haskell": 4.33},
+        "json2json": {"haskell": 6.59},
+    },
+    "AMD EPYC 9V74 80-Core Processor": {
+        "sbp2json": {
+            "haskell": 5.02,
+            "python": 42.3,
+            "kaitai_python": 10.6,
+            "kaitai_perl": 61.2,
+        },
+        "json2sbp": {"haskell": 3.96},
+        "json2json": {"haskell": 5.47},
+    },
+    "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz": {
+        "sbp2json": {
+            "haskell": 3.32,
+            "python": 37.0,
+            "kaitai_python": 8.44,
+            "kaitai_perl": 65.1,
+        },
+        "json2sbp": {"haskell": 5.08},
+        "json2json": {"haskell": 4.73},
+    },
 }
 
 FAILED = [False]
@@ -143,9 +163,15 @@ def compare_ratio(expected, actual):
 
 
 def validate_thresholds(binary, thresholds, means):
-    for lang in thresholds:
-        threshold = thresholds[lang]
+    """Check the ratios to Rust, or only print them if thresholds is None."""
+    for lang in means:
+        if lang == "rust":
+            continue
         ratio = means[lang] / means["rust"]
+        if thresholds is None:
+            print(f"{binary} {lang}: ratio {ratio:.2f}")
+            continue
+        threshold = thresholds[lang]
         print(f"{binary} {lang}: expected ratio {threshold}, actual {ratio:.2f}")
         if not compare_ratio(threshold, ratio):
             sys.stderr.write(
@@ -163,19 +189,27 @@ def decompress(gz_path, path):
 def main():
     # Keep this output in order with the output of hyperfine.
     sys.stdout.reconfigure(line_buffering=True)
-    print(f"CPU: {cpu_model()}")
+    cpu = cpu_model()
+    print(f"CPU: {cpu}")
+    expected = EXPECTED_RATIOS.get(cpu)
+    if expected is None:
+        print(
+            "No expected ratios for this CPU: the ratios are printed, not checked."
+            " To check them, add them to EXPECTED_RATIOS."
+        )
+        expected = {}
     print()
 
     means = bench_means("sbp2json", SBP2JSON, "test_data/benchmark.sbp", 5, 20)
-    validate_thresholds("sbp2json", RATIOS_SBP2JSON, means)
+    validate_thresholds("sbp2json", expected.get("sbp2json"), means)
 
     decompress("test_data/benchmark.json2sbp.gz", "test_data/benchmark.json2sbp")
     means = bench_means("json2sbp", JSON2SBP, "test_data/benchmark.json2sbp", 3, 10)
-    validate_thresholds("json2sbp", RATIOS_JSON2SBP, means)
+    validate_thresholds("json2sbp", expected.get("json2sbp"), means)
 
     decompress("test_data/benchmark.json2json.gz", "test_data/benchmark.json2json")
     means = bench_means("json2json", JSON2JSON, "test_data/benchmark.json2json", 3, 10)
-    validate_thresholds("json2json", RATIOS_JSON2JSON, means)
+    validate_thresholds("json2json", expected.get("json2json"), means)
 
     if FAILED[0]:
         sys.exit(1)
