@@ -2515,7 +2515,8 @@ MsgGroupDelay.prototype.fieldSpec.push(['isc_l2c', 'writeInt16LE', 2]);
  * @field flags number (unsigned 8-bit int, 1 byte) Status flags of the message
  * @field top GPSTimeSec CEI data sequence propagation time (IS-GPS-200N 30.3.3.2.1.2). The week is the
  *   broadcast 8-bit week number WN_OP (30.3.3.3.1.3) extended to a full week number:
- *   the latest week with these 8 LSBs for which top is not after t_msg.
+ *   the latest week, not after the week of t_msg, with these 8 LSBs. A top after
+ *   t_msg shows that the broadcast data are not consistent.
  * @field ura_ned0 number (signed 8-bit int, 1 byte) Non-elevation-dependent accuracy index URA_NED0, -16 to 15 (IS-GPS-200N
  *   30.3.3.2.4)
  * @field ura_ned1 number (unsigned 8-bit int, 1 byte) Non-elevation-dependent accuracy change index URA_NED1, 0 to 7 (IS-GPS-200N

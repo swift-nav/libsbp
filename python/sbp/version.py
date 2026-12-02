@@ -40,7 +40,10 @@ from subprocess import Popen, PIPE
 
 def call_git_describe():
     try:
-        p = Popen(['git', 'describe', '--tags', '--dirty', '--always'],
+        # Tags such as v7.0.0-tools.1 mark releases of the Rust tools only, not
+        # protocol versions.
+        p = Popen(['git', 'describe', '--tags', '--dirty', '--always',
+                   '--exclude', '*-tools*'],
                   stdout=PIPE, stderr=PIPE)
         p.stderr.close()
         line = p.stdout.readlines()[0].decode('ascii')

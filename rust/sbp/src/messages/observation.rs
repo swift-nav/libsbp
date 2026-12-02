@@ -6281,8 +6281,9 @@ pub mod msg_gps_cnav_mt30 {
         pub flags: u8,
         /// CEI data sequence propagation time (IS-GPS-200N 30.3.3.2.1.2). The week
         /// is the broadcast 8-bit week number WN_OP (30.3.3.3.1.3) extended to a
-        /// full week number: the latest week with these 8 LSBs for which top is not
-        /// after t_msg.
+        /// full week number: the latest week, not after the week of t_msg, with
+        /// these 8 LSBs. A top after t_msg shows that the broadcast data are not
+        /// consistent.
         #[cfg_attr(feature = "serde", serde(rename = "top"))]
         pub top: GpsTimeSec,
         /// Non-elevation-dependent accuracy index URA_NED0, -16 to 15 (IS-GPS-200N
