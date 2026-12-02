@@ -144,8 +144,12 @@ test-suite test
   hs-source-dirs:      test
   main-is:             Test.hs
   other-modules:       Test.SwiftNav.CRC16
+                     , Test.SwiftNav.SBP
   build-depends:       base
                      , basic-prelude
+                     , binary
+                     , bytestring
+                     , mtl
                      , sbp
                      , tasty
                      , tasty-hunit
