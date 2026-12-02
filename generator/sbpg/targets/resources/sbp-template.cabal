@@ -55,7 +55,6 @@ executable sbp2json
   build-depends:       aeson
                      , base
                      , basic-prelude
-                     , binary-conduit
                      , bytestring
                      , conduit
                      , conduit-extra
@@ -70,7 +69,6 @@ executable sbp2prettyjson
   build-depends:       aeson-pretty
                      , base
                      , basic-prelude
-                     , binary-conduit
                      , bytestring
                      , cmdargs
                      , conduit
@@ -114,7 +112,6 @@ executable sbp2yaml
   ghc-options:         -threaded -rtsopts -with-rtsopts=-N -Wall
   build-depends:       base
                      , basic-prelude
-                     , binary-conduit
                      , bytestring
                      , conduit
                      , conduit-extra
@@ -129,7 +126,6 @@ executable sbp2nmea
   ghc-options:         -threaded -rtsopts -with-rtsopts=-N -Wall
   build-depends:       base
                      , basic-prelude
-                     , binary-conduit
                      , bytestring
                      , conduit
                      , conduit-extra

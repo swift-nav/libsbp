@@ -19,7 +19,6 @@ import Data.ByteString.Lazy              hiding (ByteString, map)
 import Data.Conduit
 import Data.Conduit.Binary
 import Data.Conduit.List
-import Data.Conduit.Serialization.Binary
 import SwiftNav.SBP
 import System.IO
 
@@ -33,6 +32,6 @@ main = do
   hSetBuffering stdout NoBuffering
   runResourceT $
     sourceHandle stdin
-      =$= conduitDecode
+      =$= decodeSBPStream await yield
       =$= map encodeLine
       $$  sinkHandle stdout

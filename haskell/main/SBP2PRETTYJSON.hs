@@ -21,7 +21,6 @@ import Data.ByteString.Lazy              hiding (ByteString, map)
 import Data.Conduit
 import Data.Conduit.Binary
 import Data.Conduit.List
-import Data.Conduit.Serialization.Binary
 import SwiftNav.SBP
 import System.Console.CmdArgs
 import System.IO
@@ -38,7 +37,6 @@ defaultCfg = Cfg { skiporder = False
 
 -- | Encode a SBPMsg to a line of JSON.
 encodeLine :: Cfg -> SBPMsg -> ByteString
-encodeLine c (SBPMsgBadCrc _v)  | not (skipfilter c) = mempty
 encodeLine c (SBPMsgUnknown _v) | not (skipfilter c) = mempty
 encodeLine c v = toStrict $ encodePretty' (defConfig
   { confIndent = Spaces (spaces c)
@@ -50,6 +48,6 @@ main = do
   cfg <- cmdArgs defaultCfg
   runResourceT $
     sourceHandle stdin
-      =$= conduitDecode
+      =$= decodeSBPStream await yield
       =$= map (encodeLine cfg)
       $$  sinkHandle stdout
