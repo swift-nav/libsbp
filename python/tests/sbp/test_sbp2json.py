@@ -8,8 +8,10 @@
 # EITHER EXPRESSED OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE IMPLIED
 # WARRANTIES OF MERCHANTABILITY AND/OR FITNESS FOR A PARTICULAR PURPOSE.
 
+from .framing_cases import cases
 from .utils import PYTHON_ROOT
 import sbp.sbp2json
+import io
 import os
 import pytest
 
@@ -50,3 +52,17 @@ def test_sbp2json_buffered():
 def test_sbp2json_unbuffered():
     msg_count = get_message_count(True)
     assert msg_count == 150000
+
+
+CASES = cases()
+
+
+@pytest.mark.parametrize("iter_messages", [
+    sbp.sbp2json.iter_messages_buffered,
+    sbp.sbp2json.iter_messages_unbuffered,
+], ids=["buffered", "unbuffered"])
+@pytest.mark.parametrize("name", sorted(CASES))
+def test_iter_messages_returns_the_valid_frames(iter_messages, name):
+    data, expected = CASES[name]
+    frames = [bytes(buf) for _, _, _, buf, _ in iter_messages(io.BytesIO(data))]
+    assert frames == expected

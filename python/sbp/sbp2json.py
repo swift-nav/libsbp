@@ -83,22 +83,27 @@ def dump(args, res):
 
 # Generator which parses SBP messages from a file object.
 # Messages are read one at a time from the stream.
+# A message is returned only for a complete frame with a correct CRC. When a
+# candidate frame fails the CRC check, or the input ends inside it, the search
+# for the next preamble resumes at the byte after its preamble.
 def iter_messages_unbuffered(fp):
     buf = b''
+    input_ended = False
 
+    # Read until buf holds target_len bytes. Return False if the input ends first.
     def read_bytes_until(target_len):
-        nonlocal buf
-        while len(buf) < target_len:
+        nonlocal buf, input_ended
+        while len(buf) < target_len and not input_ended:
             read_bytes = fp.read(target_len - len(buf))
             if len(read_bytes) == 0:
-                raise IOError
+                input_ended = True
             buf += read_bytes
+        return len(buf) >= target_len
 
     while True:
         # read header
-        try:
-            read_bytes_until(SBP_HEADER_LEN)
-        except IOError:
+        if not read_bytes_until(SBP_HEADER_LEN):
+            # the input has ended, and the bytes left are too few for a frame
             return
 
         # buf now contains at least SBP_HEADER_LEN bytes
@@ -111,16 +116,17 @@ def iter_messages_unbuffered(fp):
             continue
 
         # read payload and CRC
-        try:
-            read_bytes_until(SBP_HEADER_LEN + payload_len + 2)
-        except IOError:
-            return
+        frame_len = SBP_HEADER_LEN + payload_len + 2
+        if not read_bytes_until(frame_len):
+            # the input ends inside this candidate frame
+            buf = buf[1:] # drop first byte
+            continue
 
         # check CRC
         crc_read, crc_expected = get_crcs(buf, payload_len)
         if crc_read == crc_expected:
-            yield msg_type, sender, payload_len, buf[:SBP_HEADER_LEN + payload_len + 2], crc_read
-            buf = buf[SBP_HEADER_LEN + payload_len + 3:] # drop message
+            yield msg_type, sender, payload_len, buf[:frame_len], crc_read
+            buf = buf[frame_len:] # drop message
         else:
             sys.stderr.write("CRC error: {} vs {} for msg type {}\n".format(crc_read, crc_expected, msg_type))
             buf = buf[1:] # drop first byte
@@ -128,12 +134,16 @@ def iter_messages_unbuffered(fp):
 
 # Generator which parses SBP messages from a file object.
 # Data is read from the stream in 4096 byte chunks.
+# A message is returned only for a complete frame with a correct CRC. When a
+# candidate frame fails the CRC check, or the input ends inside it, the search
+# for the next preamble resumes at the byte after its preamble.
 def iter_messages_buffered(fp):
     buf = memoryview(bytearray(4096))
     unconsumed_offset = 0
     read_offset = 0
     buffer_remaining = len(buf)
-    while True:
+    input_ended = False
+    while not input_ended:
         if buffer_remaining == 0:
             buf[0:(read_offset - unconsumed_offset)] = buf[unconsumed_offset:read_offset]
             read_offset = read_offset - unconsumed_offset
@@ -142,11 +152,7 @@ def iter_messages_buffered(fp):
         mv = buf[read_offset:]
         read_length = fp.readinto(mv)
         if read_length == 0:
-            unconsumed = read_offset - unconsumed_offset
-            if unconsumed != 0:
-                sys.stderr.write("unconsumed: {}\n".format(unconsumed))
-                sys.stderr.flush()
-            break
+            input_ended = True
         read_offset += read_length
         buffer_remaining -= read_length
         while True:
@@ -178,7 +184,10 @@ def iter_messages_buffered(fp):
                             consumed = 1
 
             if consumed == 0:
-                break
+                if not input_ended or len(b) == 0:
+                    break
+                # the input ends inside this candidate frame
+                consumed = 1
 
             unconsumed_offset += consumed
 
