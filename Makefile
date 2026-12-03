@@ -13,14 +13,12 @@ SBP_GEN_BIN := tox -e $(GENENV) --
 
 SBP_TOX_PARALLEL ?= 0
 
-# Tags such as v7.0.0-tools.1 mark releases of the Rust tools only, not protocol versions.
-SBP_VERSION := $(shell git describe --match 'v*' --exclude '*-tools*' --always --tags)
+# VERSION holds the library version: X.Y.Z at a release, X.Y.Z-dev between releases.
+SBP_VERSION := v$(strip $(shell cat $(SWIFTNAV_ROOT)/VERSION))
 SBP_VERSION_UNPREFIXED := $(shell echo $(SBP_VERSION) | sed 's/^v//')
-SBP_STAGING := $(shell git describe --match 'libsbp-staging*' --always --tags | grep -q '^libsbp-staging' && echo 1 || echo 0)
+SBP_STAGING := $(shell git describe --match 'libsbp-staging*' --always --tags 2>/dev/null | grep -q '^libsbp-staging' && echo 1 || echo 0)
 
-CHANGELOG_MAX_ISSUES := 100
-
-.PHONY: help test release dist clean all docs pdf html c deps-c gen-c test-c python deps-python gen-python test-python javascript deps-javascript gen-javascript test-javascript java deps-java gen-java test-java haskell deps-haskell gen-haskell test-haskell haskell deps-protobuf gen-protobuf test-protobuf deps-kaitai gen-kaitai test-kaitai verify-prereq-generator verify-prereq-c verify-prereq-javascript verify-prereq-python verify-prereq-java verify-prereq-haskell verify-prereq-protobuf verify-prereq-kaitai mapping rust deps-rust gen-rust test-rust deps-jsonschema gen-jsonschema test-jsonschema verify-prereq-jsonschema deps-quicktype-typescript gen-quicktype-typescript test-quicktype-typescript verify-prereq-quicktype-typescript deps-quicktype-javascript gen-quicktype-javascript test-quicktype-javascript verify-prereq-quicktype-javascript deps-quicktype-elm gen-quicktype-elm test-quicktype-elm verify-prereq-quicktype-elm
+.PHONY: help test clean all docs pdf html c deps-c gen-c test-c python deps-python gen-python test-python javascript deps-javascript gen-javascript test-javascript java deps-java gen-java test-java protobuf deps-protobuf gen-protobuf test-protobuf deps-kaitai gen-kaitai test-kaitai verify-prereq-generator verify-prereq-c verify-prereq-javascript verify-prereq-python verify-prereq-java verify-prereq-protobuf verify-prereq-kaitai mapping rust deps-rust gen-rust test-rust deps-jsonschema gen-jsonschema test-jsonschema verify-prereq-jsonschema deps-quicktype-typescript gen-quicktype-typescript test-quicktype-typescript verify-prereq-quicktype-typescript deps-quicktype-javascript gen-quicktype-javascript test-quicktype-javascript verify-prereq-quicktype-javascript deps-quicktype-elm gen-quicktype-elm test-quicktype-elm verify-prereq-quicktype-elm
 
 # Functions
 define announce-begin
@@ -47,18 +45,15 @@ help:
 	@echo "  all          to make SBP clients across all languages"
 	@echo "  clean        to remove any output files"
 	@echo "  c            to make C headers"
-	@echo "  dist         to distribute packages"
 	@echo "  docs         to make HTML and pdf documentation"
 	@echo "  html         to make all HTML language docs"
 	@echo "  pdf          to make SBP LaTeX datasheet"
 	@echo "  python       to make Python bindings"
-	@echo "  haskell      to make Haskell bindings"
 	@echo "  java         to make Java bindings"
 	@echo "  rust         to make Rust bindings"
 	@echo "  protobuf     to make Protocol Buffer bindings"
 	@echo "  kaitai       to make Kaitai Struct format descriptions"
 	@echo "  jsonschema   to make JSON Schema definitions"
-	@echo "  release      to handle some release tasks"
 	@echo "  test         to run all tests"
 	@echo
 	@echo "JSON Schema specific targets:"
@@ -67,7 +62,7 @@ help:
 	@echo "  quicktype-elm          generate Elm module from JSON Schema"
 	@echo
 
-packaged-languages: c python haskell rust javascript
+packaged-languages: c python rust javascript
 
 non-packaged-languages: java protobuf kaitai jsonschema quicktype
 
@@ -86,7 +81,6 @@ c:          deps-c          gen-c          test-c
 python:     deps-python     gen-python     test-python
 javascript: deps-javascript gen-javascript test-javascript bundle-javascript
 java:       deps-java       gen-java       test-java       java-examples
-haskell:    deps-haskell    gen-haskell    test-haskell
 rust:       deps-rust       gen-rust       test-rust
 protobuf:   deps-protobuf   gen-protobuf   test-protobuf
 kaitai  :   deps-kaitai     gen-kaitai     test-kaitai
@@ -97,7 +91,7 @@ quicktype-javascript: deps-quicktype-javascript gen-quicktype-javascript test-qu
 quicktype-elm:        deps-quicktype-elm        gen-quicktype-elm        test-quicktype-elm
 quicktype:            quicktype-typescript      quicktype-javascript     quicktype-elm
 
-gen-all: gen-c gen-python gen-javascript gen-java gen-haskell gen-rust gen-protobuf gen-kaitai gen-jsonschema gen-quicktype-typescript gen-quicktype-javascript gen-quicktype-elm
+gen-all: gen-c gen-python gen-javascript gen-java gen-rust gen-protobuf gen-kaitai gen-jsonschema gen-quicktype-typescript gen-quicktype-javascript gen-quicktype-elm
 
 # Prerequisite verification
 verify-prereq-generator:
@@ -132,8 +126,6 @@ ifeq ($(OS), Windows_NT)
 else
 	@command -v gradle  1>/dev/null 2>/dev/null || { echo >&2 -e "I require \`gradle\` but it's not installed. Aborting.\n\nHave you installed gradle? See the Java readme at \`java/README.rst\` for setup instructions.\n"; exit 1; }
 endif
-
-verify-prereq-haskell: verify-prereq-generator
 
 verify-prereq-rust:
 	@command -v cargo   1>/dev/null 2>/dev/null || { echo >&2 -e "I require \`cargo\` but it's not installed. Aborting.\n\nHave you installed Rust? See the Rust readme at \`rust/README.md\` for setup instructions.\n"; exit 1; }
@@ -171,8 +163,6 @@ deps-javascript: verify-prereq-javascript
 
 deps-java: verify-prereq-java
 
-deps-haskell: verify-prereq-haskell
-
 deps-rust: verify-prereq-rust
 
 deps-protobuf: verify-prereq-protobuf
@@ -189,7 +179,7 @@ deps-quicktype-elm: verify-prereq-quicktype
 
 # Generators
 
-gen: gen-c gen-python gen-javascript gen-java gen-haskell gen-rust gen-protobuf gen-kaitai gen-jsonschema gen-quicktype
+gen: gen-c gen-python gen-javascript gen-java gen-rust gen-protobuf gen-kaitai gen-jsonschema gen-quicktype
 gen-quicktype: gen-quicktype-typescript gen-quicktype-elm
 
 gen-c_args = -i $(SBP_SPEC_DIR) \
@@ -245,7 +235,7 @@ gen-javascript:
 		       --javascript
 	cd $(SWIFTNAV_ROOT)
 	$(call announce-begin,"Bumping NPM version")
-	@- npm version "$(shell cat javascript/sbp/RELEASE-VERSION)" --no-git-tag-version >/dev/null 2>&1 || :
+	npm version "$(SBP_VERSION_UNPREFIXED)" --no-git-tag-version --allow-same-version >/dev/null
 	@- npm run webpack >/dev/null 2>&1
 	$(call announce-end,"Finished generating JavaScript bindings. Please check $(SWIFTNAV_ROOT)/javascript/sbp")
 
@@ -271,15 +261,6 @@ gen-java:
 	$(call announce-begin,"Formatting Java code")
 	cd $(SWIFTNAV_ROOT)/java && gradle spotlessApply
 	$(call announce-end,"Finished formatting Java code")
-
-gen-haskell:
-	$(call announce-begin,"Generating Haskell bindings")
-	cd $(SWIFTNAV_ROOT)/generator; \
-	$(SBP_GEN_BIN) -i $(SBP_SPEC_DIR) \
-					-o $(SWIFTNAV_ROOT)/haskell/ \
-					-r $(SBP_VERSION_UNPREFIXED) \
-					--haskell
-	$(call announce-begin,"Finished generating Haskell bindings")
 
 gen-rust:
 	$(call announce-begin,"Generating Rust bindings")
@@ -374,7 +355,7 @@ gen-quicktype-elm:
 
 # Testers
 
-test: test-all-begin test-c test-c-v4 test-java test-python test-haskell test-javascript test-rust test-kaitai test-all-end
+test: test-all-begin test-c test-c-v4 test-java test-python test-javascript test-rust test-kaitai test-all-end
 
 test-all-begin:
 	$(call announce-begin,"Running all tests")
@@ -416,11 +397,6 @@ test-java:
 	cd $(SWIFTNAV_ROOT)/java && gradle test -i
 	$(call announce-end,"Finished running Java tests")
 
-test-haskell:
-	$(call announce-begin,"Running Haskell tests")
-	cd $(SWIFTNAV_ROOT)/haskell/ && stack build --test --allow-different-user
-	$(call announce-end,"Finished running Haskell tests")
-
 test-rust:
 	$(call announce-begin,"Running Rust tests")
 	cargo test --verbose --all-features --all-targets
@@ -459,39 +435,6 @@ test-quicktype-elm:
 	$(call announce-begin,"Running Elm JSON Schema tests [not yet implemented]")
 	$(call announce-end,"Finished running Elm JSON Schema tests")
 
-dist-python:
-	$(call announce-begin,"Deploying Python package")
-	$(MAKE) -C $(SWIFTNAV_ROOT)/python SBP_VERSION="$(SBP_VERSION_UNPREFIXED)" deploy
-	$(call announce-end,"Finished deploying Python package")
-
-dist-javascript:
-	$(call announce-begin,"Deploying Javascript package")
-	npm publish
-	$(call announce-end,"Finished deploying Javascript package")
-
-dist-haskell:
-	$(call announce-begin,"Deploying Haskell package")
-	(cd $(SWIFTNAV_ROOT)/haskell; stack sdist; stack upload .)
-	$(call announce-end,"Finished deploying Haskell package")
-
-dist-rust:
-	$(call announce-begin,"Deploying Rust 'sbp' package")
-	cargo release -v --package sbp --execute $(SBP_VERSION_UNPREFIXED)
-	$(call announce-end,"Finished deploying Rust 'sbp' package")
-	$(call announce-begin,"Deploying Rust 'sbp2json' package")
-	cargo release -v --package sbp2json --execute $(SBP_VERSION_UNPREFIXED)
-	$(call announce-end,"Finished deploying Rust 'sbp2json' package")
-	$(call announce-begin,"Reverting commit made by 'sbp2json' deployment")
-	git reset --hard $(SBP_VERSION)
-	$(call announce-end,"Finished reverting commit made by 'sbp2json' deployment")
-
-dist-java:
-	$(call announce-begin,"Deploying Java to maven central")
-	cd java && VERSION=$(SBP_VERSION_UNPREFIXED) gradle publish --info
-	$(call announce-end,"Finished deploying Java to maven central")
-
-dist: dist-python dist-javascript dist-haskell dist-rust dist-java
-
 pdf:
 	$(call announce-begin,"Generating PDF datasheet documentation")
 	$(MAKE) pdf-for-real
@@ -526,16 +469,6 @@ html-python:
 	$(call announce-begin,"Generating Python documentation")
 	tox -e docs
 	$(call announce-end,"Finished generating Python documentation at python/docs/build/html/index.html")
-
-release:
-	$(call announce-begin,"Run release boilerplate")
-	docker run -it --rm -v $(PWD):/usr/local/src/your-app ferrarimarco/github-changelog-generator \
-	  --max-issues $(CHANGELOG_MAX_ISSUES) \
-	  -t $(CHANGELOG_GITHUB_TOKEN) \
-	  --user swift-nav --project libsbp \
-	  -o DRAFT_CHANGELOG.md \
-	  swift-nav/libsbp
-	$(call announce-end,"Added CHANGELOG details to DRAFT_CHANGELOG.md!")
 
 mapping:
 	@egrep -h '^( - MSG|    id:)' spec/yaml/swiftnav/sbp/*.yaml |\

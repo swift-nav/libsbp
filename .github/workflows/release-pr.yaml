@@ -1,0 +1,67 @@
+# Opens the "Release vX.Y.Z" PR: sets VERSION, regenerates the files that
+# carry it and adds the CHANGELOG section. Merging the PR starts release.yaml.
+name: Release PR
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "X.Y.Z, or major, minor or patch to bump the last release"
+        required: true
+      dry_run:
+        description: "Show the changes, but do not push or open the PR"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-pr
+  cancel-in-progress: false
+
+jobs:
+  release-pr:
+    name: Open the release PR
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check that GH_TOKEN can push
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .permissions.push)" != "true" ]; then
+            echo "::error::secrets.GH_TOKEN cannot push to $GITHUB_REPOSITORY. Give its account write access, or use a GitHub App token."
+            exit 1
+          fi
+
+      # The push and the PR use GH_TOKEN: PR CI does not run for GITHUB_TOKEN events.
+      # The job pushes with these credentials and uploads no artifacts.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          token: ${{ secrets.GH_TOKEN }} # zizmor: ignore[artipacked]
+
+      - name: Set the commit author
+        env:
+          GH_NAME: ${{ secrets.GH_NAME }}
+          GH_EMAIL: ${{ secrets.GH_EMAIL }}
+        run: |
+          git config user.name "$GH_NAME"
+          git config user.email "$GH_EMAIL"
+
+      - name: Open the release PR
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          VERSION_INPUT: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=("$VERSION_INPUT")
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          python3 scripts/release.py release "${args[@]}"
+
+      - name: Show the changes
+        if: inputs.dry_run
+        run: git diff --stat && git diff -- VERSION CHANGELOG.md c/include/libsbp/version.h
