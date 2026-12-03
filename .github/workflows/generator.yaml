@@ -9,6 +9,8 @@ on:
       - "*"
   pull_request:
     paths:
+      - "VERSION"
+      - "Makefile"
       - "generator/**"
       - "spec/**"
       - "c/test/**"

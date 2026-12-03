@@ -13,8 +13,8 @@ SBP_GEN_BIN := tox -e $(GENENV) --
 
 SBP_TOX_PARALLEL ?= 0
 
-# Tags such as v7.0.0-tools.1 mark releases of the Rust tools only, not protocol versions.
-SBP_VERSION := $(shell git describe --match 'v*' --exclude '*-tools*' --always --tags)
+# VERSION holds the library version: X.Y.Z at a release, X.Y.Z-dev between releases.
+SBP_VERSION := v$(strip $(shell cat $(SWIFTNAV_ROOT)/VERSION))
 SBP_VERSION_UNPREFIXED := $(shell echo $(SBP_VERSION) | sed 's/^v//')
 SBP_STAGING := $(shell git describe --match 'libsbp-staging*' --always --tags | grep -q '^libsbp-staging' && echo 1 || echo 0)
 
@@ -245,7 +245,7 @@ gen-javascript:
 		       --javascript
 	cd $(SWIFTNAV_ROOT)
 	$(call announce-begin,"Bumping NPM version")
-	@- npm version "$(shell cat javascript/sbp/RELEASE-VERSION)" --no-git-tag-version >/dev/null 2>&1 || :
+	npm version "$(SBP_VERSION_UNPREFIXED)" --no-git-tag-version --allow-same-version >/dev/null
 	@- npm run webpack >/dev/null 2>&1
 	$(call announce-end,"Finished generating JavaScript bindings. Please check $(SWIFTNAV_ROOT)/javascript/sbp")
 

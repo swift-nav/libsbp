@@ -97,7 +97,9 @@ def git_version():
         ).communicate()[0]
         return out
     try:
-        out = _minimal_ext_cmd(['git', 'describe', '--tags'])
+        # Tags such as v7.0.0-tools.1 mark releases of the Rust tools only.
+        out = _minimal_ext_cmd(['git', 'describe', '--tags', '--match', 'v[0-9]*',
+                                '--exclude', '*-tools*'])
     except OSError:
         out = b''
     git_description = out.strip().decode('ascii')

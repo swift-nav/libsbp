@@ -17,6 +17,7 @@ Main executable.
 import argparse
 import os
 import pprint
+import re
 import sbpg.specs.yaml2 as yaml
 
 from sbpg import ReleaseVersion
@@ -97,22 +98,25 @@ def get_args():
   return parser
 
 
+# The library version from the VERSION file: X.Y.Z at a release, or
+# X.Y.Z-<pre-release> between releases (for example 7.0.1-dev).
+_RELEASE_RE = re.compile(r'^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$')
+
+
 def parse_release_version(release: str, staging: bool) -> ReleaseVersion:
-  major, minor, patch = release.split('.')[:3]
-  major = major.lstrip('v')
-  if '-' in patch:
-    patch = patch.split('-')[0]
-    patch_pre = '{}-alpha'.format(int(patch.split('-')[0]) + 1)
-    full_version = "{}.{}.{}".format(major, minor, patch_pre)
-  else:
-    patch_pre = patch
-    full_version = "{}.{}.{}".format(major, minor, patch)
+  match = _RELEASE_RE.match(release)
+  if match is None:
+    raise ValueError(
+        "Release version must be X.Y.Z or X.Y.Z-<pre-release>, not {!r}".format(release))
+  major, minor, patch, pre_release = match.groups()
+  full_version = "{}.{}.{}".format(major, minor, patch)
+  if pre_release:
+    full_version += "-" + pre_release
   if staging:
     full_version += '-staging'
   return ReleaseVersion(major=major,
                         minor=minor,
                         patch=patch,
-                        patch_pre=patch_pre,
                         full_version=full_version,
                         is_staging=int(staging),)
 

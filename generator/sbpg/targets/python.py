@@ -155,7 +155,8 @@ def render_version(output_dir, release: ReleaseVersion):
   destination_filename = "%s/RELEASE-VERSION" % output_dir
   print(destination_filename)
   py_template = JENV.get_template(VERSION_TEMPLATE_NAME)
+  # Only X.Y.Z: setup.py adds .devN+g<hash> to every build that is not a release.
   with open(destination_filename, 'w') as f:
     f.write(py_template.render(major=release.major,
                                minor=release.minor,
-                               patch=release.patch_pre))
+                               patch=release.patch))

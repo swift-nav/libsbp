@@ -432,14 +432,10 @@ def render_all(output_dir, package_specs, release: ReleaseVersion):
         f"{output_dir}/sbp/Cargo.toml",
         {"release": release.full_version},
     )
-    if "-alpha" not in release.full_version:
-        version = f"{release.full_version}-unreleased"
-    else:
-        version = release.full_version
     render_file(
         SBP2JSON_CARGO_TEMPLATE,
         f"{output_dir}/sbp2json/Cargo.toml",
-        {"release": version},
+        {"release": release.full_version},
     )
 
 
