@@ -49,9 +49,6 @@ def get_args():
   parser.add_argument('--c-sources',
                       action="store_true",
                       help='Target language: C sources.')
-  parser.add_argument('--haskell',
-                      action="store_true",
-                      help='Target language: Haskell.')
   parser.add_argument('--java',
                       action="store_true",
                       help='Target language: Java.')
@@ -125,7 +122,7 @@ def main():
     # Parse and validate arguments.
     args = get_args().parse_args()
     verbose = args.verbose
-    assert args.jsonschema or args.python or args.javascript or args.c or args.test_c or args.c_sources or args.haskell or args.latex or args.protobuf or args.kaitai or args.test_kaitai_python or args.test_kaitai_perl or args.java or args.test_java or args.rust or args.test_rust, \
+    assert args.jsonschema or args.python or args.javascript or args.c or args.test_c or args.c_sources or args.latex or args.protobuf or args.kaitai or args.test_kaitai_python or args.test_kaitai_perl or args.java or args.test_java or args.rust or args.test_rust, \
         "Please specify a target language."
     input_file = os.path.abspath(args.input_file[0])
     assert len(args.input_file) == 1
@@ -177,9 +174,6 @@ def main():
         elif args.test_c:
           import sbpg.targets.test_c as test_c
           test_c.render_source(output_dir, parsed)
-        elif args.haskell:
-          import sbpg.targets.haskell as hs
-          hs.render_source(output_dir, parsed)
         elif args.java:
           import sbpg.targets.java as java
           java.render_source(output_dir, parsed)
@@ -212,10 +206,6 @@ def main():
         c.render_all(output_dir, parsed)
       elif args.python:
         py.render_version(output_dir, release)
-      elif args.haskell:
-        parsed = [yaml.parse_spec(spec) for spec in file_index.values()]
-        hs.render_cabal(output_dir, parsed, release)
-        hs.render_sbp(output_dir, parsed)
       elif args.java:
         parsed = [yaml.parse_spec(spec) for _, spec in file_index_items]
         java.render_table(output_dir, parsed)

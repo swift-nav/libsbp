@@ -88,7 +88,6 @@ RUN \
       cmake-data=3.22.1-1ubuntu1 \
       libjson-perl \
       libdigest-crc-perl \
-  && curl -sSL https://get.haskellstack.org/ | sh \
   && rm -rf /var/lib/apt/lists/* /tmp/* \
   && curl -s "https://get.sdkman.io" | bash \
   && bash -c "source $SDKMAN_DIR/bin/sdkman-init.sh; \
@@ -152,11 +151,6 @@ RUN \
 
 WORKDIR /mnt/workspace
 USER dockerdev
-
-RUN \
-  if [ "$(ls /tmp)" ]; then ls /tmp; false; fi \
-  && stack install --resolver lts-14.9 sbp \
-  && rm -rf /tmp/*
 
 CMD ["make", "all"]
 

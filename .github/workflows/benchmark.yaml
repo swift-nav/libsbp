@@ -10,7 +10,6 @@ on:
   pull_request:
     paths:
       - "python/**"
-      - "haskell/**"
       - "rust/**"
       - "kaitai/python/**"
       - "kaitai/perl/**"

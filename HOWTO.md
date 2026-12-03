@@ -166,7 +166,7 @@ Some thoughts to consider when adding a new message:
 
 The `VERSION` file holds the library version: `X.Y.Z` on a release commit and
 `X.Y.Z-dev` between releases. The generated files that carry the version
-(`version.h`, `sbp.cabal`, `Cargo.toml`, `package.json` and others) follow
+(`version.h`, `Cargo.toml`, `package.json` and others) follow
 `VERSION`, not git tags. The "Generated artifacts" CI check keeps them in step.
 Only the release PRs below change `VERSION`.
 
@@ -199,8 +199,8 @@ workflows ignore them.
 
    The tag starts the
    [Publish](https://github.com/swift-nav/libsbp/actions/workflows/publish.yaml)
-   workflow (PyPI, npm and crates.io) and the tag jobs of the Rust
-   and Haskell workflows (tool archives on the release, package-registry PR).
+   workflow (PyPI, npm and crates.io) and the tag jobs of the Rust workflow
+   (tool archives on the release, package-registry PR).
 
 4. Approve the "Start vX.Y.(Z+1)-dev" PR. `#no_auto_pr` in its title stops the
    submodule-update bot.

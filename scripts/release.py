@@ -44,7 +44,6 @@ REGEN_TARGETS = [
     "gen-c",
     "gen-python",
     "gen-javascript",
-    "gen-haskell",
     "gen-rust",
     "gen-kaitai",
     "pdf",
