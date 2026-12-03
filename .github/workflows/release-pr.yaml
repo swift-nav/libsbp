@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release
+  group: release-pr
   cancel-in-progress: false
 
 jobs:

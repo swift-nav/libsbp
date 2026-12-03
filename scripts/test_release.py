@@ -74,16 +74,27 @@ class VersionTest(unittest.TestCase):
 
     def test_release_version_bumps_the_last_release(self):
         last = Version(6, 5, 2)
-        self.assertEqual(release.release_version("major", last), Version(7, 0, 0))
-        self.assertEqual(release.release_version("minor", last), Version(6, 6, 0))
-        self.assertEqual(release.release_version("patch", last), Version(6, 5, 3))
-        self.assertEqual(release.release_version("7.0.0", last), Version(7, 0, 0))
+        current = Version(6, 5, 3, "dev")
+        self.assertEqual(release.release_version("major", last, current), Version(7, 0, 0))
+        self.assertEqual(release.release_version("minor", last, current), Version(6, 6, 0))
+        self.assertEqual(release.release_version("patch", last, current), Version(6, 5, 3))
+        self.assertEqual(release.release_version("7.0.0", last, current), Version(7, 0, 0))
 
     def test_release_version_rejects_old_and_pre_release_versions(self):
         last = Version(6, 5, 2)
+        current = Version(6, 5, 3, "dev")
         for spec in ("6.5.2", "6.5.1", "7.0.0-dev", "seven"):
             with self.assertRaises(ValueError, msg=spec):
-                release.release_version(spec, last)
+                release.release_version(spec, last, current)
+
+    def test_release_version_is_not_older_than_the_version_file(self):
+        last = Version(6, 5, 2)
+        current = Version(7, 0, 0, "dev")
+        for spec in ("minor", "patch", "6.9.0"):
+            with self.assertRaises(ValueError, msg=spec):
+                release.release_version(spec, last, current)
+        self.assertEqual(release.release_version("major", last, current), Version(7, 0, 0))
+        self.assertEqual(release.release_version("7.1.0", last, current), Version(7, 1, 0))
 
     def test_next_dev_version(self):
         self.assertEqual(release.next_dev_version(Version(7, 0, 0)), Version(7, 0, 1, "dev"))

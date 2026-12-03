@@ -98,19 +98,27 @@ def latest_release_tag(tags: Iterable[str]) -> Optional[str]:
     return max(releases)[1] if releases else None
 
 
-def release_version(spec: str, last_release: Version) -> Version:
-    """Return the version to release, from X.Y.Z or a part to bump."""
+def release_version(spec: str, last_release: Version, current: Version) -> Version:
+    """Return the version to release, from X.Y.Z or a part to bump.
+
+    current is the VERSION on master, for example 7.0.0-dev: the release must
+    not be older than its X.Y.Z.
+    """
     if spec == "major":
-        return Version(last_release.major + 1, 0, 0)
-    if spec == "minor":
-        return Version(last_release.major, last_release.minor + 1, 0)
-    if spec == "patch":
-        return Version(last_release.major, last_release.minor, last_release.patch + 1)
-    version = parse_version(spec)
-    if not version.is_release:
-        raise ValueError(f"a release version has no pre-release part: {spec!r}")
-    if version <= last_release:
-        raise ValueError(f"{version} is not newer than the last release {last_release}")
+        version = Version(last_release.major + 1, 0, 0)
+    elif spec == "minor":
+        version = Version(last_release.major, last_release.minor + 1, 0)
+    elif spec == "patch":
+        version = Version(last_release.major, last_release.minor, last_release.patch + 1)
+    else:
+        version = parse_version(spec)
+        if not version.is_release:
+            raise ValueError(f"a release version has no pre-release part: {spec!r}")
+        if version <= last_release:
+            raise ValueError(f"{version} is not newer than the last release {last_release}")
+    floor = Version(current.major, current.minor, current.patch)
+    if version < floor:
+        raise ValueError(f"{version} is older than VERSION {current} on {BASE_BRANCH}")
     return version
 
 
@@ -219,7 +227,8 @@ def write_version_file(version: Version) -> None:
 def require_clean_base(at_base: bool = True) -> None:
     if run(["git", "status", "--porcelain", "--untracked-files=no"], capture=True):
         sys.exit("error: tracked files have changes; commit or revert them first")
-    run(["git", "fetch", "--quiet", "--tags", "origin", BASE_BRANCH])
+    # --force: a tag that was moved upstream replaces the old local copy.
+    run(["git", "fetch", "--quiet", "--force", "--tags", "origin", BASE_BRANCH])
     if not at_base:
         return
     head = run(["git", "rev-parse", "HEAD"], capture=True)
@@ -262,10 +271,24 @@ def open_pr_url(branch: str) -> str:
                 "--json", "url", "--jq", ".[0].url // empty"], capture=True)
 
 
-def commit_and_push(branch: str, message: str) -> None:
+def sync_submodules() -> None:
+    """Check out the submodule commits that HEAD records.
+
+    Without this, "git add --update" after a switch or merge would stage the
+    old submodule commits and revert submodule updates from master.
+    """
+    run(["git", "submodule", "update", "--init", "--recursive"])
+
+
+def commit_and_push(branch: str, message: str, force: bool = False) -> None:
+    """Commit the changed tracked files and push them.
+
+    force replaces a branch that this tool pushed before and that has no open
+    PR, for example after a closed release PR or a failed run.
+    """
     run(["git", "add", "--update"])
     run(["git", "commit", "--quiet", "-m", message])
-    run(["git", "push", "--set-upstream", "origin", branch])
+    run(["git", "push", "--set-upstream"] + (["--force"] if force else []) + ["origin", branch])
 
 
 def cmd_release(args) -> None:
@@ -279,13 +302,15 @@ def cmd_release(args) -> None:
         run(["git", "switch", branch])
         run(["git", "merge", "--ff-only", f"origin/{branch}"])
         run(["git", "merge", "--no-edit", f"origin/{BASE_BRANCH}"])
+        sync_submodules()
     else:
-        version = release_version(args.version, parse_version(previous_tag))
+        version = release_version(args.version, parse_version(previous_tag),
+                                  read_version_file())
         branch = f"release/{version.tag}"
         if open_pr_url(branch):
             sys.exit(f"error: {branch} already has an open PR; use --refresh to update it")
         if not args.dry_run:
-            run(["git", "switch", "--create", branch])
+            run(["git", "switch", "--force-create", branch])
     write_version_file(version)
     regenerate(args.no_docker)
     changelog_path = ROOT / "CHANGELOG.md"
@@ -301,7 +326,7 @@ def cmd_release(args) -> None:
         commit_and_push(branch, f"Refresh release {version.tag}")
         print(open_pr_url(branch))
         return
-    commit_and_push(branch, f"Release {version.tag}")
+    commit_and_push(branch, f"Release {version.tag}", force=True)
     body = (f"Release {version.tag}: sets VERSION to {version} and regenerates the files "
             f"that carry it, with the CHANGELOG section from the PRs since {previous_tag}.\n\n"
             "Before merging, edit the CHANGELOG section if needed (hand-written text goes "
@@ -325,9 +350,12 @@ def cmd_next_dev(args) -> None:
     existing = open_pr_url(branch)
     if existing:
         print(f"{branch} already has an open PR: {existing}")
+        if not args.dry_run:
+            run(["gh", "pr", "merge", "--repo", REPO, "--auto", "--squash", existing])
         return
     if not args.dry_run:
-        run(["git", "switch", "--create", branch, f"origin/{BASE_BRANCH}"])
+        run(["git", "switch", "--force-create", branch, f"origin/{BASE_BRANCH}"])
+        sync_submodules()
     write_version_file(version)
     regenerate(args.no_docker)
     if args.dry_run:
@@ -335,7 +363,7 @@ def cmd_next_dev(args) -> None:
         print(f"\nDry run: nothing committed. Revert with: git restore {ROOT}",
               file=sys.stderr)
         return
-    commit_and_push(branch, title)
+    commit_and_push(branch, title, force=True)
     body = (f"Sets VERSION to {version} after the {released.tag} release and regenerates "
             "the files that carry it. `#no_auto_pr` in the title stops the submodule-update "
             "bot from opening PRs for this commit.")

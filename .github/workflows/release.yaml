@@ -11,10 +11,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: release
-  cancel-in-progress: false
-
 jobs:
   detect:
     name: Detect a release
@@ -46,6 +42,11 @@ jobs:
     needs: detect
     if: needs.detect.outputs.version != ''
     runs-on: ubuntu-24.04
+    # Only the release job queues: a pending run of a shared group is cancelled
+    # when a newer one arrives, and every master push starts this workflow.
+    concurrency:
+      group: release-${{ needs.detect.outputs.version }}
+      cancel-in-progress: false
     env:
       VERSION: ${{ needs.detect.outputs.version }}
       TAG: v${{ needs.detect.outputs.version }}
@@ -74,6 +75,13 @@ jobs:
           git config user.name "$GH_NAME"
           git config user.email "$GH_EMAIL"
 
+      # Before the tag: the tag push starts publish.yaml, which cannot be undone.
+      - name: Read the release notes
+        run: |
+          python3 scripts/release.py section "$VERSION" > "$RUNNER_TEMP/notes.md"
+          printf '\n[Protocol Documentation](https://github.com/%s/blob/%s/docs/sbp.pdf)\n' \
+            "$GITHUB_REPOSITORY" "$TAG" >> "$RUNNER_TEMP/notes.md"
+
       - name: Tag the release commit
         run: |
           if existing="$(git rev-parse -q --verify "refs/tags/$TAG^{commit}")"; then
@@ -90,9 +98,6 @@ jobs:
       - name: Create the GitHub release
         run: |
           notes="$RUNNER_TEMP/notes.md"
-          python3 scripts/release.py section "$VERSION" > "$notes"
-          printf '\n[Protocol Documentation](https://github.com/%s/blob/%s/docs/sbp.pdf)\n' \
-            "$GITHUB_REPOSITORY" "$TAG" >> "$notes"
           # The tag jobs of rust.yaml and haskell.yaml may have created it already.
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release edit "$TAG" --title "$TAG" --notes-file "$notes"

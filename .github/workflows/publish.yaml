@@ -251,5 +251,5 @@ jobs:
           if curl -sfI "https://hackage.haskell.org/package/sbp-$VERSION" > /dev/null; then
             echo "sbp $VERSION is already on Hackage"
           else
-            stack upload .
+            stack upload --no-save-hackage-creds .
           fi
