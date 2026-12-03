@@ -34,7 +34,7 @@ docker build \
   --tag rust-sbp2json .
 
 cp -r ../.git .
-cp sbp2json/Cargo.lock .
+cp ../Cargo.lock .
 
 cat >Cargo.toml <<EOF
 [workspace]

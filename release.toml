@@ -1,3 +1,0 @@
-pre-release-hook = ["./release-hook.sh"]
-tag = false
-push = false

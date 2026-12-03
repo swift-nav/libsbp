@@ -18,9 +18,7 @@ SBP_VERSION := v$(strip $(shell cat $(SWIFTNAV_ROOT)/VERSION))
 SBP_VERSION_UNPREFIXED := $(shell echo $(SBP_VERSION) | sed 's/^v//')
 SBP_STAGING := $(shell git describe --match 'libsbp-staging*' --always --tags | grep -q '^libsbp-staging' && echo 1 || echo 0)
 
-CHANGELOG_MAX_ISSUES := 100
-
-.PHONY: help test release dist clean all docs pdf html c deps-c gen-c test-c python deps-python gen-python test-python javascript deps-javascript gen-javascript test-javascript java deps-java gen-java test-java haskell deps-haskell gen-haskell test-haskell haskell deps-protobuf gen-protobuf test-protobuf deps-kaitai gen-kaitai test-kaitai verify-prereq-generator verify-prereq-c verify-prereq-javascript verify-prereq-python verify-prereq-java verify-prereq-haskell verify-prereq-protobuf verify-prereq-kaitai mapping rust deps-rust gen-rust test-rust deps-jsonschema gen-jsonschema test-jsonschema verify-prereq-jsonschema deps-quicktype-typescript gen-quicktype-typescript test-quicktype-typescript verify-prereq-quicktype-typescript deps-quicktype-javascript gen-quicktype-javascript test-quicktype-javascript verify-prereq-quicktype-javascript deps-quicktype-elm gen-quicktype-elm test-quicktype-elm verify-prereq-quicktype-elm
+.PHONY: help test clean all docs pdf html c deps-c gen-c test-c python deps-python gen-python test-python javascript deps-javascript gen-javascript test-javascript java deps-java gen-java test-java haskell deps-haskell gen-haskell test-haskell haskell deps-protobuf gen-protobuf test-protobuf deps-kaitai gen-kaitai test-kaitai verify-prereq-generator verify-prereq-c verify-prereq-javascript verify-prereq-python verify-prereq-java verify-prereq-haskell verify-prereq-protobuf verify-prereq-kaitai mapping rust deps-rust gen-rust test-rust deps-jsonschema gen-jsonschema test-jsonschema verify-prereq-jsonschema deps-quicktype-typescript gen-quicktype-typescript test-quicktype-typescript verify-prereq-quicktype-typescript deps-quicktype-javascript gen-quicktype-javascript test-quicktype-javascript verify-prereq-quicktype-javascript deps-quicktype-elm gen-quicktype-elm test-quicktype-elm verify-prereq-quicktype-elm
 
 # Functions
 define announce-begin
@@ -47,7 +45,6 @@ help:
 	@echo "  all          to make SBP clients across all languages"
 	@echo "  clean        to remove any output files"
 	@echo "  c            to make C headers"
-	@echo "  dist         to distribute packages"
 	@echo "  docs         to make HTML and pdf documentation"
 	@echo "  html         to make all HTML language docs"
 	@echo "  pdf          to make SBP LaTeX datasheet"
@@ -58,7 +55,6 @@ help:
 	@echo "  protobuf     to make Protocol Buffer bindings"
 	@echo "  kaitai       to make Kaitai Struct format descriptions"
 	@echo "  jsonschema   to make JSON Schema definitions"
-	@echo "  release      to handle some release tasks"
 	@echo "  test         to run all tests"
 	@echo
 	@echo "JSON Schema specific targets:"
@@ -459,39 +455,6 @@ test-quicktype-elm:
 	$(call announce-begin,"Running Elm JSON Schema tests [not yet implemented]")
 	$(call announce-end,"Finished running Elm JSON Schema tests")
 
-dist-python:
-	$(call announce-begin,"Deploying Python package")
-	$(MAKE) -C $(SWIFTNAV_ROOT)/python SBP_VERSION="$(SBP_VERSION_UNPREFIXED)" deploy
-	$(call announce-end,"Finished deploying Python package")
-
-dist-javascript:
-	$(call announce-begin,"Deploying Javascript package")
-	npm publish
-	$(call announce-end,"Finished deploying Javascript package")
-
-dist-haskell:
-	$(call announce-begin,"Deploying Haskell package")
-	(cd $(SWIFTNAV_ROOT)/haskell; stack sdist; stack upload .)
-	$(call announce-end,"Finished deploying Haskell package")
-
-dist-rust:
-	$(call announce-begin,"Deploying Rust 'sbp' package")
-	cargo release -v --package sbp --execute $(SBP_VERSION_UNPREFIXED)
-	$(call announce-end,"Finished deploying Rust 'sbp' package")
-	$(call announce-begin,"Deploying Rust 'sbp2json' package")
-	cargo release -v --package sbp2json --execute $(SBP_VERSION_UNPREFIXED)
-	$(call announce-end,"Finished deploying Rust 'sbp2json' package")
-	$(call announce-begin,"Reverting commit made by 'sbp2json' deployment")
-	git reset --hard $(SBP_VERSION)
-	$(call announce-end,"Finished reverting commit made by 'sbp2json' deployment")
-
-dist-java:
-	$(call announce-begin,"Deploying Java to maven central")
-	cd java && VERSION=$(SBP_VERSION_UNPREFIXED) gradle publish --info
-	$(call announce-end,"Finished deploying Java to maven central")
-
-dist: dist-python dist-javascript dist-haskell dist-rust dist-java
-
 pdf:
 	$(call announce-begin,"Generating PDF datasheet documentation")
 	$(MAKE) pdf-for-real
@@ -526,16 +489,6 @@ html-python:
 	$(call announce-begin,"Generating Python documentation")
 	tox -e docs
 	$(call announce-end,"Finished generating Python documentation at python/docs/build/html/index.html")
-
-release:
-	$(call announce-begin,"Run release boilerplate")
-	docker run -it --rm -v $(PWD):/usr/local/src/your-app ferrarimarco/github-changelog-generator \
-	  --max-issues $(CHANGELOG_MAX_ISSUES) \
-	  -t $(CHANGELOG_GITHUB_TOKEN) \
-	  --user swift-nav --project libsbp \
-	  -o DRAFT_CHANGELOG.md \
-	  swift-nav/libsbp
-	$(call announce-end,"Added CHANGELOG details to DRAFT_CHANGELOG.md!")
 
 mapping:
 	@egrep -h '^( - MSG|    id:)' spec/yaml/swiftnav/sbp/*.yaml |\
