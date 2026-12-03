@@ -1,6 +1,6 @@
 # Description
 
-@swift-nav/algint-team
+@swift-nav/libsbp-maintainer
 
 <!-- Changes proposed in this PR -->
 
