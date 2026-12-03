@@ -1,0 +1,23 @@
+# Categories of the release notes that scripts/release.py writes to
+# CHANGELOG.md. A PR goes into the first category whose label it has.
+changelog:
+  categories:
+    - title: Breaking changes
+      labels:
+        - breaking
+    - title: Messages
+      labels:
+        - New Message
+        - Message/Code Generation
+    - title: Dependencies
+      labels:
+        - dependencies
+    - title: Bindings and tools
+      labels:
+        - rust
+        - javascript
+        - tooling
+        - Language Distribution
+    - title: Other changes
+      labels:
+        - "*"

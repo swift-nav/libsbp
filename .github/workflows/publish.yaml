@@ -1,0 +1,263 @@
+# Publishes a release to PyPI, npm, crates.io and Hackage.
+#
+# A vX.Y.Z tag (pushed by release.yaml) publishes. Run it by hand with
+# dry_run to build and check every package without uploading.
+#
+# PyPI, npm and crates.io use trusted publishing: each registry trusts this
+# workflow file and the environment of its upload job. Hackage uses the
+# HACKAGE_KEY secret of the hackage environment. Every upload job skips a
+# version that is already published, so a failed job can be re-run.
+name: Publish
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and check the packages, but do not upload them"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check the version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      publish: ${{ steps.check.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check that VERSION matches the tag
+        id: check
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run of version $version"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REF" = "refs/tags/v$version" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Only the tag v$version can publish VERSION $version, not $GITHUB_REF"
+            exit 1
+          fi
+
+  python:
+    name: Build the Python package
+    needs: check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # IS_RELEASED=y: the version is X.Y.Z from RELEASE-VERSION, without .devN+g<hash>.
+      - name: Build and check the sdist and wheel
+        working-directory: python
+        env:
+          IS_RELEASED: "y"
+        run: |
+          python -m pip install setuptools wheel twine
+          python setup.py sdist bdist_wheel
+          python -m twine check dist/*
+          ls -l dist
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-dist
+          path: python/dist/
+          if-no-files-found: error
+
+  pypi:
+    name: Upload to PyPI
+    needs: [check, python]
+    if: needs.check.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          skip-existing: true
+
+  npm-check:
+    name: Check the npm package
+    needs: check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Pack the package
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          # npm needs a dist-tag other than latest for a pre-release version.
+          tag=latest
+          [[ "$VERSION" == *-* ]] && tag=dev
+          npm publish --dry-run --tag "$tag"
+
+  npm:
+    name: Upload to npm
+    needs: [check, npm-check]
+    if: needs.check.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No registry-url: it sets NODE_AUTH_TOKEN, and npm then skips trusted publishing.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Publish
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          # Trusted publishing needs npm 11.5.1 or later.
+          npm install --global "npm@>=11.5.1"
+          if [ "$(npm view "sbp@$VERSION" version 2> /dev/null)" = "$VERSION" ]; then
+            echo "sbp $VERSION is already on npm"
+          else
+            npm publish --provenance --access public
+          fi
+
+  crates-check:
+    name: Check the Rust crates
+    needs: check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+
+      # Publishing both crates in one call resolves sbp2json against the local sbp.
+      - name: Package and build the crates
+        run: cargo publish --dry-run -p sbp -p sbp2json
+
+  crates:
+    name: Upload to crates.io
+    needs: [check, crates-check]
+    if: needs.check.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    environment: crates-io
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: auth
+
+      - name: Publish
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          packages=()
+          for crate in sbp sbp2json; do
+            if curl -sf -A "libsbp-publish (https://github.com/swift-nav/libsbp)" \
+                "https://crates.io/api/v1/crates/$crate/$VERSION" > /dev/null; then
+              echo "$crate $VERSION is already on crates.io"
+            else
+              packages+=(-p "$crate")
+            fi
+          done
+          if [ ${#packages[@]} -gt 0 ]; then
+            cargo publish "${packages[@]}"
+          fi
+
+  hackage-check:
+    name: Check the Haskell package
+    needs: check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.stack
+          key: ${{ runner.os }}-stack-global-${{ hashFiles('haskell/stack.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-stack-global-
+
+      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
+        with:
+          enable-stack: true
+          stack-version: latest
+
+      - name: Build the source tarball
+        working-directory: haskell
+        run: stack sdist
+
+  hackage:
+    name: Upload to Hackage
+    needs: [check, hackage-check]
+    if: needs.check.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    environment: hackage
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.stack
+          key: ${{ runner.os }}-stack-global-${{ hashFiles('haskell/stack.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-stack-global-
+
+      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
+        with:
+          enable-stack: true
+          stack-version: latest
+
+      - name: Publish
+        working-directory: haskell
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          HACKAGE_KEY: ${{ secrets.HACKAGE_KEY }}
+        run: |
+          if curl -sfI "https://hackage.haskell.org/package/sbp-$VERSION" > /dev/null; then
+            echo "sbp $VERSION is already on Hackage"
+          else
+            stack upload .
+          fi

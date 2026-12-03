@@ -17,6 +17,8 @@ on:
       - "java/build.gradle"
       - "java/test/**"
       - "rust/sbp/tests/**"
+      - "scripts/release.py"
+      - "scripts/test_release.py"
 
 permissions:
   contents: read
@@ -40,6 +42,9 @@ jobs:
       - name: Set safe git directory
         run: |
           git config --system --add safe.directory /__w/libsbp/libsbp
+
+      - name: Test the release tool
+        run: python3 -m unittest scripts/test_release.py
 
       - name: Generate tests
         run: |

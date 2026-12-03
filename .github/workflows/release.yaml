@@ -1,0 +1,105 @@
+# When a push to master changes VERSION to X.Y.Z (the merge of a release PR):
+# tag the commit, create the GitHub release and open the next -dev PR.
+# The tag push starts publish.yaml and the tag jobs of rust.yaml and haskell.yaml.
+# Each step skips what already exists, so a failed run can be re-run.
+name: Release
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    name: Detect a release
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.detect.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compare VERSION with the previous master commit
+        id: detect
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          before="$(git show "$BEFORE:VERSION" 2>/dev/null | tr -d '[:space:]')" || before=""
+          if [[ "$version" == *-* || "$version" == "$before" ]]; then
+            echo "VERSION is $version (before: ${before:-none}): not a release"
+          else
+            echo "VERSION changed from ${before:-none} to $version: release v$version"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    name: Release v${{ needs.detect.outputs.version }}
+    needs: detect
+    if: needs.detect.outputs.version != ''
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.detect.outputs.version }}
+      TAG: v${{ needs.detect.outputs.version }}
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+    steps:
+      - name: Check that GH_TOKEN can push
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .permissions.push)" != "true" ]; then
+            echo "::error::secrets.GH_TOKEN cannot push to $GITHUB_REPOSITORY. Give its account write access, or use a GitHub App token."
+            exit 1
+          fi
+
+      # A tag pushed with GITHUB_TOKEN would not start the tag workflows.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          token: ${{ secrets.GH_TOKEN }}
+
+      - name: Set the commit author
+        env:
+          GH_NAME: ${{ secrets.GH_NAME }}
+          GH_EMAIL: ${{ secrets.GH_EMAIL }}
+        run: |
+          git config user.name "$GH_NAME"
+          git config user.email "$GH_EMAIL"
+
+      - name: Tag the release commit
+        run: |
+          if existing="$(git rev-parse -q --verify "refs/tags/$TAG^{commit}")"; then
+            if [ "$existing" != "$GITHUB_SHA" ]; then
+              echo "::error::$TAG is on $existing, not on $GITHUB_SHA"
+              exit 1
+            fi
+            echo "$TAG is already on $GITHUB_SHA"
+          else
+            git tag -a "$TAG" -m "Release $TAG" "$GITHUB_SHA"
+            git push origin "refs/tags/$TAG"
+          fi
+
+      - name: Create the GitHub release
+        run: |
+          notes="$RUNNER_TEMP/notes.md"
+          python3 scripts/release.py section "$VERSION" > "$notes"
+          printf '\n[Protocol Documentation](https://github.com/%s/blob/%s/docs/sbp.pdf)\n' \
+            "$GITHUB_REPOSITORY" "$TAG" >> "$notes"
+          # The tag jobs of rust.yaml and haskell.yaml may have created it already.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file "$notes"
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$notes"
+          fi
+          cp docs/sbp.pdf "$RUNNER_TEMP/sbp-$TAG.pdf"
+          gh release upload "$TAG" "$RUNNER_TEMP/sbp-$TAG.pdf" --clobber
+
+      - name: Open the next -dev PR
+        run: python3 scripts/release.py next-dev

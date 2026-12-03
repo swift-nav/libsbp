@@ -7,6 +7,10 @@
     "spec/*"
   ],
   "main": "javascript/sbp/index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/swift-nav/libsbp.git"
+  },
   "scripts": {
     "test": "node --version; cd javascript && mocha --exit -R spec tests",
     "webpack": "webpack --config ./javascript/webpack.config.js"
