@@ -23,6 +23,8 @@ import Control.Lens
 import Data.Aeson               hiding (decode)
 import Data.Aeson.Lens
 import Data.Binary
+import Data.Binary.Get          (Decoder (..), lookAheadE, pushChunk, pushEndOfInput, runGetIncremental)
+import qualified Data.ByteString as BS
 import Data.ByteString.Lazy     hiding (ByteString)
 ((*- for m in modules *))
 import (((m)))
@@ -50,12 +52,16 @@ data SBPMsg =
 $(makePrisms ''SBPMsg)
 
 instance Binary SBPMsg where
+  -- A candidate frame with a bad CRC consumes only its preamble, so the
+  -- next 'get' resumes the search at the byte after it.
   get = do
     preamble <- getWord8
     if preamble /= msgSBPPreamble then get else
-      decoder <$> get where
+      either SBPMsgBadCrc decoder <$> lookAheadE candidate where
+        candidate = do
+          m <- get
+          pure $ if checkCrc m == _msgSBPCrc m then Right m else Left m
         decoder m@Msg {..}
-          | checkCrc m /= _msgSBPCrc = SBPMsgBadCrc m
           ((*- for m in msgs *))
           | _msgSBPType == (((m.identifier | hs_to_global))) = SBP(((m.identifier | hs_to_data))) (decode (fromStrict (unBytes _msgSBPPayload))) m
           ((*- endfor *))
@@ -69,6 +75,26 @@ instance Binary SBPMsg where
       ((*- endfor *))
       encoder (SBPMsgUnknown m) = put m
       encoder (SBPMsgBadCrc m) = put m
+
+-- | Decode the SBP messages with a correct CRC from a stream of bytes.
+--
+-- @next@ returns the next chunk of input, or 'Nothing' at the end of
+-- input, and @emit@ receives each message. Bytes outside valid frames
+-- are dropped. When a candidate frame has a bad CRC, or is cut off at
+-- the end of input, the search for the next frame resumes at the byte
+-- after its preamble. With conduit, @decodeSBPStream await yield@ is a
+-- conduit from bytes to messages.
+decodeSBPStream :: Monad m => m (Maybe ByteString) -> (SBPMsg -> m ()) -> m ()
+decodeSBPStream next emit = go mempty
+  where
+    go input = case runGetIncremental get `pushChunk` input of
+      Done rest _ sm -> keep sm >> go rest
+      _              -> next >>= maybe (end input) (go . (BS.dropWhile (/= msgSBPPreamble) input <>))
+    end input = case pushEndOfInput (runGetIncremental get `pushChunk` input) of
+      Done rest _ sm -> keep sm >> end rest
+      _              -> maybe (pure ()) (end . snd) (BS.uncons (BS.dropWhile (/= msgSBPPreamble) input))
+    keep (SBPMsgBadCrc _) = pure ()
+    keep sm               = emit sm
 
 instance FromJSON SBPMsg where
   parseJSON obj@(Object o) = do

@@ -67,6 +67,7 @@ swift_cc_test(
     srcs = [
         "test/test_edc.cc",
         "test/test_sbp.cc",
+        "test/test_sbp_framing.cc",
         "test/test_bitfield_macros.cc",
         "test/test_utils.cc",
         "test/test_utils.h",

@@ -16,7 +16,6 @@ import Control.Monad.Trans.Resource
 import Data.Conduit
 import Data.Conduit.Binary
 import Data.Conduit.List
-import Data.Conduit.Serialization.Binary
 import Data.Yaml
 import SwiftNav.SBP
 import System.IO
@@ -25,6 +24,6 @@ main :: IO ()
 main =
   runResourceT $
     sourceHandle stdin
-      =$= conduitDecode
+      =$= decodeSBPStream await yield
       =$= map (encode :: SBPMsg -> ByteString)
       $$  sinkHandle stdout

@@ -21,7 +21,6 @@ import qualified Data.ByteString.Char8             as BS8
 import           Data.Conduit
 import           Data.Conduit.Binary
 import           Data.Conduit.List
-import           Data.Conduit.Serialization.Binary
 import           Data.Time
 import           Data.Time.Clock.POSIX
 import           Data.Word
@@ -132,6 +131,6 @@ main = do
   hSetBuffering stdout NoBuffering
   runResourceT $
     sourceHandle stdin
-      =$= conduitDecode
+      =$= decodeSBPStream await yield
       =$= map encodeLine
       $$  sinkHandle stdout

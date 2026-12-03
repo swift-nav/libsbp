@@ -69,6 +69,64 @@ fn test_invalid_message_round_trip() {
     assert_eq!(data, json2sbp_out, "completed round trip");
 }
 
+/// Runs `sbp2json --error-handler to-invalid` and then `json2sbp` on `data`.
+fn to_invalid_and_back(data: &[u8]) -> Vec<u8> {
+    let opt = converters::ErrorHandlerOptions::CoerceErrorsToInvalidMsg;
+    let mut json = Vec::new();
+    converters::sbp2json(data, &mut json, CompactFormatter {}, false, opt).unwrap();
+    let mut sbp = Vec::new();
+    converters::json2sbp(Cursor::new(json), &mut sbp, false, opt).unwrap();
+    sbp
+}
+
+/// `to-invalid` and back gives the input again when the damage stays inside the spans of
+/// dropped candidates: the INVALID messages hold the bytes between the frames once.
+#[test]
+fn test_to_invalid_round_trip() {
+    let frame = |i: usize| {
+        sbp::to_vec(&sbp::messages::logging::MsgLog {
+            sender_id: Some(0x42),
+            level: 6,
+            text: "x".repeat(i % 7).into(),
+        })
+        .unwrap()
+    };
+    let frames: Vec<_> = (0..30).map(frame).collect();
+    let with = |k: usize, bad: Vec<u8>| {
+        let mut frames = frames.clone();
+        frames[k] = bad;
+        frames.concat()
+    };
+
+    let mut bad_crc = frames[3].clone();
+    bad_crc[6] ^= 0x01;
+
+    // `55 00 00 00 00 00 00 00` inside the payload is a valid frame of its own.
+    let mut frame_inside = sbp::to_vec(&sbp::messages::user::MsgUserData {
+        sender_id: Some(0x42),
+        contents: vec![0x10, 0x55, 0, 0, 0, 0, 0, 0, 0, 0x20, 0x21, 0x22],
+    })
+    .unwrap();
+    frame_inside[6] ^= 0x01;
+
+    // A length byte whose declared span ends where frame 9 starts.
+    let mut long_length = frames[3].clone();
+    long_length[5] = (frames[3..9].concat().len() - 8) as u8;
+
+    let mut inserted_byte = frames[3].clone();
+    inserted_byte.insert(6, 0x01);
+
+    for (case, data) in [
+        ("clean", frames.concat()),
+        ("bad_crc", with(3, bad_crc)),
+        ("frame_inside", with(3, frame_inside)),
+        ("long_length", with(3, long_length)),
+        ("inserted_byte", with(3, inserted_byte)),
+    ] {
+        assert_eq!(to_invalid_and_back(&data), data, "{case}");
+    }
+}
+
 #[test]
 fn test_stop_on_error() {
     let root = find_project_root().unwrap();
@@ -80,8 +138,10 @@ fn test_stop_on_error() {
 
     let _ = converters::sbp2json(source, &mut sink, CompactFormatter {}, false, true);
 
+    // The output is one JSON line. The SBP reader gives one item for each candidate frame in
+    // it, that is for each of its two `U` (0x55) bytes.
     sink.set_position(0);
-    assert_eq!(sbp::iter_messages(&mut sink).count(), 1);
+    assert_eq!(sbp::iter_messages(&mut sink).count(), 2);
 }
 
 #[test]
@@ -92,7 +152,9 @@ fn test_continue_on_error() {
 
     let mut source = File::open(input_path).unwrap();
 
-    assert_eq!(sbp::iter_messages(&mut source).count(), 355);
+    // The SBP reader gives one item for each candidate frame in the JSON text, that is for
+    // each of its 462 `U` (0x55) bytes.
+    assert_eq!(sbp::iter_messages(&mut source).count(), 462);
 }
 
 #[test]

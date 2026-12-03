@@ -33,6 +33,7 @@ swift_add_test(test-libsbp
   SRCS
     test_edc.cc
     test_sbp.cc
+    test_sbp_framing.cc
     test_bitfield_macros.cc
     test_utils.cc
     ${generated_c_sources}

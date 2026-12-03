@@ -256,6 +256,7 @@ void sbp_clear_callbacks(sbp_state_t *s)
 void sbp_state_init(sbp_state_t *s)
 {
   s->state = SBP_WAITING;
+  s->replay_len = 0;
 
   /* Set the IO context pointer, passed to read and write functions, to NULL. */
   s->io_context = 0;
@@ -277,8 +278,10 @@ void sbp_state_set_io_context(sbp_state_t *s, void *context)
   s->io_context = context;
 }
 
-/** Helper function to fill frame buffer. Uses the `read` function and its
- * context to read into the `frame_buff` stored on the sbp_state.
+/** Helper function to fill frame buffer. If the sbp_state holds bytes that
+ * are not parsed yet (`replay_len` > 0), takes up to `to_read` of them, which
+ * are already in place after `frame_len`. Else uses the `read` function and
+ * its context to read into the `frame_buff` stored on the sbp_state.
  * Increments the n_read counter (number of bytes read for current read
  * operation) and the `frame_len` counter (total number of  bytes read into
  * frame_buff), both stored on the sbp_state.
@@ -286,7 +289,7 @@ void sbp_state_set_io_context(sbp_state_t *s, void *context)
  * \param *read   Function pointer to a function that reads `n` bytes from the
  *                input source into `buff` and returns the number of bytes
  *                successfully read.
- * \param to_read number of bytes to read.
+ * \param to_read number of bytes to read, greater than 0.
  * \return `SBP_OK` (0) if successful,
  *         `SBP_READ_ERROR` (-6) if no bytes could be read or read function
  *         returned error code.
@@ -295,13 +298,52 @@ static s8 sbp_state_read_to_frame_buffer(sbp_state_t *s,
                                          s32 (*read)(u8 *buff, u32 n, void *context),
                                          u8 to_read)
 {
-    s32 rd = (*read)(s->frame_buff + s->frame_len, to_read, s->io_context);
-    if (0 > rd) {
-      return SBP_READ_ERROR;
+    s32 rd;
+    if (s->replay_len > 0) {
+      rd = (to_read < s->replay_len) ? to_read : s->replay_len;
+      s->replay_len = (u16)(s->replay_len - rd);
+    } else {
+      rd = (*read)(s->frame_buff + s->frame_len, to_read, s->io_context);
+      if (0 > rd) {
+        return SBP_READ_ERROR;
+      }
     }
     s->frame_len = (uint16_t)(s->frame_len + rd);
     s->n_read = (uint8_t)(s->n_read + rd);
     return SBP_OK;
+}
+
+/** Find the next candidate frame in the bytes that the sbp_state holds.
+ * Searches `frame_buff` for a preamble from index `from` up to the end of the
+ * held bytes (`frame_len` + `replay_len`). Moves the bytes from that preamble
+ * on to the start of `frame_buff` and marks all but the preamble as not
+ * parsed yet, so that sbp_process parses them before it calls `read` again.
+ * Drops the held bytes before that preamble, or all of them if there is no
+ * preamble.
+ * \param s    State structure
+ * \param from Index in `frame_buff` to start the search at, greater than 0.
+ */
+static void sbp_state_resync(sbp_state_t *s, u16 from)
+{
+    u16 end = (u16)(s->frame_len + s->replay_len);
+    u16 start = from;
+    while ((start < end) && (s->frame_buff[start] != SBP_PREAMBLE)) {
+      start++;
+    }
+    u16 held = (u16)(end - start);
+    for (u16 i = 0; i < held; i++) {
+      s->frame_buff[i] = s->frame_buff[start + i];
+    }
+    s->n_read = 0;
+    if (held == 0) {
+      s->frame_len = 0;
+      s->replay_len = 0;
+      s->state = SBP_WAITING;
+    } else {
+      s->frame_len = 1;
+      s->replay_len = (u16)(held - 1);
+      s->state = SBP_GET_TYPE;
+    }
 }
 
 /** Reset frame buffer on the sbp_state to zeros and reset frame length counter.
@@ -372,6 +414,16 @@ static s8 process_frame(sbp_state_t *s, u16 sender_id, sbp_msg_type_t msg_type,
  * \note sbp_process will always call `read` with n > 0
  *       (aka it will attempt to always read something)
  *
+ * When a candidate frame fails the CRC check, sbp_process returns
+ * `SBP_CRC_ERROR` and searches for the next preamble from the byte after the
+ * preamble of that candidate, so that a frame inside the span of the failed
+ * candidate is not lost. It holds the bytes of the failed candidate in its
+ * state and parses them on the next calls before it calls `read` again.
+ *
+ * sbp_process has no end-of-input signal. A candidate frame that is cut off
+ * stays buffered until more bytes arrive. If the input ends there, the frames
+ * inside the span of that candidate are not returned.
+ *
  * The supplied `read` function must have the prototype:
  *
  * ~~~
@@ -387,7 +439,9 @@ static s8 process_frame(sbp_state_t *s, u16 sender_id, sbp_msg_type_t msg_type,
  *
  * Note that `sbp_process` may not read all available bytes from the `read`
  * function so the caller should loop until all bytes available from the input
- * source have been consumed.
+ * source have been consumed. After an `SBP_CRC_ERROR`, sbp_process can hold
+ * bytes that it parses on later calls without calling `read`. To parse them,
+ * keep calling sbp_process until it calls `read` and `read` returns 0.
  *
  * \param s    State structure
  * \param read Function pointer to a function that reads `n` bytes from the
@@ -461,7 +515,8 @@ s8 sbp_process(sbp_state_t *s, s32 (*read)(u8 *buff, u32 n, void *context))
     if (s->n_read == sizeof(s->msg_len)) {
       s->msg_len = s->frame_buff[SBP_FRAME_OFFSET_MSGLEN];
       s->n_read = 0;
-      s->state = SBP_GET_MSG;
+      /* A zero-length payload has no bytes to read. */
+      s->state = (s->msg_len == 0) ? SBP_GET_CRC : SBP_GET_MSG;
     }
     break;
 
@@ -504,14 +559,23 @@ s8 sbp_process(sbp_state_t *s, s32 (*read)(u8 *buff, u32 n, void *context))
         /* Message complete, process frame callbacks and payload callbacks. */
         ret = process_frame(s, s->sender_id, s->msg_type,
                                 s->msg_len, SBP_FRAME_MSG_PAYLOAD(s->frame_buff));
+        /* Search the held bytes after the frame, if any, for the next
+         * preamble. */
+        if (s->replay_len > 0) {
+          sbp_state_resync(s, s->frame_len);
+        }
         return ret;
-      } 
+      }
+      /* Search for the next preamble from the byte after the preamble of the
+       * failed candidate, so that frames inside its span are found. */
+      sbp_state_resync(s, 1);
       return SBP_CRC_ERROR;
     }
     break;
 
   default:
     s->state = SBP_WAITING;
+    s->replay_len = 0;
     break;
   }
 
