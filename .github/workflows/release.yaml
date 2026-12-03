@@ -59,11 +59,12 @@ jobs:
           fi
 
       # A tag pushed with GITHUB_TOKEN would not start the tag workflows.
+      # The job pushes with these credentials and uploads no artifacts.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           submodules: recursive
-          token: ${{ secrets.GH_TOKEN }}
+          token: ${{ secrets.GH_TOKEN }} # zizmor: ignore[artipacked]
 
       - name: Set the commit author
         env:

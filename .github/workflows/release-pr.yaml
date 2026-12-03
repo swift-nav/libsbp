@@ -35,11 +35,12 @@ jobs:
           fi
 
       # The push and the PR use GH_TOKEN: PR CI does not run for GITHUB_TOKEN events.
+      # The job pushes with these credentials and uploads no artifacts.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           submodules: recursive
-          token: ${{ secrets.GH_TOKEN }}
+          token: ${{ secrets.GH_TOKEN }} # zizmor: ignore[artipacked]
 
       - name: Set the commit author
         env:
@@ -53,8 +54,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           VERSION_INPUT: ${{ inputs.version }}
-          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
-        run: python3 scripts/release.py release "$VERSION_INPUT" $DRY_RUN
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=("$VERSION_INPUT")
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          python3 scripts/release.py release "${args[@]}"
 
       - name: Show the changes
         if: inputs.dry_run

@@ -7,6 +7,7 @@
 # workflow file and the environment of its upload job. Hackage uses the
 # HACKAGE_KEY secret of the hackage environment. Every upload job skips a
 # version that is already published, so a failed job can be re-run.
+# No job restores a cache: a poisoned cache must not reach a release.
 name: Publish
 on:
   push:
@@ -111,6 +112,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+          package-manager-cache: false
 
       - name: Pack the package
         env:
@@ -138,13 +140,17 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+          package-manager-cache: false
 
       - name: Publish
         env:
           VERSION: ${{ needs.check.outputs.version }}
         run: |
-          # Trusted publishing needs npm 11.5.1 or later.
-          npm install --global "npm@>=11.5.1"
+          npm_version="$(npm --version)"
+          if [ "$(printf '%s\n' 11.5.1 "$npm_version" | sort -V | head -n 1)" != 11.5.1 ]; then
+            echo "::error::npm $npm_version is older than 11.5.1, which trusted publishing needs"
+            exit 1
+          fi
           if [ "$(npm view "sbp@$VERSION" version 2> /dev/null)" = "$VERSION" ]; then
             echo "sbp $VERSION is already on npm"
           else
@@ -211,13 +217,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.stack
-          key: ${{ runner.os }}-stack-global-${{ hashFiles('haskell/stack.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-stack-global-
-
       - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
         with:
           enable-stack: true
@@ -237,13 +236,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.stack
-          key: ${{ runner.os }}-stack-global-${{ hashFiles('haskell/stack.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-stack-global-
 
       - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
         with:
