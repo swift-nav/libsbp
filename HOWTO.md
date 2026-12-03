@@ -199,7 +199,7 @@ workflows ignore them.
 
    The tag starts the
    [Publish](https://github.com/swift-nav/libsbp/actions/workflows/publish.yaml)
-   workflow (PyPI, npm, crates.io and Hackage) and the tag jobs of the Rust
+   workflow (PyPI, npm and crates.io) and the tag jobs of the Rust
    and Haskell workflows (tool archives on the release, package-registry PR).
 
 4. Approve the "Start vX.Y.(Z+1)-dev" PR. `#no_auto_pr` in its title stops the
@@ -214,7 +214,7 @@ done, so you can re-run them.
 ### Rehearsing
 
 - Run the Publish workflow on `master` with `dry_run`. It builds and checks all
-  four packages and uploads nothing.
+  three packages and uploads nothing.
 - On a clean `master` checkout, `python3 scripts/release.py release X.Y.Z --dry-run`
   changes the files and commits nothing. It needs `gh` and `docker`.
 - `python3 -m unittest scripts/test_release.py` tests the release tool.
@@ -224,15 +224,13 @@ done, so you can re-run them.
 - `secrets.GH_TOKEN` must have write access to this repository. The release
   PR and the tag use it, because events from `GITHUB_TOKEN` do not start other
   workflows. The workflows stop with an error if the token cannot push.
-- GitHub environments `pypi`, `npm`, `crates-io` and `hackage`: allow only
+- GitHub environments `pypi`, `npm` and `crates-io`: allow only
   `v*` tags to deploy.
 - Trusted publishing, set by an owner of each package, for the repository
   `swift-nav/libsbp`, the workflow `publish.yaml` and the environment:
   - PyPI project `sbp`: environment `pypi`.
   - npm package `sbp`: environment `npm`.
   - crates.io crates `sbp` and `sbp2json`: environment `crates-io`.
-- Hackage: store a maintainer's API key as the secret `HACKAGE_KEY` of the
-  `hackage` environment.
 
 ### Using Docker
 

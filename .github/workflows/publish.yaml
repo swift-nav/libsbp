@@ -1,11 +1,10 @@
-# Publishes a release to PyPI, npm, crates.io and Hackage.
+# Publishes a release to PyPI, npm and crates.io.
 #
 # A vX.Y.Z tag (pushed by release.yaml) publishes. Run it by hand with
 # dry_run to build and check every package without uploading.
 #
-# PyPI, npm and crates.io use trusted publishing: each registry trusts this
-# workflow file and the environment of its upload job. Hackage uses the
-# HACKAGE_KEY secret of the hackage environment. Every upload job skips a
+# The registries use trusted publishing: each registry trusts this workflow
+# file and the environment of its upload job. Every upload job skips a
 # version that is already published, so a failed job can be re-run.
 # No job restores a cache: a poisoned cache must not reach a release.
 name: Publish
@@ -206,50 +205,4 @@ jobs:
           done
           if [ ${#packages[@]} -gt 0 ]; then
             cargo publish "${packages[@]}"
-          fi
-
-  hackage-check:
-    name: Check the Haskell package
-    needs: check
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
-        with:
-          enable-stack: true
-          stack-version: latest
-
-      - name: Build the source tarball
-        working-directory: haskell
-        run: stack sdist
-
-  hackage:
-    name: Upload to Hackage
-    needs: [check, hackage-check]
-    if: needs.check.outputs.publish == 'true'
-    runs-on: ubuntu-24.04
-    environment: hackage
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
-        with:
-          enable-stack: true
-          stack-version: latest
-
-      - name: Publish
-        working-directory: haskell
-        env:
-          VERSION: ${{ needs.check.outputs.version }}
-          HACKAGE_KEY: ${{ secrets.HACKAGE_KEY }}
-        run: |
-          if curl -sfI "https://hackage.haskell.org/package/sbp-$VERSION" > /dev/null; then
-            echo "sbp $VERSION is already on Hackage"
-          else
-            stack upload --no-save-hackage-creds .
           fi
