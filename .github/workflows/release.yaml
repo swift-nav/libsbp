@@ -1,6 +1,6 @@
 # When a push to master changes VERSION to X.Y.Z (the merge of a release PR):
 # tag the commit, create the GitHub release and open the next -dev PR.
-# The tag push starts publish.yaml and the tag jobs of rust.yaml and haskell.yaml.
+# The tag push starts publish.yaml and the tag jobs of rust.yaml.
 # Each step skips what already exists, so a failed run can be re-run.
 name: Release
 on:
@@ -98,7 +98,7 @@ jobs:
       - name: Create the GitHub release
         run: |
           notes="$RUNNER_TEMP/notes.md"
-          # The tag jobs of rust.yaml and haskell.yaml may have created it already.
+          # The tag jobs of rust.yaml may have created it already.
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release edit "$TAG" --title "$TAG" --notes-file "$notes"
           else
