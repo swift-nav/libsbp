@@ -9,12 +9,16 @@ on:
       - "*"
   pull_request:
     paths:
+      - "VERSION"
+      - "Makefile"
       - "generator/**"
       - "spec/**"
       - "c/test/**"
       - "java/build.gradle"
       - "java/test/**"
       - "rust/sbp/tests/**"
+      - "scripts/release.py"
+      - "scripts/test_release.py"
 
 permissions:
   contents: read
@@ -39,10 +43,13 @@ jobs:
         run: |
           git config --system --add safe.directory /__w/libsbp/libsbp
 
+      - name: Test the release tool
+        run: python3 -m unittest scripts/test_release.py
+
       - name: Generate tests
         run: |
           rm c/test/auto_check_*.cc c/test/cpp/auto_check_*.cc java/test/auto_check_*.java rust/sbp/tests/integration/auto_check_*.rs
-          make gen-c gen-java gen-rust gen-jsonschema gen-haskell gen-python gen-javascript gen-protobuf
+          make gen-c gen-java gen-rust gen-jsonschema gen-python gen-javascript gen-protobuf
           make quicktype
 
       - name: Check generated tests are up to date

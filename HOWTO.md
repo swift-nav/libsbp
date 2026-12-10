@@ -9,17 +9,15 @@
       - [New Messages](#new-messages)
   - [Message Guidelines](#message-guidelines)
   - [Releasing New Versions of the Library](#releasing-new-versions-of-the-library)
+    - [Versions](#versions)
+    - [Cutting a release](#cutting-a-release)
+    - [Rehearsing](#rehearsing)
+    - [One-time setup](#one-time-setup)
     - [Using Docker](#using-docker)
-    - [The Process](#the-process)
   - [Installing QuickType](#installing-quicktype)
-  - [Distributing Rust](#distributing-rust)
-  - [Distributing Python](#distributing-python)
-    - [Troubleshooting](#troubleshooting)
-      - [Error: `!!! No Python wheel (.whl) file found...`](#error--no-python-wheel-whl-file-found)
-      - [Tox error: `ERROR: FAIL could not package project`](#tox-error-error-fail-could-not-package-project)
-      - [Tox error: `ERROR: cowardly refusing to delete envdir`](#tox-error-error-cowardly-refusing-to-delete-envdir)
-  - [Distributing Java](#distributing-java)
-    - [Generating GPG key for Java](#generating-gpg-key-for-java)
+  - [Python Troubleshooting](#python-troubleshooting)
+    - [Tox error: `ERROR: FAIL could not package project`](#tox-error-error-fail-could-not-package-project)
+    - [Tox error: `ERROR: cowardly refusing to delete envdir`](#tox-error-error-cowardly-refusing-to-delete-envdir)
   - [Contributions](#contributions)
 
 <!-- tocstop -->
@@ -164,10 +162,80 @@ Some thoughts to consider when adding a new message:
 
 ## Releasing New Versions of the Library
 
+### Versions
+
+The `VERSION` file holds the library version: `X.Y.Z` on a release commit and
+`X.Y.Z-dev` between releases. The generated files that carry the version
+(`version.h`, `Cargo.toml`, `package.json` and others) follow
+`VERSION`, not git tags. The "Generated artifacts" CI check keeps them in step.
+Only the release PRs below change `VERSION`.
+
+Tags such as `v7.0.0-tools.1` release the Rust tools only. The release
+workflows ignore them.
+
+### Cutting a release
+
+1. Run the [Release PR](https://github.com/swift-nav/libsbp/actions/workflows/release-pr.yaml)
+   workflow on `master`. As the version, give `X.Y.Z`, or `major`, `minor` or
+   `patch` to bump the last release. Select `dry_run` to see the changes only.
+
+   The workflow opens the PR "Release vX.Y.Z". The PR sets `VERSION`,
+   regenerates the files and adds a `CHANGELOG.md` section with the PRs merged
+   since the last release. `.github/release.yml` sorts the PRs by label: give
+   breaking PRs the `breaking` label before you start.
+
+2. Edit the `CHANGELOG.md` section in the PR. Write your text above
+   `<!-- BEGIN GENERATED NOTES -->`. If more PRs merge to `master` before the
+   release, run `python3 scripts/release.py release X.Y.Z --refresh` on your
+   computer. It merges `master` into the release branch, regenerates, updates
+   the PR list and keeps your text.
+
+3. Approve and merge the PR. The
+   [Release](https://github.com/swift-nav/libsbp/actions/workflows/release.yaml)
+   workflow then:
+   - tags the merge commit `vX.Y.Z`,
+   - creates the GitHub release with the `CHANGELOG.md` section and the PDF,
+   - opens the PR "Start vX.Y.(Z+1)-dev #no_auto_pr" with auto-merge.
+
+   The tag starts the
+   [Publish](https://github.com/swift-nav/libsbp/actions/workflows/publish.yaml)
+   workflow (PyPI, npm and crates.io) and the tag jobs of the Rust workflow
+   (tool archives on the release, package-registry PR).
+
+4. Approve the "Start vX.Y.(Z+1)-dev" PR. `#no_auto_pr` in its title stops the
+   submodule-update bot.
+
+5. Check the Publish run. If an upload job fails, correct the cause and re-run
+   the failed jobs. The jobs skip versions that are already published.
+
+Each step of the Release and Publish workflows skips work that is already
+done, so you can re-run them.
+
+### Rehearsing
+
+- Run the Publish workflow on `master` with `dry_run`. It builds and checks all
+  three packages and uploads nothing.
+- On a clean `master` checkout, `python3 scripts/release.py release X.Y.Z --dry-run`
+  changes the files and commits nothing. It needs `gh` and `docker`.
+- `python3 -m unittest scripts/test_release.py` tests the release tool.
+
+### One-time setup
+
+- `secrets.GH_TOKEN` must have write access to this repository. The release
+  PR and the tag use it, because events from `GITHUB_TOKEN` do not start other
+  workflows. The workflows stop with an error if the token cannot push.
+- GitHub environments `pypi`, `npm` and `crates-io`: allow only
+  `v*` tags to deploy.
+- Trusted publishing, set by an owner of each package, for the repository
+  `swift-nav/libsbp`, the workflow `publish.yaml` and the environment:
+  - PyPI project `sbp`: environment `pypi`.
+  - npm package `sbp`: environment `npm`.
+  - crates.io crates `sbp` and `sbp2json`: environment `crates-io`.
+
 ### Using Docker
 
-It's highly recommended to use the docker container to run the release process,
-the docker container can be pulled from DockerHub and launched via this command:
+`scripts/release.py` regenerates the files in the `libsbp-build` container. To
+run `make` targets in the same container yourself:
 
 ```sh
 docker run -v $PWD:/mnt/workspace -i -t swiftnav/libsbp-build:2025-10-29
@@ -180,176 +248,9 @@ docker run -v $PWD:/mnt/workspace -i -t swiftnav/libsbp-build:2025-10-29 \
    /bin/bash -c "make python"
 ```
 
-Check this [link](https://hub.docker.com/r/swiftnav/libsbp-build/tags) for newer tags.
-
-### The Process
-
-Oh boy, so you've decided to release a new version of libsbp.  It's recommended
-this process is performed using the above docker container.  You'll likely want
-to run the git commands outside of the container and the `make ...` commands
-inside the container (so you don't have to setup git inside the docker container).
-
-This process describes running `make <language>` in multiple places. These targets will
-both regenerate the language bindings and then build and run any test suites.
-Skipping tests should not be done by default, but most languages have a "gen" target
-available - `make gen-<language>` - which will only regenerate the bindings without
-running tests. This can be used to split or speed up the process should any errors occur
-and something needs to be repeated.
-
-1. It's easiest to do this on the master branch. Start by tagging the release version:
-
-    ```sh
-    # Produces most recent tag (e.g., v2.7.5)
-    git describe --abbrev=0 --tags
-    # Increment that value, create a new one (e.g, v2.7.6)
-    git tag -a <INCREMENTED_TAG> -m "Version <INCREMENTED_TAG> of libsbp."
-    ```
-
-    For library versions (i.e. `<INCREMENTED_TAG>`) we try to follow
-    [SemVer](https://semver.org/).  For message versioning refer to this [document
-    on versioning](./VERSIONING.md).
-
-2. Make sure that the repo is reported as clean, e.g.
-
-    ```sh
-    git describe --tags --dirty --always
-    ```
-
-   This will ensure that version information for language libraries
-   will be generated cleanly.
-
-3. Run make targets for each language and re-tag.  For python:
-
-    ```sh
-    make python
-    git add python/sbp/RELEASE-VERSION
-    git commit -m 'Release <INCREMENTED_TAG>'
-    git tag -f -a INCREMENTED_TAG -m "Version <INCREMENTED_TAG> of libsbp."
-    ```
-
-   For Java, jsonschema, and Protobuf (these should not require bumping the git tag,
-   unless the generated files are out of date):
-
-    ```sh
-    make java jsonschema protobuf
-    ```
-
-   For C, Haskell and JavaScript (JavaScript, make needs to be run twice to update the package information):
-
-    ```sh
-    make c haskell rust
-    git add c/include/libsbp/version.h haskell/sbp.cabal rust/sbp/Cargo.toml
-    git commit --amend -a -m 'Release <INCREMENTED_TAG>'
-    git tag -f -a INCREMENTED_TAG -m "Version INCREMENTED_TAG of libsbp."
-    ```
-
-    For JavaScript, needs to be run twice to update the package information
-
-    ```sh
-    make javascript
-    make javascript
-    git add javascript/sbp/RELEASE-VERSION package.json package-lock.json
-    git commit --amend -a -m 'Release <INCREMENTED_TAG>'
-    git tag -f -a INCREMENTED_TAG -m "Version INCREMENTED_TAG of libsbp."
-    ```
-
-    For Kaitai
-
-    ```sh
-    make kaitai
-    git add kaitai/ksy/sbp.ksy
-    git commit --amend -a -m 'Release <INCREMENTED_TAG>'
-    git tag -f -a INCREMENTED_TAG -m "Version INCREMENTED_TAG of libsbp."
-    ```
-
-4. Build the docs:
-
-    ```sh
-    make docs
-    ```
-
-   Be sure to inspect the [docs](docs/sbp.pdf) manually, as LaTeX sometimes needs to be run multiple
-   times to compile properly. If something looks off with the docs, run `make docs` repeatedly until
-   the issue is fixed.
-
-   Then commit the docs and re-tag:
-
-    ```sh
-    git add docs/sbp.pdf
-    git commit --amend -a -m 'Release <INCREMENTED_TAG>'
-    git tag -f -a INCREMENTED_TAG -m "Version INCREMENTED_TAG of libsbp."
-    ```
-
-5. Update the CHANGELOG details with `make release`. Submit a pull request and
-   get it merged. This requires a GitHub token to be loaded into your environment
-   at `CHANGELOG_GITHUB_TOKEN`.  The Makefile will use docker to run the
-   tool that generates a `DRAFT_CHANGELOG.md`.
-
-   It's generally a good idea to scrub any internal ticket numbers from
-   `DRAFT_CHANGELOG.md` as they add unnecessary noise for customers.
-
-6. Verify that package dependencies, their version numbers, and the
-   libsbp version number in the C, Python, JavaScript, and LaTeX developer
-   documentation are consistent.
-
-7. Push the release to GitHub:
-
-    > (Optional) Before pushing, confirm everything builds, e.g.:
-    >
-    > ```sh
-    > bazel test //...
-    > ```
-
-    ```sh
-    git push origin master <INCREMENTED_TAG>
-    ```
-
-8. Create a release on
-   [GitHub](https://github.com/swift-nav/libsbp/releases) and add the
-   section for the new release from `DRAFT_CHANGELOG.md` to the release
-   notes.
-
-   It's also nice to add a link to the protocol docs for that release
-   below the "Full Changelog" link, for example:
-
-   ```markdown
-   [Protocol Documentation](https://github.com/swift-nav/libsbp/blob/v3.4.6/docs/sbp.pdf)
-   ```
-
-9. Prep for the next development cycle.  Create an empty commit so that version numbers
-   get regenerated with the `-alpha` tag of the next release, then rebuild all languages
-
-   Again, javascript needs to be built twice to get the correct package versions
-
-    ```sh
-    git commit --allow-empty -m "prep for next release #no_auto_pr"
-    make all
-    make javascript
-    git add python/sbp/RELEASE-VERSION c/include/libsbp/version.h haskell/sbp.cabal javascript/sbp/RELEASE-VERSION package.json package-lock.json rust/sbp/Cargo.toml docs/sbp.pdf kaitai/ksy/sbp.ksy
-    git commit --amend -a -m 'prep for next release #no_auto_pr'
-    git push origin master
-    ```
-
-10. Distribute release packages.  You can attempt to run all releases
-    with `make dist` -- this will likely not work through... it is
-    advisable to run each dist target separately.  In particular:
-
-    - `make dist-javascript`
-    - `make dist-haskell`
-    - `make dist-rust` (see section on Rust below)
-    - `make dist-python` (see section on Python below)
-    - `make dist-java` (see section on Java below)
-
-    You may need credentials on the appropriate package repositories. Ignore the
-    GPG error in `stack`, the package will get uploaded correctly anyway.  If
-    the release is a Python only change it may be appropriate to just publish to
-    PyPI with `make dist-python` (see section on Python below) -- we typically
-    update all other supported languages when we make an official firmware
-    release.
-
-11. Releases are not only never perfect, they never really end. Please
-   pay special attention to any downstream projects or users that may
-   have issues or regressions as a consequence of the release version.
+Check this [link](https://hub.docker.com/r/swiftnav/libsbp-build/tags) for newer
+tags. When you change the tag, change it in `.github/workflows/generator.yaml`
+and `scripts/release.py` too.
 
 ## Installing QuickType
 
@@ -362,44 +263,9 @@ In order to run the `make quicktype-*` target you need to install the
 quicktype tool first.  No particular version of this tool is required
 at the moment.
 
-## Distributing Rust
+## Python Troubleshooting
 
-To distribute Rust.  Use the `cargo-release` tool:
-
-```sh
-cargo install cargo-release
-```
-
-Once you have logged in to crates.io with `cargo`:
-
-```sh
-cargo release <INCREMENTED_TAG> --allow-branch HEAD --execute
-```
-
-Then rollback any commits that are created:
-
-```sh
-git reset --hard v<INCREMENTED_TAG>
-```
-
-## Distributing Python
-
-The build of the libsbp wheel can be done via the `libsbp-build` container
-described above.
-
-You must have the correct token set in your environment to publish to PyPI.
-
-### Troubleshooting
-
-#### Error: `!!! No Python wheel (.whl) file found...`
-
-This usually means the git checkout you're building from is not in a "clean" state.  The
-build scripts will use the git command `git describe --tag --always --dirty` to generate
-a version.  Either temporarily force update the tag with `git tag -f vM.N.X` (do not
-push this unintentionally) and/or make sure you're submodule are up-to-date with
-`git submodule update --init --checkout --recursive`.
-
-#### Tox error: `ERROR: FAIL could not package project`
+### Tox error: `ERROR: FAIL could not package project`
 
 Tox needs to be run with the Python it was installed with, otherwise you'll get
 an error similar to:
@@ -412,7 +278,7 @@ Tox also seems to have issues interacting with conda environments.  The easiest
 way to work around this is to remove conda from your path and make sure tox is
 installed with a supported (3.8+) Python interpreter.
 
-#### Tox error: `ERROR: cowardly refusing to delete envdir`
+### Tox error: `ERROR: cowardly refusing to delete envdir`
 
 Tox may fail with the following error:
 
@@ -427,86 +293,6 @@ release resolves it:
 ```sh
     pip install --upgrade tox
 ```
-
-## Distributing Java
-
-To distribute java, ensure you have the correct credentials and prerequisites
-
-- Gradle 7+
-- gradle.properties
-- Sonatype deployer account
-- Your own GPG key
-
-### Generating GPG key for Java
-
-SonaType open source repo requires a GPG key for signatures.  Generate GPG key via:
-
-```sh
-gpg --gen-key
-gpg --export-secret-keys >keys.gpg
-```
-
-Export your public key
-
-```sh
-gpg --export -a > pub.key
-```
-
-Go to [https://keyserver.ubuntu.com/#submitKey](https://keyserver.ubuntu.com/#submitKey) and upload your PUBLIC key
-
-To locate the value for `signing.keyId` (needed below) run:
-
-```sh
-❯ gpg --list-keys --keyid-format short                                                                                                                              (base)
-/home/ubuntu/.gnupg/pubring.kbx
--------------------------------
-pub   rsa3072/AB7D02BF 2022-05-03 [SC] [expires: 2024-05-02]
-      573C656383B86BBD618F4ABCFEB6DDB1AB7D02BF
-uid         [ultimate] Jason Anthony Mobarak <jason@swift-nav.com>
-sub   rsa3072/BB59B113 2022-05-03 [E] [expires: 2024-05-02]
-```
-
-The `signing.keyId` value to use from above is `BB59B113`. The `/keys` folder
-to should map to location where your gpg key will be stored. Then, create
-`gradle.properties` in the `java` directory as follows:
-
-```sh
-# last 8 digit of gpg key
-signing.keyId=xxx
-# password for gpg key
-signing.password=xxx
-# path to exported secret gpg keys
-signing.secretKeyRingFile=/keys/keys.gpg
-
-# sonatype logins
-ossrhUsername=xxx
-ossrhPassword=xxx
-```
-
-Modify `ossrhUsername` and `ossrhPassword` with the sonatype deployer account
-(or an individual one with deployer role).  See [SonaType getting started
-guide](https://central.sonatype.org/publish/publish-guide/) for more details.
-Internal Swift developers should have access to shared credentials via
-LastPass.
-
-For more info see: <https://docs.gradle.org/current/userguide/signing_plugin.html>
-
-Now, invoke docker like this in order to run the `dist-java` task:
-
-```sh
-docker run -v $HOME/Documents:/keys -v $PWD:/mnt/workspace -i -t swiftnav/libsbp-build:2025-02-10
-```
-
-To publish, you'll run `make dist-java` (which will run `gradle sign` and
-`gradle publish`). After publishing, go to [Nexus Repository
-Manager](https://s01.oss.sonatype.org/). Select the deployed version, close the
-staging repository and release to finish it off.
-
-Follow the instructions here for how to "close" and then "release" and staging
-repository on SonaType's repository manager:
-
-- [Documentation](https://central.sonatype.org/publish/release)
-- [Nexus Repository Manager](https://s01.oss.sonatype.org/#welcome)
 
 ## Contributions
 
