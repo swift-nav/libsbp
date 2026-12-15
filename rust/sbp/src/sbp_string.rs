@@ -92,7 +92,7 @@ impl SbpString<Vec<u8>, Multipart> {
     /// Returns an iterator over the parts of the string.
     pub fn parts(&self) -> Parts<'_> {
         let slice = self.data.as_slice();
-        slice[0..slice.len() - 1].split(|a| a == &0)
+        slice[..slice.len().saturating_sub(1)].split(|a| a == &0)
     }
 }
 
@@ -119,7 +119,7 @@ impl SbpString<Vec<u8>, DoubleNullTerminated> {
     /// Returns an iterator over the parts of the string.
     pub fn parts(&self) -> Parts<'_> {
         let slice = self.data.as_slice();
-        slice[0..slice.len() - 2].split(|a| a == &0)
+        slice[..slice.len().saturating_sub(2)].split(|a| a == &0)
     }
 }
 
@@ -537,5 +537,46 @@ mod tests {
             .map(|c| c.to_string())
             .collect::<Vec<String>>();
         assert_eq!(actual_parts, parts);
+    }
+
+    fn collect_parts(parts: Parts<'_>) -> Vec<&[u8]> {
+        parts.collect()
+    }
+
+    #[test]
+    fn test_multipart_parts_short_input() {
+        let empty: &[u8] = &[];
+
+        // Shorter than the terminator, built unchecked through `From<Vec<u8>>`.
+        let s: SbpString<Vec<u8>, Multipart> = Vec::new().into();
+        assert_eq!(collect_parts(s.parts()), vec![empty]);
+
+        let s: SbpString<Vec<u8>, Multipart> = vec![0].into();
+        assert_eq!(collect_parts(s.parts()), vec![empty]);
+
+        let s: SbpString<Vec<u8>, Multipart> = vec![b'a', 0].into();
+        assert_eq!(collect_parts(s.parts()), vec![&b"a"[..]]);
+    }
+
+    #[test]
+    fn test_double_null_terminated_parts_short_input() {
+        let empty: &[u8] = &[];
+
+        // Shorter than the terminator, built unchecked through `From<Vec<u8>>`.
+        let s: SbpString<Vec<u8>, DoubleNullTerminated> = Vec::new().into();
+        assert_eq!(collect_parts(s.parts()), vec![empty]);
+
+        let s: SbpString<Vec<u8>, DoubleNullTerminated> = vec![0].into();
+        assert_eq!(collect_parts(s.parts()), vec![empty]);
+
+        let s: SbpString<Vec<u8>, DoubleNullTerminated> = vec![b'a'].into();
+        assert_eq!(collect_parts(s.parts()), vec![empty]);
+
+        // The valid empty value yields one empty part as well.
+        let s: SbpString<Vec<u8>, DoubleNullTerminated> = vec![0, 0].into();
+        assert_eq!(collect_parts(s.parts()), vec![empty]);
+
+        let s: SbpString<Vec<u8>, DoubleNullTerminated> = vec![b'a', 0, 0].into();
+        assert_eq!(collect_parts(s.parts()), vec![&b"a"[..]]);
     }
 }
