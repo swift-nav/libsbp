@@ -174,6 +174,17 @@ jobs:
     name: Publish rust release to package-registry
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        id: write-token
+        with:
+          client-id: ${{ vars.SWIFTNAV_CI_WRITE_APP_ID }}
+          private-key: ${{ secrets.SWIFTNAV_CI_WRITE_APP_PRIVATE_KEY }}
+          owner: swift-nav
+          repositories: package-registry
+          permission-contents: write
+          permission-pull-requests: write
+          permission-members: read
+
       - name: Store tags
         shell: bash
         run: echo "VERSION=${GITHUB_REF##refs/tags/}" >> $GITHUB_ENV
@@ -187,6 +198,6 @@ jobs:
           DL_WIN: "sbp_tools-${{ env.VERSION }}-x86_64-pc-windows-msvc.zip"
           TOOLS: "sbp2json,json2sbp,json2json"
         with:
-          token: ${{ secrets.GH_TOKEN }}
-          gh-name: ${{ secrets.GH_NAME }}
-          gh-email: ${{ secrets.GH_EMAIL }}
+          token: ${{ steps.write-token.outputs.token }}
+          gh-name: swiftnav-ci-write[bot]
+          gh-email: 369326547+swiftnav-ci-write[bot]@users.noreply.github.com
