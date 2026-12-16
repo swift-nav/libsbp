@@ -25,34 +25,30 @@ jobs:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     steps:
-      - name: Check that GH_TOKEN can push
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
-        run: |
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .permissions.push)" != "true" ]; then
-            echo "::error::secrets.GH_TOKEN cannot push to $GITHUB_REPOSITORY. Give its account write access, or use a GitHub App token."
-            exit 1
-          fi
+      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        id: app-token
+        with:
+          client-id: ${{ vars.SWIFTNAV_CI_WRITE_APP_ID }}
+          private-key: ${{ secrets.SWIFTNAV_CI_WRITE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
 
-      # The push and the PR use GH_TOKEN: PR CI does not run for GITHUB_TOKEN events.
+      # The push and the PR use the app token: PR CI does not run for GITHUB_TOKEN events.
       # The job pushes with these credentials and uploads no artifacts.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           submodules: recursive
-          token: ${{ secrets.GH_TOKEN }} # zizmor: ignore[artipacked]
+          token: ${{ steps.app-token.outputs.token }} # zizmor: ignore[artipacked]
 
       - name: Set the commit author
-        env:
-          GH_NAME: ${{ secrets.GH_NAME }}
-          GH_EMAIL: ${{ secrets.GH_EMAIL }}
         run: |
-          git config user.name "$GH_NAME"
-          git config user.email "$GH_EMAIL"
+          git config user.name "swiftnav-ci-write[bot]"
+          git config user.email "369326547+swiftnav-ci-write[bot]@users.noreply.github.com"
 
       - name: Open the release PR
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           VERSION_INPUT: ${{ inputs.version }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |

@@ -221,9 +221,11 @@ done, so you can re-run them.
 
 ### One-time setup
 
-- `secrets.GH_TOKEN` must have write access to this repository. The release
-  PR and the tag use it, because events from `GITHUB_TOKEN` do not start other
-  workflows. The workflows stop with an error if the token cannot push.
+- The `swiftnav-ci-write` GitHub App must be installed on this repository,
+  with Contents and Pull requests write, and the organization variable
+  `SWIFTNAV_CI_WRITE_APP_ID` and secret `SWIFTNAV_CI_WRITE_APP_PRIVATE_KEY`
+  must be available to it. The release PR and the tag use the app's token,
+  because events from `GITHUB_TOKEN` do not start other workflows.
 - GitHub environments `pypi`, `npm` and `crates-io`: allow only
   `v*` tags to deploy.
 - Trusted publishing, set by an owner of each package, for the repository

@@ -50,14 +50,14 @@ jobs:
     env:
       VERSION: ${{ needs.detect.outputs.version }}
       TAG: v${{ needs.detect.outputs.version }}
-      GH_TOKEN: ${{ secrets.GH_TOKEN }}
     steps:
-      - name: Check that GH_TOKEN can push
-        run: |
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .permissions.push)" != "true" ]; then
-            echo "::error::secrets.GH_TOKEN cannot push to $GITHUB_REPOSITORY. Give its account write access, or use a GitHub App token."
-            exit 1
-          fi
+      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        id: app-token
+        with:
+          client-id: ${{ vars.SWIFTNAV_CI_WRITE_APP_ID }}
+          private-key: ${{ secrets.SWIFTNAV_CI_WRITE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
 
       # A tag pushed with GITHUB_TOKEN would not start the tag workflows.
       # The job pushes with these credentials and uploads no artifacts.
@@ -65,15 +65,12 @@ jobs:
         with:
           fetch-depth: 0
           submodules: recursive
-          token: ${{ secrets.GH_TOKEN }} # zizmor: ignore[artipacked]
+          token: ${{ steps.app-token.outputs.token }} # zizmor: ignore[artipacked]
 
       - name: Set the commit author
-        env:
-          GH_NAME: ${{ secrets.GH_NAME }}
-          GH_EMAIL: ${{ secrets.GH_EMAIL }}
         run: |
-          git config user.name "$GH_NAME"
-          git config user.email "$GH_EMAIL"
+          git config user.name "swiftnav-ci-write[bot]"
+          git config user.email "369326547+swiftnav-ci-write[bot]@users.noreply.github.com"
 
       # Before the tag: the tag push starts publish.yaml, which cannot be undone.
       - name: Read the release notes
@@ -96,6 +93,8 @@ jobs:
           fi
 
       - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           notes="$RUNNER_TEMP/notes.md"
           # The tag jobs of rust.yaml may have created it already.
@@ -108,4 +107,6 @@ jobs:
           gh release upload "$TAG" "$RUNNER_TEMP/sbp-$TAG.pdf" --clobber
 
       - name: Open the next -dev PR
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: python3 scripts/release.py next-dev
