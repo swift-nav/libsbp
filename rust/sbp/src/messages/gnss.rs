@@ -277,6 +277,21 @@ pub mod gnss_signal {
         /// GPS L2P
         GpsL2P = 6,
 
+        /// GPS L2CL
+        GpsL2Cl = 7,
+
+        /// GPS L2CX
+        GpsL2Cx = 8,
+
+        /// GPS L5I
+        GpsL5I = 9,
+
+        /// GPS L5Q
+        GpsL5Q = 10,
+
+        /// GPS L5X
+        GpsL5X = 11,
+
         /// BDS2 B1
         Bds2B1 = 12,
 
@@ -286,20 +301,137 @@ pub mod gnss_signal {
         /// GAL E1B
         GalE1B = 14,
 
+        /// GAL E1C
+        GalE1C = 15,
+
+        /// GAL E1X
+        GalE1X = 16,
+
+        /// GAL E6B
+        GalE6B = 17,
+
+        /// GAL E6C
+        GalE6C = 18,
+
+        /// GAL E6X
+        GalE6X = 19,
+
         /// GAL E7I
         GalE7I = 20,
+
+        /// GAL E7Q
+        GalE7Q = 21,
+
+        /// GAL E7X
+        GalE7X = 22,
+
+        /// GAL E8I
+        GalE8I = 23,
+
+        /// GAL E8Q
+        GalE8Q = 24,
+
+        /// GAL E8X
+        GalE8X = 25,
+
+        /// GAL E5I
+        GalE5I = 26,
+
+        /// GAL E5Q
+        GalE5Q = 27,
+
+        /// GAL E5X
+        GalE5X = 28,
+
+        /// GLO L1P
+        GloL1P = 29,
+
+        /// GLO L2P
+        GloL2P = 30,
 
         /// QZS L1CA
         QzsL1Ca = 31,
 
+        /// QZS L1CI
+        QzsL1Ci = 32,
+
+        /// QZS L1CQ
+        QzsL1Cq = 33,
+
+        /// QZS L1CX
+        QzsL1Cx = 34,
+
+        /// QZS L2CM
+        QzsL2Cm = 35,
+
         /// QZS L2CL
         QzsL2Cl = 36,
+
+        /// QZS L2CX
+        QzsL2Cx = 37,
+
+        /// QZS L5I
+        QzsL5I = 38,
 
         /// QZS L5Q
         QzsL5Q = 39,
 
+        /// QZS L5X
+        QzsL5X = 40,
+
+        /// SBAS L5I
+        SbasL5I = 41,
+
+        /// SBAS L5Q
+        SbasL5Q = 42,
+
+        /// SBAS L5X
+        SbasL5X = 43,
+
+        /// BDS3 B1CI
+        Bds3B1Ci = 44,
+
+        /// BDS3 B1CQ
+        Bds3B1Cq = 45,
+
+        /// BDS3 B1CX
+        Bds3B1Cx = 46,
+
         /// BDS3 B2a
         Bds3B2A = 47,
+
+        /// BDS3 B5Q
+        Bds3B5Q = 48,
+
+        /// BDS3 B5X
+        Bds3B5X = 49,
+
+        /// BDS3 B7I
+        Bds3B7I = 50,
+
+        /// BDS3 B7Q
+        Bds3B7Q = 51,
+
+        /// BDS3 B7X
+        Bds3B7X = 52,
+
+        /// BDS3 B3I
+        Bds3B3I = 53,
+
+        /// BDS3 B3Q
+        Bds3B3Q = 54,
+
+        /// BDS3 B3X
+        Bds3B3X = 55,
+
+        /// GPS L1CI
+        GpsL1Ci = 56,
+
+        /// GPS L1CQ
+        GpsL1Cq = 57,
+
+        /// GPS L1CX
+        GpsL1Cx = 58,
     }
 
     impl std::fmt::Display for Code {
@@ -312,14 +444,58 @@ pub mod gnss_signal {
                 Code::GloL2Ca => f.write_str("GLO L2CA"),
                 Code::GpsL1P => f.write_str("GPS L1P"),
                 Code::GpsL2P => f.write_str("GPS L2P"),
+                Code::GpsL2Cl => f.write_str("GPS L2CL"),
+                Code::GpsL2Cx => f.write_str("GPS L2CX"),
+                Code::GpsL5I => f.write_str("GPS L5I"),
+                Code::GpsL5Q => f.write_str("GPS L5Q"),
+                Code::GpsL5X => f.write_str("GPS L5X"),
                 Code::Bds2B1 => f.write_str("BDS2 B1"),
                 Code::Bds2B2 => f.write_str("BDS2 B2"),
                 Code::GalE1B => f.write_str("GAL E1B"),
+                Code::GalE1C => f.write_str("GAL E1C"),
+                Code::GalE1X => f.write_str("GAL E1X"),
+                Code::GalE6B => f.write_str("GAL E6B"),
+                Code::GalE6C => f.write_str("GAL E6C"),
+                Code::GalE6X => f.write_str("GAL E6X"),
                 Code::GalE7I => f.write_str("GAL E7I"),
+                Code::GalE7Q => f.write_str("GAL E7Q"),
+                Code::GalE7X => f.write_str("GAL E7X"),
+                Code::GalE8I => f.write_str("GAL E8I"),
+                Code::GalE8Q => f.write_str("GAL E8Q"),
+                Code::GalE8X => f.write_str("GAL E8X"),
+                Code::GalE5I => f.write_str("GAL E5I"),
+                Code::GalE5Q => f.write_str("GAL E5Q"),
+                Code::GalE5X => f.write_str("GAL E5X"),
+                Code::GloL1P => f.write_str("GLO L1P"),
+                Code::GloL2P => f.write_str("GLO L2P"),
                 Code::QzsL1Ca => f.write_str("QZS L1CA"),
+                Code::QzsL1Ci => f.write_str("QZS L1CI"),
+                Code::QzsL1Cq => f.write_str("QZS L1CQ"),
+                Code::QzsL1Cx => f.write_str("QZS L1CX"),
+                Code::QzsL2Cm => f.write_str("QZS L2CM"),
                 Code::QzsL2Cl => f.write_str("QZS L2CL"),
+                Code::QzsL2Cx => f.write_str("QZS L2CX"),
+                Code::QzsL5I => f.write_str("QZS L5I"),
                 Code::QzsL5Q => f.write_str("QZS L5Q"),
+                Code::QzsL5X => f.write_str("QZS L5X"),
+                Code::SbasL5I => f.write_str("SBAS L5I"),
+                Code::SbasL5Q => f.write_str("SBAS L5Q"),
+                Code::SbasL5X => f.write_str("SBAS L5X"),
+                Code::Bds3B1Ci => f.write_str("BDS3 B1CI"),
+                Code::Bds3B1Cq => f.write_str("BDS3 B1CQ"),
+                Code::Bds3B1Cx => f.write_str("BDS3 B1CX"),
                 Code::Bds3B2A => f.write_str("BDS3 B2a"),
+                Code::Bds3B5Q => f.write_str("BDS3 B5Q"),
+                Code::Bds3B5X => f.write_str("BDS3 B5X"),
+                Code::Bds3B7I => f.write_str("BDS3 B7I"),
+                Code::Bds3B7Q => f.write_str("BDS3 B7Q"),
+                Code::Bds3B7X => f.write_str("BDS3 B7X"),
+                Code::Bds3B3I => f.write_str("BDS3 B3I"),
+                Code::Bds3B3Q => f.write_str("BDS3 B3Q"),
+                Code::Bds3B3X => f.write_str("BDS3 B3X"),
+                Code::GpsL1Ci => f.write_str("GPS L1CI"),
+                Code::GpsL1Cq => f.write_str("GPS L1CQ"),
+                Code::GpsL1Cx => f.write_str("GPS L1CX"),
             }
         }
     }
@@ -335,14 +511,58 @@ pub mod gnss_signal {
                 4 => Ok(Code::GloL2Ca),
                 5 => Ok(Code::GpsL1P),
                 6 => Ok(Code::GpsL2P),
+                7 => Ok(Code::GpsL2Cl),
+                8 => Ok(Code::GpsL2Cx),
+                9 => Ok(Code::GpsL5I),
+                10 => Ok(Code::GpsL5Q),
+                11 => Ok(Code::GpsL5X),
                 12 => Ok(Code::Bds2B1),
                 13 => Ok(Code::Bds2B2),
                 14 => Ok(Code::GalE1B),
+                15 => Ok(Code::GalE1C),
+                16 => Ok(Code::GalE1X),
+                17 => Ok(Code::GalE6B),
+                18 => Ok(Code::GalE6C),
+                19 => Ok(Code::GalE6X),
                 20 => Ok(Code::GalE7I),
+                21 => Ok(Code::GalE7Q),
+                22 => Ok(Code::GalE7X),
+                23 => Ok(Code::GalE8I),
+                24 => Ok(Code::GalE8Q),
+                25 => Ok(Code::GalE8X),
+                26 => Ok(Code::GalE5I),
+                27 => Ok(Code::GalE5Q),
+                28 => Ok(Code::GalE5X),
+                29 => Ok(Code::GloL1P),
+                30 => Ok(Code::GloL2P),
                 31 => Ok(Code::QzsL1Ca),
+                32 => Ok(Code::QzsL1Ci),
+                33 => Ok(Code::QzsL1Cq),
+                34 => Ok(Code::QzsL1Cx),
+                35 => Ok(Code::QzsL2Cm),
                 36 => Ok(Code::QzsL2Cl),
+                37 => Ok(Code::QzsL2Cx),
+                38 => Ok(Code::QzsL5I),
                 39 => Ok(Code::QzsL5Q),
+                40 => Ok(Code::QzsL5X),
+                41 => Ok(Code::SbasL5I),
+                42 => Ok(Code::SbasL5Q),
+                43 => Ok(Code::SbasL5X),
+                44 => Ok(Code::Bds3B1Ci),
+                45 => Ok(Code::Bds3B1Cq),
+                46 => Ok(Code::Bds3B1Cx),
                 47 => Ok(Code::Bds3B2A),
+                48 => Ok(Code::Bds3B5Q),
+                49 => Ok(Code::Bds3B5X),
+                50 => Ok(Code::Bds3B7I),
+                51 => Ok(Code::Bds3B7Q),
+                52 => Ok(Code::Bds3B7X),
+                53 => Ok(Code::Bds3B3I),
+                54 => Ok(Code::Bds3B3Q),
+                55 => Ok(Code::Bds3B3X),
+                56 => Ok(Code::GpsL1Ci),
+                57 => Ok(Code::GpsL1Cq),
+                58 => Ok(Code::GpsL1Cx),
                 i => Err(i),
             }
         }
