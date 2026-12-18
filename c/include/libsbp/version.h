@@ -28,7 +28,7 @@
 #define SBP_PATCH_VERSION 0
 
 /** Full SBP version string. */
-#define SBP_VERSION "7.0.0-dev"
+#define SBP_VERSION "7.0.0"
 
 /** Is this a staging branch? */
 #define SBP_STAGING 0

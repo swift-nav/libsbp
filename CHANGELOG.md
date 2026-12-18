@@ -1,5 +1,59 @@
 # Changelog
 
+## [v7.0.0](https://github.com/swift-nav/libsbp/tree/v7.0.0)
+
+[Full Changelog](https://github.com/swift-nav/libsbp/compare/v6.5.2...v7.0.0)
+
+<!-- BEGIN GENERATED NOTES -->
+**Breaking changes:**
+
+- Bump swiftnav to 0.13 and drop the C build by @reimerix in https://github.com/swift-nav/libsbp/pull/1637
+- Resync every SBP stream reader inside bad and cut-off frames by @reimerix in https://github.com/swift-nav/libsbp/pull/1645
+- Release from a VERSION file and remove the Haskell bindings by @reimerix in https://github.com/swift-nav/libsbp/pull/1648
+
+**Dependencies:**
+
+- Bump serialize-javascript from 7.1.1 to 7.1.2 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1618
+- Bump gradle/actions/setup-gradle from 3.5.0 to 6.4.0 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1621
+- Bump brace-expansion from 5.0.9 to 5.0.12 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1619
+- Bump actions/download-artifact from 8.0.1 to 8.0.2 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1623
+- Bump actions/upload-artifact from 7.0.1 to 7.0.2 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1624
+- Bump actions/setup-java from 6.0.1 to 6.1.0 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1625
+- Bump bazel-contrib/setup-bazel from 0.19.0 to 0.19.1 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1626
+- Bump actions/setup-python from 7.0.0 to 7.1.0 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1628
+- Bump fast-uri from 3.1.7 to 3.1.9 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1629
+- Bump serialize-javascript from 7.1.2 to 7.1.4 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1630
+- Bump gradle/actions/setup-gradle from 6.4.0 to 6.4.1 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1631
+- Bump bazel-contrib/setup-bazel from 0.19.1 to 0.19.2 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1636
+- Bump actions/setup-java from 6.1.0 to 6.3.0 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1639
+- Bump terser from 5.46.0 to 5.51.4 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1650
+- Bump cross-spawn from 7.0.6 to 7.1.2 by @dependabot[bot] in https://github.com/swift-nav/libsbp/pull/1642
+
+**Other changes:**
+
+- Bump rules_rs to 0.0.111 and drop stale use_hub comment by @pcrumley in https://github.com/swift-nav/libsbp/pull/1616
+- Drop the conda requirement from the Python deploy script by @sokhealy in https://github.com/swift-nav/libsbp/pull/1615
+- Fix Haskell release asset upload on tags by @sokhealy in https://github.com/swift-nav/libsbp/pull/1614
+- Update Dockerfile by @sokhealy in https://github.com/swift-nav/libsbp/pull/1617
+- Pin actions to sha and harden workflows by @martin4861 in https://github.com/swift-nav/libsbp/pull/1620
+- Use hermetic-llvm (clang 22) by @martin4861 in https://github.com/swift-nav/libsbp/pull/1622
+- Bump rules_swiftnav to 0.32.0 by @martin4861 in https://github.com/swift-nav/libsbp/pull/1627
+- Add pseudorange, carrier phase and Doppler sensor aid types by @marcoamm in https://github.com/swift-nav/libsbp/pull/1634
+- Build Linux sbp_tools releases with Bazel, add aarch64 musl by @reimerix in https://github.com/swift-nav/libsbp/pull/1641
+- Add GPS CNAV and BeiDou B-CNAV2 message type 30 messages by @reimerix in https://github.com/swift-nav/libsbp/pull/1640
+- Keep the week of t_msg for top in MSG_GPS_CNAV_MT30 by @reimerix in https://github.com/swift-nav/libsbp/pull/1643
+- Fix sbp2json --unbuffered dropping the next message after a resync by @jayden1711 in https://github.com/swift-nav/libsbp/pull/1638
+- Time the benchmark tools inside their containers by @reimerix in https://github.com/swift-nav/libsbp/pull/1646
+- Make libsbp-maintainer the code owner of libsbp by @reimerix in https://github.com/swift-nav/libsbp/pull/1647
+- Replace GH_TOKEN with GITHUB_TOKEN and a write app token by @martin4861 in https://github.com/swift-nav/libsbp/pull/1651
+- List every signal code in GnssSignal by @reimerix in https://github.com/swift-nav/libsbp/pull/1653
+
+**New Contributors:**
+
+- @marcoamm made their first contribution in https://github.com/swift-nav/libsbp/pull/1634
+- @jayden1711 made their first contribution in https://github.com/swift-nav/libsbp/pull/1638
+<!-- END GENERATED NOTES -->
+
 ## [v6.5.2](https://github.com/swift-nav/libsbp/tree/v6.5.2)
 
 [Full Changelog](https://github.com/swift-nav/libsbp/compare/v6.5.1...v6.5.2)
