@@ -4,6 +4,12 @@
 
 [Full Changelog](https://github.com/swift-nav/libsbp/compare/v6.5.2...v7.0.0)
 
+**Upgrading from v6:**
+
+- Rust with the `swiftnav` feature: the feature now uses `swiftnav` 0.13, which is pure Rust and needs no CMake or C compiler. The ephemeris and navigation-measurement conversions are removed, and `sbp::time::GpsTime` no longer has `to_glo`, `to_glo_hardcoded`, `utc_offset` and `utc_offset_hardcoded` ([#1637](https://github.com/swift-nav/libsbp/pull/1637)). libsbp's C library does not change.
+- Every stream reader resyncs inside bad and cut-off frames ([#1645](https://github.com/swift-nav/libsbp/pull/1645)). Rust: `Framer`, `iter_frames` and `stream_frames*` return a bad-CRC frame as `Err(CrcError)` instead of `Ok(frame)`. C: `struct sbp_state` has a new field; after `SBP_CRC_ERROR`, keep calling `sbp_process` until `read` returns 0. JavaScript: `dispatch` calls back synchronously for every frame of a chunk.
+- The Haskell bindings and tools are no longer released; the last ones are Hackage `sbp-6.5.2` and the v6.5.2 release archive. Use the Rust `sbp2json`, `json2sbp` and `json2json`, and for `sbp2prettyjson` or `sbp2yaml` pipe `sbp2json` into `jq` or `yq` ([#1648](https://github.com/swift-nav/libsbp/pull/1648)).
+
 <!-- BEGIN GENERATED NOTES -->
 **Breaking changes:**
 
