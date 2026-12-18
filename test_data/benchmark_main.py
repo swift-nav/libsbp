@@ -21,14 +21,14 @@ import sys
 # Platinum 8370C) the ratios are up to 24 % off the expected ratios below.
 SLUSH_PERCENTAGE = 0.40
 
-# Per tool: the image it runs in with VIA_DOCKER, and its command.
+# Per tool: the image it runs in with VIA_DOCKER, and its command. The Rust
+# tools are static musl binaries, so they run in the Python image too.
 SBP2JSON = {
-    "rust": ("haskell-sbp2json", "./rust/bin/sbp2json"),
+    "rust": ("python-sbp2json", "./rust/bin/sbp2json"),
     "python": (
         "python-sbp2json",
         "PYTHONPATH=python python3 -m sbp2json --mode rapidjson",
     ),
-    "haskell": ("haskell-sbp2json", "./haskell/sbp2json"),
     "kaitai_python": (
         "python-sbp2json",
         "PYTHONPATH=kaitai/python python3 kaitai/python/bin/sbp2json.py",
@@ -36,32 +36,27 @@ SBP2JSON = {
     "kaitai_perl": ("python-sbp2json", "perl kaitai/perl/bin/sbp2json.pl"),
 }
 
+# Only Rust has json2sbp and json2json: these runs time them and check that
+# they read the whole input.
 JSON2SBP = {
-    "rust": ("haskell-sbp2json", "./rust/bin/json2sbp"),
-    "haskell": ("haskell-sbp2json", "./haskell/json2sbp"),
+    "rust": ("python-sbp2json", "./rust/bin/json2sbp"),
 }
 
 JSON2JSON = {
-    "rust": ("haskell-sbp2json", "./rust/bin/json2json"),
-    "haskell": ("haskell-sbp2json", "./haskell/json2json"),
+    "rust": ("python-sbp2json", "./rust/bin/json2json"),
 }
 
 # How much faster Rust should be than other implementations: the middle of the
 # ratios measured on those CPU models.
 RATIOS_SBP2JSON = {
-    "haskell": 4.35,
     "python": 43.7,
     "kaitai_python": 10.2,
     "kaitai_perl": 63.7,
 }
 
-RATIOS_JSON2SBP = {
-    "haskell": 4.52,
-}
+RATIOS_JSON2SBP = {}
 
-RATIOS_JSON2JSON = {
-    "haskell": 5.66,
-}
+RATIOS_JSON2JSON = {}
 
 FAILED = [False]
 

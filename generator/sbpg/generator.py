@@ -17,6 +17,7 @@ Main executable.
 import argparse
 import os
 import pprint
+import re
 import sbpg.specs.yaml2 as yaml
 
 from sbpg import ReleaseVersion
@@ -48,9 +49,6 @@ def get_args():
   parser.add_argument('--c-sources',
                       action="store_true",
                       help='Target language: C sources.')
-  parser.add_argument('--haskell',
-                      action="store_true",
-                      help='Target language: Haskell.')
   parser.add_argument('--java',
                       action="store_true",
                       help='Target language: Java.')
@@ -97,22 +95,25 @@ def get_args():
   return parser
 
 
+# The library version from the VERSION file: X.Y.Z at a release, or
+# X.Y.Z-<pre-release> between releases (for example 7.0.1-dev).
+_RELEASE_RE = re.compile(r'^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$')
+
+
 def parse_release_version(release: str, staging: bool) -> ReleaseVersion:
-  major, minor, patch = release.split('.')[:3]
-  major = major.lstrip('v')
-  if '-' in patch:
-    patch = patch.split('-')[0]
-    patch_pre = '{}-alpha'.format(int(patch.split('-')[0]) + 1)
-    full_version = "{}.{}.{}".format(major, minor, patch_pre)
-  else:
-    patch_pre = patch
-    full_version = "{}.{}.{}".format(major, minor, patch)
+  match = _RELEASE_RE.match(release)
+  if match is None:
+    raise ValueError(
+        "Release version must be X.Y.Z or X.Y.Z-<pre-release>, not {!r}".format(release))
+  major, minor, patch, pre_release = match.groups()
+  full_version = "{}.{}.{}".format(major, minor, patch)
+  if pre_release:
+    full_version += "-" + pre_release
   if staging:
     full_version += '-staging'
   return ReleaseVersion(major=major,
                         minor=minor,
                         patch=patch,
-                        patch_pre=patch_pre,
                         full_version=full_version,
                         is_staging=int(staging),)
 
@@ -121,7 +122,7 @@ def main():
     # Parse and validate arguments.
     args = get_args().parse_args()
     verbose = args.verbose
-    assert args.jsonschema or args.python or args.javascript or args.c or args.test_c or args.c_sources or args.haskell or args.latex or args.protobuf or args.kaitai or args.test_kaitai_python or args.test_kaitai_perl or args.java or args.test_java or args.rust or args.test_rust, \
+    assert args.jsonschema or args.python or args.javascript or args.c or args.test_c or args.c_sources or args.latex or args.protobuf or args.kaitai or args.test_kaitai_python or args.test_kaitai_perl or args.java or args.test_java or args.rust or args.test_rust, \
         "Please specify a target language."
     input_file = os.path.abspath(args.input_file[0])
     assert len(args.input_file) == 1
@@ -173,9 +174,6 @@ def main():
         elif args.test_c:
           import sbpg.targets.test_c as test_c
           test_c.render_source(output_dir, parsed)
-        elif args.haskell:
-          import sbpg.targets.haskell as hs
-          hs.render_source(output_dir, parsed)
         elif args.java:
           import sbpg.targets.java as java
           java.render_source(output_dir, parsed)
@@ -208,10 +206,6 @@ def main():
         c.render_all(output_dir, parsed)
       elif args.python:
         py.render_version(output_dir, release)
-      elif args.haskell:
-        parsed = [yaml.parse_spec(spec) for spec in file_index.values()]
-        hs.render_cabal(output_dir, parsed, release)
-        hs.render_sbp(output_dir, parsed)
       elif args.java:
         parsed = [yaml.parse_spec(spec) for _, spec in file_index_items]
         java.render_table(output_dir, parsed)

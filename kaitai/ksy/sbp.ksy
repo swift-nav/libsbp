@@ -8,7 +8,7 @@
 # EITHER EXPRESSED OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE IMPLIED
 # WARRANTIES OF MERCHANTABILITY AND/OR FITNESS FOR A PARTICULAR PURPOSE.
 #
-# Kaitai Struct definition file for Swift Binary Protocol 6.5.3-alpha
+# Kaitai Struct definition file for Swift Binary Protocol 7.0.0-dev
 #
 # Automatically generated with generate.py.  Do not hand edit!
 

@@ -2,8 +2,6 @@ plugins {
   id 'jacoco'
   // spotless pre v5 used to allow gradle 4 on ubuntu-latest
   id "com.diffplug.gradle.spotless" version "4.5.1"
-  id 'maven-publish'
-  id 'signing'
   id 'java'
 }
 
@@ -83,60 +81,6 @@ spotless {
 java {
     withJavadocJar()
     withSourcesJar()
-}
-
-publishing {
-    publications {
-
-        mavenJava(MavenPublication) {
-
-            groupId = 'com.swiftnav'
-            artifactId = 'sbp'
-            version = System.getenv("VERSION") ?: "unset-version-build" // should instead fail if version not provided?
-            from components.java
-
-            pom {
-                name = 'libsbp'
-                description = 'Swift binary protocol client libraries'
-                url = 'https://github.com/swift-nav/libsbp'
-                inceptionYear = '2021'
-
-                licenses {
-                    license {
-                        name = 'MIT License'
-                        url = 'http://www.opensource.org/licenses/mit-license.php'
-                    }
-                }
-                developers {
-                    developer {
-                        id = 'swift-nav'
-                        name = 'Swift Navigation'
-                        email = 'dev@swiftnav.com'
-                    }
-                }
-                scm {
-                    connection = 'scm:git:git:github.com/swift-nav/libsbp.git'
-                    developerConnection = 'scm:git:ssh://github.com/swift-nav/libsbp.git'
-                    url = 'https://github.com/swift-nav/libsbp'
-                }
-            }
-        }
-    }
-
-    repositories {
-        maven {
-            name = "OSSRH"
-            url = "https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/"
-            credentials {
-                username = project.properties["ossrhUsername"]
-                password = project.properties["ossrhPassword"]
-            }
-        }
-    }
-}
-
-signing {
-    sign publishing.publications.mavenJava
 }
 
 javadoc {

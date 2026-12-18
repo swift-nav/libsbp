@@ -88,7 +88,6 @@ RUN \
       cmake-data=3.22.1-1ubuntu1 \
       libjson-perl \
       libdigest-crc-perl \
-  && curl -sSL https://get.haskellstack.org/ | sh \
   && rm -rf /var/lib/apt/lists/* /tmp/* \
   && curl -s "https://get.sdkman.io" | bash \
   && bash -c "source $SDKMAN_DIR/bin/sdkman-init.sh; \
@@ -98,10 +97,11 @@ RUN \
 ENV PATH=${SDKMAN_DIR}/candidates/java/current/bin:${PATH}
 ENV PATH=${SDKMAN_DIR}/candidates/gradle/current/bin:${PATH}
 
+# virtualenv 21.16 and later cannot create the py39 environments of python/tox.ini.
 RUN \
      java --version \
   && gradle --version \
-  && pip3 install tox==3.25.0 sphinx==5.0.1 tox-run-command==0.4 \
+  && pip3 install tox==3.25.0 'virtualenv<21.16' sphinx==5.0.1 tox-run-command==0.4 \
   && curl https://sh.rustup.rs -sSf | sh -s -- -y --default-toolchain stable --profile minimal --no-modify-path \
   && rustup component add rustfmt
 
@@ -152,11 +152,6 @@ RUN \
 
 WORKDIR /mnt/workspace
 USER dockerdev
-
-RUN \
-  if [ "$(ls /tmp)" ]; then ls /tmp; false; fi \
-  && stack install --resolver lts-14.9 sbp \
-  && rm -rf /tmp/*
 
 CMD ["make", "all"]
 

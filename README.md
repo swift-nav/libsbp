@@ -41,7 +41,6 @@ following directory structure:
   different languages.
 - [`python`](./python): Python client and examples.
 - [`c`](./c): C client library and examples.
-- [`haskell`](./haskell): Haskell client and examples.
 - [`java`](./java): Java client library and examples.
 - [`javascript`](./javascript): JavaScript client library and examples.
 - [`rust`](./rust): Rust client library and examples.
@@ -78,15 +77,7 @@ Rust](https://www.rust-lang.org/tools/install)), then run:
 cargo install --git https://github.com/swift-nav/libsbp.git --bins
 ```
 
-There's also a [Haskell version](./haskell) available which can be installed by
-running `stack install` in the [./haskell](./haskell) directory of a checkout
-of this repo (after [installing
-stack](https://docs.haskellstack.org/en/stable/README/)) or by visiting the
-releases by and downloading an `sbp_tools_haskell` archive.  This variant of
-the tools predate the Rust and Python versions, and also includes an `sbp2yaml`
-tool as well as a `sbp2prettyjson` tool.
-
-Finally, a Python version of the `sbp2json` tool exists, which is installable
+A Python version of the `sbp2json` tool exists, which is installable
 on any platform that supports Python via pip, e.g.:
 
 ```sh
@@ -99,7 +90,7 @@ The tool can then be invoked as follows:
 python3 -m sbp2json <sbp.bin
 ```
 
-The performance of the Python version is significantly slower than Rust and Haskell,
+The performance of the Python version is significantly slower than Rust,
 but works on all platforms that Python itself supports.
 
 ## Building / installing
@@ -196,7 +187,6 @@ issues from an old build.
 Some bindings are available on package managers:
 
 - [`python`](https://github.com/swift-nav/libsbp/tree/HEAD/python): available on pip
-- [`haskell`](https://github.com/swift-nav/libsbp/tree/HEAD/haskell): available on Hackage
 - [`javascript`](https://github.com/swift-nav/libsbp/tree/HEAD/javascript): available on NPM
 
 ### Installing development Python versions

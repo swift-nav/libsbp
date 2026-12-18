@@ -1,12 +1,16 @@
 {
   "name": "sbp",
-  "version": "6.5.3-alpha",
+  "version": "7.0.0-dev",
   "description": "libsbp bindings for JavaScript. More information here: http://swift-nav.github.io/libsbp/",
   "files": [
     "javascript/*",
     "spec/*"
   ],
   "main": "javascript/sbp/index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/swift-nav/libsbp.git"
+  },
   "scripts": {
     "test": "node --version; cd javascript && mocha --exit -R spec tests",
     "webpack": "webpack --config ./javascript/webpack.config.js"
