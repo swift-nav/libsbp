@@ -7,7 +7,7 @@
 
 [package]
 name = "sbp2json"
-version = "7.0.0"
+version = "7.0.1-dev"
 repository = "https://github.com/swift-nav/libsbp"
 description = "Rust native implementation of SBP (Swift Binary Protocol) to JSON conversion tools"
 authors = ["Swift Navigation <dev@swiftnav.com>"]
@@ -19,7 +19,7 @@ keywords = ["encoding", "parsing"]
 
 [dependencies.sbp]
 path = "../sbp"
-version = "=7.0.0"
+version = "=7.0.1-dev"
 features = ["json", "float_roundtrip"]
 
 [dependencies]
